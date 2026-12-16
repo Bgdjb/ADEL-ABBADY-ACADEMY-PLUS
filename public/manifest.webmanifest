@@ -1,0 +1,57 @@
+{
+  "id": "/adel-abbady-academy-Public/",
+  "name": "ADEL ABBADY ACADEMY",
+  "short_name": "ADEL ABBADY",
+  "description": "ADEL ABBADY ENGLISH ACADEMY — منصة تعليم اللغة الإنجليزية مع الأستاذ عادل العبادي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/adel-abbady-academy-Public/?source=pwa",
+  "scope": "/adel-abbady-academy-Public/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#102744",
+  "theme_color": "#102744",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/adel-abbady-academy-Public/academy-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "القاموس",
+      "short_name": "القاموس",
+      "url": "/adel-abbady-academy-Public/dictionary/"
+    },
+    {
+      "name": "معمل الإنجليزي",
+      "short_name": "التدريب",
+      "url": "/adel-abbady-academy-Public/?tab=practice"
+    },
+    {
+      "name": "الكورسات",
+      "short_name": "الكورسات",
+      "url": "/adel-abbady-academy-Public/?tab=courses"
+    },
+    {
+      "name": "مهامي اليومية والصلوات",
+      "short_name": "مهامي",
+      "url": "/adel-abbady-academy-Public/?tab=daily-life"
+    },
+    {
+      "name": "الجوائز والإنجازات",
+      "short_name": "إنجازاتي",
+      "url": "/adel-abbady-academy-Public/?tab=achievements"
+    }
+  ]
+}

@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EL ABBADY FUNNY | English Learning Hub</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f3f1ff;color:#222}
+.app{display:flex;min-height:100vh}
+.side{width:260px;background:#fff;padding:20px;position:fixed;right:0;top:0;bottom:0;box-shadow:0 0 20px #0001;z-index:10}
+.brand{background:var(--navy2);color:#fff;padding:15px;border-radius:15px;display:flex;gap:10px;align-items:center}
+.brand b{font-size:19px}.brand span{font-size:11px;opacity:.8}
+.nav{margin-top:20px;display:flex;flex-direction:column;gap:5px}
+.nav button{border:0;background:0;padding:13px;text-align:right;border-radius:10px;cursor:pointer;font-size:16px}
+.nav button.active{background:var(--navy2);color:#fff}
+.main{margin-right:260px;flex:1;padding:20px;padding-bottom:90px}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;padding:20px;border-radius:18px;margin-bottom:15px;box-shadow:0 5px 15px #0001}
+h1{margin:0 0 5px}h2{margin:0 0 8px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button.btn{background:var(--navy2);color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;font-size:16px}
+button.btn2{background:var(--gold)}button.btn3{background:var(--teal)}button.btnD{background:#ff4757;color:#fff;border:0;padding:7px 10px;border-radius:8px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:#fff;padding:15px;border-radius:15px;text-align:center}
+.stat b{font-size:28px;display:block}
+table{width:100%;border-collapse:collapse}th,td{padding:12px;border-bottom:1px solid #eee;text-align:right}
+.word{font-weight:bold;color:var(--navy2);font-size:18px}
+.quiz-opt{display:block;width:100%;margin:8px 0;padding:14px;border:2px solid #eee;background:#fff;border-radius:12px;cursor:pointer;font-size:17px}
+.quiz-opt.correct{background:var(--teal);color:#fff}.quiz-opt.wrong{background:#ff4757;color:#fff}
+.flex{display:flex;gap:10px;flex-wrap:wrap}
+.upload-zone{border:2px dashed var(--navy2);padding:25px;text-align:center;border-radius:15px;background:#f9f8ff;cursor:pointer}
+.upload-zone input{display:none}
+.preview-img{width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin-top:10px;border:1px solid #ddd}
+.progress-bar{background:#eee;height:16px;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress-bar div{background:var(--navy2);height:100%;width:0%;transition:.3s}
+.pron-table{width:100%;border-collapse:collapse;margin-top:12px}
+.pron-table th{background:var(--navy2);color:#fff;padding:12px}
+.pron-table td{padding:12px;border-bottom:1px solid #eee;font-size:17px}
+.pron-table .en{font-weight:bold;color:var(--navy2);font-size:20px;direction:ltr;text-align:left}
+.hint{background:#fff3cd;padding:10px;border-radius:10px;font-size:13px;margin:8px 0;color:#856404}
+.big-add{display:none;width:100%;padding:16px;font-size:19px;font-weight:bold;background:var(--teal);color:#fff;border:0;border-radius:12px;cursor:pointer;margin-top:10px}
+.group-card{border:2px solid #eee;border-radius:16px;padding:15px;margin-bottom:12px;background:#fff}
+.group-card.open{border-color:var(--navy2)}
+.group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+.group-head b{font-size:19px}
+.group-actions{display:flex;gap:6px;flex-wrap:wrap}
+.small-btn{background:#eee;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+.small-btn.primary{background:var(--navy2);color:#fff}
+.small-btn.edit{background:#ffeaa7}
+.small-btn.del{background:#ffcccc}
+.required{color:#ff4757}
+.edit-box{background:#fffbe6;border:2px solid var(--gold);border-radius:12px;padding:12px;margin:10px 0}
+.word-check{width:22px;height:22px;cursor:pointer;accent-color:var(--navy2)}
+.selected-bar{display:none;background:var(--navy2);color:#fff;padding:15px;border-radius:15px;margin:12px 0}
+.selected-bar.show{display:block}
+.listen-btn{display:block;width:120px;height:120px;margin:15px auto;border:0;border-radius:50%;background:var(--navy2);color:#fff;font-size:55px;cursor:pointer;box-shadow:0 8px 20px var(--navy2)55}
+.listen-btn:active{transform:scale(.95)}
+@media(max-width:700px){.side{display:none}.main{margin:0}.grid{grid-template-columns:1fr 1fr}.mobile-nav{display:flex!important}.top-mobile{display:flex!important}}
+.mobile-nav{display:none;position:fixed;bottom:0;right:0;left:0;background:#fff;justify-content:space-around;padding:10px;z-index:99;box-shadow:0 -2px 10px #0002}
+.mobile-nav button{border:0;background:0;font-size:20px}
+.top-mobile{display:none;justify-content:space-between;align-items:center;background:var(--navy2);color:#fff;padding:12px;border-radius:12px;margin-bottom:12px}
+/* EL ABBADY FUNNY — visual identity refresh */
+:root{--navy:#101f36;--navy2:#172b46;--teal:#18b6ad;--gold:#e6b84c;--ink:#15243a;--paper:#f3f7f8;--muted:#607184}
+body{background:var(--paper);color:var(--ink)}.side{background:var(--navy);color:#edf5f7;box-shadow:0 0 24px #07152830}
+.brand{background:linear-gradient(135deg,var(--navy2),#20445a);border:1px solid #2a5665;color:#fff}
+.brand-mark{width:45px;height:45px;border-radius:13px;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;flex:none}
+.brand b{letter-spacing:.3px}.brand span{color:#a9d8d5}.nav button{color:#d8e5ec}.nav button:hover{background:#203a55}.nav button.active{background:var(--teal);color:#062c35;font-weight:bold}
+.main{background:var(--paper)}.card{border:1px solid #e0e9eb;box-shadow:0 8px 22px #102a3a0b}
+button.btn{background:var(--navy2)}button.btn2{background:var(--gold);color:#1a2a3d}button.btn3{background:var(--teal);color:#062c35}
+.word{color:#087f83}.quiz-opt.correct{background:var(--teal)}.listen-btn{background:var(--navy2);box-shadow:0 8px 20px #10243b30}
+.progress-bar div{background:var(--teal)}.selected-bar{background:var(--navy2)}.group-card.open{border-color:var(--teal)}.small-btn.primary{background:var(--navy2)}
+.top-mobile{background:var(--navy);border:1px solid #28455e}.mobile-nav{background:var(--navy);border-top:1px solid #2a485f}.mobile-nav button{color:#e9f4f5}
+.eyebrow{display:inline-block;color:#087f83;font-size:12px;font-weight:800;letter-spacing:1.3px;margin-bottom:8px}
+.unit-vocab{border:1px solid #dce8e9;border-radius:16px;background:#fff;padding:15px;margin:12px 0}.unit-vocab h3{margin:0 0 8px;color:var(--navy2)}.unit-vocab .unit-sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+.vocab-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #edf1f2}.vocab-row .en{direction:ltr;text-align:left;font-weight:800;color:#087f83}.vocab-row .ar{font-size:14px}
+@media(max-width:700px){.vocab-row{grid-template-columns:1fr 1fr}.vocab-row button{grid-column:1/-1}}
+@media(max-width:700px){.mobile-nav{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;padding:7px 2px}.mobile-nav button{font-size:17px;padding:7px 0;min-width:0}.main{padding:12px 10px 88px}.card{padding:15px}.grid{gap:8px}.stat{padding:11px 7px}.stat b{font-size:23px}.top-mobile{position:sticky;top:6px;z-index:8}}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #18b6ad66;outline-offset:2px}.main{min-width:0}.card{overflow-wrap:anywhere}.quiz-opt{line-height:1.5}
+
+/* Curriculum word bank and game hub refresh */
+.curriculum-hero{background:linear-gradient(130deg,#10243b,#146c70);color:#fff;border:0}
+.curriculum-hero .eyebrow{color:#f5d77b}.curriculum-hero p{color:#e5f3f2}
+.curriculum-hero .stat{background:#ffffff16;color:#fff;border:1px solid #ffffff25}
+.curriculum-hero .stat b{color:#f6d77a}
+.curriculum-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.curriculum-filters label{font-weight:700;font-size:13px}
+.grade-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.grade-tile{border:1px solid #dce7e8;border-radius:17px;padding:16px 10px;background:linear-gradient(145deg,#fff,#f0f7f7);color:#172b46;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 7px 18px #102a3a0b;transition:transform .18s,border-color .18s}
+.grade-tile:hover{transform:translateY(-3px);border-color:#18b6ad}
+.grade-tile span{font-size:27px}.grade-tile b{font-size:14px}.grade-tile small{font-size:10px;letter-spacing:1px;color:#087f83;font-weight:800}
+.curriculum-empty{text-align:center;padding:30px 18px;background:linear-gradient(140deg,#fff,#eef8f7)}
+.empty-icon{font-size:38px}.curriculum-word-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.curriculum-word{border:1px solid #e1ebeb;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:5px;background:#fbfdfd}
+.curriculum-word b{direction:ltr;text-align:left;color:#087f83;font-size:16px}
+.curriculum-word span{font-size:13px}.curriculum-word small{color:#71808d}
+.curriculum-word button{align-self:flex-start}
+@media(max-width:700px){.grade-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grade-tile{padding:13px 7px}.curriculum-filters{grid-template-columns:1fr}.curriculum-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Compact, readable typography across EL ABBADY FUNNY */
+body{font-size:14px;line-height:1.6}
+h1{font-size:clamp(22px,2.2vw,29px);line-height:1.35}
+h2{font-size:clamp(18px,1.8vw,23px);line-height:1.4}
+h3{font-size:17px;line-height:1.45}
+p{font-size:13px;line-height:1.75}
+.nav button{font-size:14px;padding:11px}
+.brand b{font-size:16px}
+.card{padding:17px}
+.stat b{font-size:22px}
+.word{font-size:16px}
+.quiz-opt{font-size:15px;padding:12px;line-height:1.5}
+.pron-table th,.pron-table td{font-size:14px;padding:10px}
+.pron-table .en{font-size:16px}
+.group-head b{font-size:16px}
+.big-add{font-size:16px}
+.listen-btn{width:94px;height:94px;font-size:40px}
+button.btn,input,textarea,select{font-size:14px}
+.eyebrow{font-size:10px}
+.unit-vocab h3{font-size:16px}
+.unit-vocab .unit-sub,.hint{font-size:12px;line-height:1.6}
+.vocab-row .en,.vocab-row .ar{font-size:13px;line-height:1.6}
+@media(max-width:700px){
+ .main{padding:11px 9px 88px}
+ .card{padding:13px;border-radius:14px}
+ .stat{padding:10px 6px}
+ .stat b{font-size:19px}
+ .grid{gap:7px}
+ .mobile-nav button{font-size:15px}
+ .top-mobile{font-size:13px}
+ .quiz-opt{font-size:14px;padding:11px}
+ .group-head b{font-size:15px}
+ .listen-btn{width:82px;height:82px;font-size:35px}
+ table{display:block;max-width:100%;overflow-x:auto}
+}
+
+.grammar-hero{background:linear-gradient(130deg,#172b46,#5541a8);color:white}.grammar-hero p{color:#edf0ff}.grammar-lesson{background:white;border:1px solid #dce7ec;border-radius:16px;padding:16px;margin:12px 0}.grammar-visual{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#f1f5ff;border-radius:12px;padding:12px}.grammar-node{background:white;border:1px solid #dce7ec;border-radius:10px;padding:10px;text-align:center}.grammar-node b{display:block;color:#087f83}.grammar-example{direction:ltr;text-align:left;background:#eaf8f6;padding:10px;border-radius:10px}.grammar-quiz button{margin:5px;padding:9px;border:1px solid #ccd;border-radius:9px;background:white}.grammar-feedback{font-weight:bold;min-height:24px}.mobile-nav{grid-template-columns:repeat(9,minmax(0,1fr))}@media(max-width:700px){.mobile-nav button{font-size:14px}}.grammar-lesson details{margin-top:10px}.grammar-lesson summary{cursor:pointer;font-weight:700;color:#5541a8}.grammar-quiz button:disabled{opacity:.7}.dictionary-hero{background:linear-gradient(135deg,#142a46,#0d777b);color:white}.dictionary-hero p{color:#e6f5f5}.dictionary-hero #dictResult{background:#ffffff18;border-radius:12px;padding:14px;margin-top:12px}.dictionary-hero .meaning{font-size:24px;font-weight:800;color:#ffe08a}.dictionary-hero .definition{background:white;color:#25364b;border-radius:10px;padding:10px;margin:8px 0}.dictionary-saved{padding:8px;border-bottom:1px solid #ddd}.dictionary-import{margin:12px 0;padding:12px;border:1px solid #d8d2f3;border-radius:14px;background:#f8f7ff}.dictionary-import .hint{margin-top:8px;font-size:13px;line-height:1.7}</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand"><div class="brand-mark">EF</div><div><b>EL ABBADY FUNNY</b><br><span>ENGLISH LEARNING HUB</span></div></div>
+<div class="nav">
+<button class="active" onclick="show('home',this)">🏠 الرئيسية</button>
+<button onclick="show('vocab2027',this)">📖 مفردات المنهج 2027</button><button onclick="show('grammar',this)">🧠 أكاديمية الجرامر</button><button onclick="show('dictionary',this)">📕 القاموس الذكي</button>
+<button onclick="show('add',this)">➕ إضافة كلمات + صور</button>
+<button onclick="show('library',this)">📚 مكتبة القوايم</button>
+<button onclick="show('play',this)">🎮 العب وراجع</button>
+<button onclick="show('pronounce',this)">🔊 انطق صح</button>
+<button onclick="show('stats',this)">📊 إحصائياتي</button>
+<button onclick="show('settings',this)">⚙️ الإعدادات</button>
+</div>
+<p style="text-align:center;color:#9aa9b8;margin-top:30px">ADEL ABBADY<br><b>LEARN IT. OWN IT.</b></p>
+</aside>
+<main class="main">
+<div class="top-mobile"><b>EL ABBADY FUNNY</b><span>LEARN • PLAY • WIN</span></div>
+<div id="home" class="page active">
+<div class="card" style="background:linear-gradient(135deg,var(--navy2),var(--teal));color:#fff">
+<span>EL ABBADY FUNNY • LEARN IT. OWN IT.</span>
+<h1>كل كلمة جديدة <br>خطوة اقرب للطلاقة.</h1>
+<p>اكتب اسم القايمة زي Unit Three Part Two، ارفع الصورة، هنقراها ونحفظها قايمة لوحدها، وتلعب عليها لوحدها، وتعدل عليها بعد الحفظ من المكتبة.</p>
+<div class="flex"><button class="btn btn2" onclick="show('play')">ابدأ تحدي اليوم ←</button><button class="btn" style="background:#fff;color:var(--navy2)" onclick="show('add')">+ أضف بالصورة 📷</button></div>
+</div>
+<div class="grid">
+<div class="stat">📚 كل الكلمات<b id="hTotal">0</b></div>
+<div class="stat">📂 عدد القوايم<b id="hGroups">0</b></div>
+<div class="stat">✧ متقنة<b id="hMastered">0</b></div>
+<div class="stat">★ نقاط XP<b id="hXP">0</b></div>
+</div>
+<div class="card"><h3>القوايم بتاعتك</h3><div id="recent"></div></div>
+</div>
+<div id="vocab2027" class="page">
+<div class="card curriculum-hero"><span class="eyebrow">EL ABBADY • COMPLETE CURRICULUM WORD BANK</span><h2>📚 بنك كلمات المنهج المصري</h2><p>اختار صفك، وبعدها الترم والوحدة. كل كلمة هتكون مرتبطة بمصدرها ومعناها، وتقدر تتدرب عليها أو تضيف كلماتك الخاصة.</p>
+<div class="grid"><div class="stat">كلمات المنهج<b id="syllabusTotal">0</b></div><div class="stat">الصفوف<b>8</b></div><div class="stat">كلماتك المضافة<b id="syllabusAdded">0</b></div><div class="stat">حالة المراجعة<b style="font-size:14px">قيد التجهيز</b></div></div>
+<input id="syllabusSearch" placeholder="🔎 ابحث في كلمات الصف المختار..." oninput="renderSyllabusVocab()">
+<div class="curriculum-filters"><label>الصف الدراسي<select id="curriculumGrade" onchange="renderSyllabusVocab()"><option value="all">كل الصفوف</option><option value="prep1">أولى إعدادي</option><option value="prep2">تانية إعدادي</option><option value="prep3">تالتة إعدادي</option><option value="sec1">أولى ثانوي عام</option><option value="sec2">تانية ثانوي عام</option><option value="sec3">تالتة ثانوي عام</option><option value="bac1">أولى بكالوريا</option><option value="bac2">تانية بكالوريا</option></select></label>
+<label>الترم<select id="curriculumTerm" onchange="renderSyllabusVocab()"><option value="all">الترمين</option><option value="1">الترم الأول</option><option value="2">الترم الثاني</option></select></label></div></div>
+<div class="grade-grid">
+<button class="grade-tile" onclick="chooseGrade('prep1')"><span>📘</span><b>أولى إعدادي</b><small>PREP 1</small></button>
+<button class="grade-tile" onclick="chooseGrade('prep2')"><span>📗</span><b>تانية إعدادي</b><small>PREP 2</small></button>
+<button class="grade-tile" onclick="chooseGrade('prep3')"><span>📙</span><b>تالتة إعدادي</b><small>PREP 3</small></button>
+<button class="grade-tile" onclick="chooseGrade('sec1')"><span>🎓</span><b>أولى ثانوي عام</b><small>SECONDARY 1</small></button>
+<button class="grade-tile" onclick="chooseGrade('sec2')"><span>🏅</span><b>تانية ثانوي عام</b><small>SECONDARY 2</small></button>
+<button class="grade-tile" onclick="chooseGrade('sec3')"><span>🚀</span><b>تالتة ثانوي عام</b><small>SECONDARY 3</small></button>
+<button class="grade-tile" onclick="chooseGrade('bac1')"><span>🌟</span><b>أولى بكالوريا</b><small>BACCALAUREATE 1</small></button>
+<button class="grade-tile" onclick="chooseGrade('bac2')"><span>🏆</span><b>تانية بكالوريا</b><small>BACCALAUREATE 2</small></button>
+</div>
+<div id="syllabusVocabList"></div>
+</div>
+<div id="add" class="page">
+<div class="card"><h2>📷 اقرأ الصورة وحولها لكلمات</h2><p>اكتب اسم القايمة الاول - ده اجباري - وبعدين ارفع الصورة. لو الصورة صغيرة هنبعتها زي ما هي من غير ضغط عشان مفيش كلمة تقع.</p>
+<label style="font-weight:bold">الصف الدراسي</label>
+<select id="wordGrade"><option value="">كلمات عامة / غير محددة</option><option value="prep1">أولى إعدادي</option><option value="prep2">تانية إعدادي</option><option value="prep3">تالتة إعدادي</option><option value="sec1">أولى ثانوي عام</option><option value="sec2">تانية ثانوي عام</option><option value="sec3">تالتة ثانوي عام</option><option value="bac1">أولى بكالوريا</option><option value="bac2">تانية بكالوريا</option></select>
+<label style="font-weight:bold">الترم</label><select id="wordTerm"><option value="">غير محدد</option><option value="1">الترم الأول</option><option value="2">الترم الثاني</option></select>
+<label style="font-weight:bold">اسم الوحدة / القايمة <span class="required">*</span></label>
+<input id="groupName" placeholder="مثال: Unit 1 - Life in a Digital World">
+<label class="upload-zone">📷 اضغط هنا واختار صورة الكلمات
+<input type="file" id="imgInput" accept="image/*" onchange="previewImage(event)">
+</label>
+<img id="imgPreview" class="preview-img" style="display:none">
+<div class="progress-bar"><div id="ocrBar"></div></div>
+<p id="ocrStatus" style="text-align:center;color:var(--navy2);font-weight:bold"></p>
+<div class="flex">
+<button class="btn" onclick="runOCR()">🔍 تحليل الصورة</button>
+<button class="btn btn2" onclick="document.getElementById('imgInput').click()">تغيير الصورة</button>
+</div>
+<button class="big-add" id="addOCRBtn" onclick="saveReview()">✅ اضف الكلمات دي للقايمة دي</button>
+<p class="hint">ميزة قراءة الكلمات من الصور غير مفعّلة في هذه النسخة. يمكنك كتابة الكلمات يدويًا أو لصق النص هنا.</p><textarea id="ocrRaw" rows="4" placeholder="النص اللي هيطلع من الصورة هيظهر هنا..." style="direction:ltr"></textarea>
+</div>
+<div class="card"><h2>أضف كلماتك يدوي - بتفهم الشكلين</h2>
+<div class="hint">✅ الشكل الاول: <b>Cancel | يُلْغِي</b><br>✅ الشكل التاني: <b>Cancel<br>يُلْغِي</b><br>لازم تكتب اسم القايمة فوق قبل ما تحفظ.</div>
+<textarea id="bulk" rows="7" placeholder="Cancel&#10;يُلْغِي&#10;Incredibly&#10;بشكل لا يُصَدَّق"></textarea>
+<div class="flex"><button class="btn" onclick="parseBulk()">تنظيم القائمة</button><button class="btn btn2" onclick="addOneRow()">+ كلمة واحدة</button></div>
+</div>
+<div class="card"><h3>راجع قبل الحفظ - <span id="reviewCount">0 كلمة</span> - القايمة: <b id="reviewGroupName" style="color:var(--navy2)">لسه مكتبتش اسم القايمة</b></h3>
+<table><thead><tr><th style="text-align:left">الكلمة English</th><th>المعنى عربي</th><th>حذف</th></tr></thead><tbody id="reviewList"></tbody></table>
+<button class="btn btn3" onclick="saveReview()" style="margin-top:12px;width:100%">حفظ الكلمات في القايمة دي ✅</button>
+</div>
+</div>
+<div id="library" class="page">
+<div class="card"><h2>📚 مكتبة القوايم - عدّل بعد الحفظ</h2><p style="color:#666">دوس على اسم القايمة عشان تفتحها، ودوس ✏️ تعديل جنب اي كلمة عشان تصلحها، ودوس + ضيف كلمة للقايمة دي لو في كلمة وقعت زي Deny و Warn.<br>☑️ حدد كلمات معينة بالمربع اللي جنبها عشان تمتحن عليها هي بس، أو دوس 🎯 امتحن على الكلمة دي عشان تمتحن على كلمة واحدة.</p>
+<input id="search" placeholder="🔍 ابحث في كل القوايم..." oninput="renderLibrary()">
+<div id="selectedBar" class="selected-bar">
+<b id="selectedCount">حددت 0 كلمة</b>
+<p style="margin:5px 0">عاوز تمتحن على الكلمات المحددة ازاي؟</p>
+<div class="flex">
+<button class="btn btn2" onclick="startSelectedGame('en-ar')">🇬🇧 إنجليزي ← عربي</button>
+<button class="btn" style="background:#fff;color:var(--navy2)" onclick="startSelectedGame('ar-en')">🧠 عربي ← إنجليزي</button>
+<button class="btn btn3" onclick="startSelectedGame('type')">⌨️ اكتب الكلمة</button>
+<button class="btn" style="background:var(--teal)" onclick="startSelectedGame('listen')">🔊 ترجم الصوت</button>
+<p style="width:100%;margin:8px 0 0;font-weight:bold">🕹️ الألعاب الجديدة على الكلمات دي بس:</p>
+<button class="btn" style="background:#e17055" onclick="selNew('time')">⏱️ تحدي الوقت</button>
+<button class="btn" style="background:#2d3436" onclick="selNew('boss')">👹 Boss Battle</button>
+<button class="btn" style="background:#00b894" onclick="selNew('match')">🔗 توصيل الكلمات</button>
+<button class="btn" style="background:#0984e3" onclick="selNew('scr')">🔤 ترتيب الحروف</button>
+<button class="btn" style="background:#ff4757" onclick="clearSelection()">إلغاء التحديد ❌</button>
+</div>
+</div>
+<section class="card personal-vocab-panel" aria-label="كلماتي الشخصية" style="margin-top:14px;border:2px solid #b8e6dc;background:linear-gradient(145deg,#f7fffc,#eef8ff)">
+<h2>🗂️ كلماتي الشخصية — خاصة بحسابك</h2>
+<p style="color:#526477;line-height:1.8">القائمة دي منفصلة عن قاموس الأكاديمية العام وكلمات المنهج. أي كلمة تضيفها هنا تتحفظ مع تقدم حسابك وتتزامن على أجهزتك عند تسجيل الدخول.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px">
+<label>الكلمة بالإنجليزية<input id="personalEn" dir="ltr" placeholder="e.g. achieve"></label>
+<label>المعنى بالعربية<input id="personalAr" placeholder="يحقق"></label>
+<label>التصنيف أو اسم القائمة<input id="personalGroup" placeholder="مثلاً: كلمات الوحدة 1"></label>
+<label>مثال بالإنجليزية<input id="personalExample" dir="ltr" placeholder="I want to achieve my goal."></label>
+<label style="grid-column:1/-1">ملاحظة خاصة<input id="personalNote" placeholder="اكتب ملاحظة تساعدك تفتكر الكلمة"></label>
+</div>
+<button class="btn btn3" type="button" onclick="addPersonalWord()" style="margin-top:10px">＋ أضف الكلمة لقائمتي</button>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:15px"><input id="personalSearch" placeholder="🔎 ابحث في كلماتي الشخصية..." oninput="renderPersonalWords()" style="flex:1;min-width:180px"><span id="personalCount" class="pill">0 كلمة</span></div>
+<div id="personalWordList" style="margin-top:10px"></div>
+</section>
+<div id="libList"></div></div>
+</div>
+<div id="play" class="page">
+<div class="card"><h2>🎮 العب وراجع</h2>
+<label style="font-weight:bold">همتحن على انهي قايمة؟</label>
+<select id="playGroup" onchange="updatePlayInfo()"><option value="ALL">🌍 كله مع بعض - كل القوايم</option></select>
+<p id="playInfo" style="color:var(--navy2);font-weight:bold"></p>
+ <div class="card" style="background:#f6fbff;border:1px solid #d9e8f4"><h3>🎯 اختار كلمات الامتحان بنفسك من القاموس الكامل</h3><p>ابحث بالإنجليزي أو العربي، وحدد الكلمات اللي عايز تدخلها في الامتحان.</p>
+ <div class="flex"><input id="dictExamSearch" placeholder="ابحث عن كلمة..." style="flex:1;min-width:180px"><button class="btn" onclick="searchDictionaryForExam()">بحث</button><button class="btn btn2" onclick="clearDictionaryExamSelection()">مسح التحديد</button></div>
+ <p id="dictExamCount" role="status">لم تحدد كلمات بعد.</p><div id="dictExamResults"></div>
+ <div class="flex"><button class="btn" onclick="startDictionarySelectionGame('en-ar')">إنجليزي ← عربي</button><button class="btn btn2" onclick="startDictionarySelectionGame('ar-en')">عربي ← إنجليزي</button><button class="btn btn3" onclick="startDictionarySelectionGame('type')">اكتب الكلمة</button><button class="btn" onclick="startDictionarySelectionGame('mixed')">تحدي متنوع</button></div></div>
+<div class="flex">
+<button class="btn" onclick="startGame('en-ar')">🇬🇧 إنجليزي ← عربي</button>
+<button class="btn btn2" onclick="startGame('ar-en')">🧠 عربي ← إنجليزي</button>
+<button class="btn btn3" onclick="startGame('type')">⌨️ اكتب الكلمة</button>
+<button class="btn" style="background:var(--teal)" onclick="startGame('listen')">🔊 ترجم الصوت</button>
+<button class="btn" style="background:#ff6b81" onclick="startGame('mixed')">🎯 تحدي متنوع</button>
+</div></div>
+<div class="card"><h3>🕹️ ألعاب جديدة</h3>
+<p style="color:#666;margin:0 0 10px">على نفس القايمة المختارة فوق.</p>
+<div class="flex">
+<button class="btn" style="background:#e17055" onclick="playNew('time')">⏱️ تحدي الوقت</button>
+<button class="btn" style="background:#6c5ce7" onclick="playNew('boss')">👹 Boss Battle</button>
+<button class="btn" style="background:#00b894" onclick="playNew('match')">🔗 توصيل الكلمات</button>
+<button class="btn" style="background:#0984e3" onclick="playNew('scr')">🔤 ترتيب الحروف</button>
+</div></div>
+<div class="card" id="gameBox" style="display:none"></div>
+<div class="card" id="quizBox" style="display:none">
+<h3 id="qCount">السؤال 1</h3>
+<p id="qGroupLabel" style="color:#888"></p>
+<p id="qModeLabel" style="color:var(--navy2);font-weight:bold"></p>
+<div id="qWord" style="font-size:32px;font-weight:bold;text-align:center;margin:15px 0;color:var(--navy2)">Word</div><div style="text-align:center;margin:-6px 0 14px"><button class="btn listen-btn" type="button" onclick="speak(current?.en||'')">🔊 اسمع نطق الكلمة</button></div>
+<button class="listen-btn" id="listenBtn" style="display:none" onclick="playCurrentSound()">🔊</button>
+<p id="listenHint" style="display:none;text-align:center;color:#888">دوس على 🔊 واسمع الكلمة، واكتب معناها بالعربي تحت. عادي تسمعها أكتر من مرة.</p>
+<div id="qOpts"></div>
+<form id="qType" style="display:none" onsubmit="return typeEnter(event)" autocomplete="off"><input id="typed" placeholder="Type the word here" style="text-align:left;direction:ltr" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn" onclick="typeEnter()" style="width:100%">تحقق</button></form>
+<p id="qFeed" style="text-align:center;font-weight:bold"></p>
+<p>⭐ النقاط: <b id="qScore">0</b></p>
+<button class="btn" id="nextBtn" onclick="nextQ()" disabled>السؤال التالي ←</button>
+</div>
+</div>
+<div id="pronounce" class="page">
+<div class="card"><h2>🔊 انطق صح</h2>
+<p>اكتب اي كلمة، هيطلعلك ترجمتها لوحده وانت بتكتب، ودوس السماعة عشان تسمعها.</p>
+<input id="pronInput" placeholder="اكتب هنا... Beneficial" style="direction:ltr;text-align:left;font-size:20px;font-weight:bold" oninput="autoPronounce()" autocomplete="off">
+<div class="flex">
+<select id="accent" style="flex:1"><option value="en-US">أمريكية 🇺🇸</option><option value="en-GB">بريطانية 🇬🇧</option></select>
+<select id="pronSpeed" style="flex:1"><option value="0.7">بطيئة 🐢</option><option value="1" selected>طبيعية</option><option value="1.3">سريعة</option></select>
+</div>
+<table class="pron-table">
+<thead><tr><th style="text-align:left">Word - الكلمة</th><th>الترجمة Meaning</th></tr></thead>
+<tbody id="pronTableBody"><tr><td colspan="2" style="text-align:center;color:#888">اكتب كلمة فوق عشان الجدول يظهر هنا 👆</td></tr></tbody>
+</table>
+<div class="flex" style="margin-top:15px">
+<button class="btn" onclick="speakCurrent()" style="flex:1">🔊 اسمع النطق</button>
+<button class="btn btn2" onclick="addCurrentToLib()" style="flex:1">+ ضيفها لمكتبتي</button>
+</div>
+</div>
+<div class="card"><h3>كلمات بحثت عنها قريب</h3><div id="pronHistory"></div></div>
+</div>
+<div id="stats" class="page">
+<div class="card"><h2>إحصائياتك</h2><div class="grid">
+<div class="stat">إجمالي<b id="sTotal">0</b></div>
+<div class="stat">متقنة<b id="sMastered">0</b></div>
+<div class="stat">إجابات صح<b id="sCorrect">0</b></div>
+<div class="stat">إجابات غلط<b id="sWrong">0</b></div>
+</div>
+<p>نسبة الإتقان: <b id="sPercent">0%</b></p>
+<div style="background:#eee;height:20px;border-radius:20px;overflow:hidden"><div id="sBar" style="background:var(--teal);height:100%;width:0%"></div></div>
+<button class="btn btn2" onclick="resetStats()" style="width:100%;margin-top:15px">🔄 تصفير الإجابات الصح والغلط والـ XP بس - من غير حذف الكلمات</button>
+</div>
+</div>
+<div id="grammar" class="page"><div class="card grammar-hero"><h2>🧠 أكاديمية الجرامر</h2><p>شرح عربي واضح وأمثلة إنجليزية وخرائط بصرية وتدريبات سريعة. المحتوى تأسيسي وإثرائي، ولا يُنسب لوحدة رسمية إلا بعد مطابقته بكتاب الوزارة.</p><select id="grammarGrade" onchange="renderGrammar()"><option value="all">كل المستويات</option><option value="prep1">أولى إعدادي</option><option value="prep2">تانية إعدادي</option><option value="prep3">تالتة إعدادي</option><option value="sec1">أولى ثانوي عام</option><option value="sec2">تانية ثانوي عام</option><option value="sec3">تالتة ثانوي عام</option><option value="bac1">أولى بكالوريا</option><option value="bac2">تانية بكالوريا</option></select><input id="grammarSearch" placeholder="ابحث عن قاعدة..." oninput="renderGrammar()"></div><div id="grammarLessons"></div></div>
+<div id="dictionary" class="page"><div class="card dictionary-hero"><h2>📕 القاموس الذكي</h2><p>ابحث عن معنى الكلمة، اسمع نطقها، وشاهد تعريفًا إنجليزيًا وأمثلة عند توفرها. الكلمات التي تبحث عنها تُحفظ على جهازك.</p><input id="dictSearchInput" placeholder="اكتب كلمة إنجليزية..." onkeydown="if(event.key==='Enter')lookupDictionary()"><button class="btn btn2" onclick="lookupDictionary()">🔎 ابحث</button><div class="dictionary-import"><button class="btn btn3" id="dictLoadFullBtn" onclick="loadFullDictionary(false)">📚 تحميل / تجهيز القاموس الكامل (87,424 كلمة)</button> <button class="btn" type="button" onclick="document.getElementById('dictArchiveFile').click()">📂 اختيار ملف القاموس</button><div id="dictFullStatus" class="hint" role="status" aria-live="polite">سيبدأ تجهيز القاموس تلقائيًا عند فتح الصفحة، وسيُحفظ على هذا الجهاز بعد نجاح الاستيراد.</div><input id="dictArchiveFile" type="file" accept=".tar.xz,.txz" hidden onchange="importFullDictionaryFile(event)"></div><div id="dictResult">ابدأ بكلمة مثل environment أو achievement.</div></div><div class="card"><h3>قاموسك المحفوظ</h3><div id="dictSaved"></div></div><div class="card"><p>التعريفات والنطق من Free Dictionary API، والترجمة العربية من خدمة ترجمة عبر الإنترنت عند توفر الاتصال.</p><a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">مصدر التعريفات والنطق</a><p>لتحميل قاموس إنجليزي–عربي مستقل للاستخدام دون اتصال: <a href="https://download.freedict.org/dictionaries/eng-ara/0.6.3/freedict-eng-ara-0.6.3.stardict.tar.xz" target="_blank" rel="noopener">FreeDict English–Arabic (87,424 مدخلًا)</a>. النسخة الكاملة تُحمّل مرة واحدة وتُحفظ على جهازك للبحث دون اتصال. المصدر: FreeDict English–Arabic 0.6.3، عدد 87,424 مدخلًا، بترخيص GPL-2.0-or-later. <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener">نص الترخيص</a>.</p></div></div><div id="settings" class="page">
+<div class="card"><h2>نسخ احتياطي</h2>
+<button class="btn" onclick="exportJSON()" style="width:100%">تصدير نسخة JSON ⬇</button>
+<input type="file" id="importFile" accept=".json" onchange="importJSON(event)" style="margin-top:10px">
+<button class="btn" onclick="exportCSV()" style="width:100%;margin-top:10px">تصدير CSV</button>
+<p class="hint">تقدمك مرتبط بحسابك في الأكاديمية. لا تستخدم مسح بيانات المتصفح لحذف تقدم الحساب.</p>
+</div>
+</div>
+</main>
+</div>
+<div class="mobile-nav">
+<button onclick="show('home')">🏠</button><button onclick="show('vocab2027')">📖</button><button onclick="show('grammar')">🧠</button><button onclick="show('dictionary')">📕</button><button onclick="show('add')">➕</button><button onclick="show('library')">📚</button><button onclick="show('play')">🎮</button><button onclick="show('pronounce')">🔊</button><button onclick="show('stats')">📊</button><button onclick="show('settings')" aria-label="الإعدادات">⚙️</button>
+</div>
+<script>
+window.funnyCloudRestored=false;
+
+let words = JSON.parse(localStorage.getItem('abdoWords')||'[]');
+let groupOrder = JSON.parse(localStorage.getItem('abdoGroupOrder')||'[]');
+let stats = JSON.parse(localStorage.getItem('abdoStats')||'{"xp":0,"correct":0,"wrong":0}');
+let history = JSON.parse(localStorage.getItem('abdoHistory')||'[]');
+let review = [];
+let quiz=[], qi=0, score=0, current=null, mode='en-ar', currentPlayGroup='ALL', currentQMode='en-ar';
+let openGroups = {};
+let editingIdx = -1;
+let selectedIdx = new Set();
+let quizLabel = '';
+let currentPron = {en:'', ar:''};
+let debounceTimer=null;
+const dictCache = JSON.parse(localStorage.getItem('abdoDictCache')||'{}');
+const quickDict = {
+"beautiful":"جميل","protect":"يحمي","environment":"البيئة","learn":"يتعلم","teacher":"معلم","school":"مدرسة","book":"كتاب","water":"ماء","friend":"صديق","family":"عائلة","happy":"سعيد","important":"مهم","different":"مختلف","example":"مثال","question":"سؤال","answer":"إجابة","language":"لغة","english":"إنجليزي","study":"يذاكر","success":"نجاح","future":"مستقبل","world":"عالم","people":"ناس","time":"وقت","life":"حياة","love":"حب","work":"عمل","play":"يلعب","read":"يقرأ","write":"يكتب","speak":"يتكلم","listen":"يستمع","understand":"يفهم","remember":"يتذكر","forget":"ينسى","difficult":"صعب","easy":"سهل","strong":"قوي","healthy":"صحي","through":"من خلال","thought":"فكرة","three":"ثلاثة","that":"ذلك","this":"هذا","they":"هم","chair":"كرسي","chicken":"فرخة","phone":"تليفون","photo":"صورة","shoe":"حذاء","she":"هي","should":"يجب","nation":"أمة","education":"تعليم","pronunciation":"النطق","knowledge":"معرفة","power":"قوة","freedom":"حرية","amazing":"مدهش","beauty":"جمال",
+"cancel":"يُلْغِي","incredibly":"بشكل لا يُصَدَّق","cheerful":"مُبْهِج","celebrate":"يَحْتَفِلْ","convince":"يُقْنِعْ","helpless":"عاجز","deny":"يُنْكِرْ","warn":"يُحَذِّرْ","downtown":"وسط المدينة","silence":"صَمْت","dull":"مُمِلّ","beneficial":"مُفيد","embarrass":"يُحْرِجْ","quality":"جَوْدَة","forgiveness":"غفران","splash":"يَرُشّ","gathering":"تَجَمُّع","sociable":"اجتماعي","unaware":"غير مُدْرِك","supportive":"داعم","rate":"نِسْبَة","bite":"يَعَضّ","salt shaker":"مَلّاحَة","salt":"ملح",
+"bleach":"يبهت - يبيض","breathtaking":"آسر - خلاب","hazardous":"خطير","magnificent":"رائعة - مبهر"
+};
+const uploadedRevisionVocab2027=[
+{group:'Unit 01 • Inside the World of Care',items:[['administer','يعطي العلاج / يطبّق العلاج'],['consciousness','الوعي'],['paramedic','مسعف'],['CPR','الإنعاش القلبي الرئوي'],['emergency','حالة طارئة'],['rewarding','مُرضٍ / يمنح شعورًا بالرضا'],['rollercoaster','تقلبات حادة / أفعوانية'],['heartbreaking','محزن للغاية'],['collapse','ينهار'],['medication','دواء / علاج'],['victim','ضحية'],['shift','نوبة عمل']]},
+{group:'Unit 02 • The Power of Machines',items:[['adopt','يتبنّى / يعتمد'],['artifact','قطعة أثرية / شيء مصنوع'],['infrastructure','البنية التحتية'],['automation','الأتمتة / التشغيل الآلي'],['troubleshoot','يكتشف العطل ويحلّه'],['device','جهاز'],['technician','فني'],['sophisticated','متطور ومعقد'],['renewable','متجدد'],['revolutionize','يُحدث ثورة / يغيّر جذريًا'],['efficiency','الكفاءة'],['distraction','مُشتّت']]},
+{group:'Unit 03 • Protect Nature, Protect Future',items:[['drought','جفاف'],['emissions','انبعاثات'],['marginalized','مهمّش'],['extreme weather','طقس قاسٍ / متطرف'],['meteorologist','خبير أرصاد جوية'],['forecast','توقعات الطقس'],['heat wave','موجة حر'],['scorching','شديد الحرارة / حارق'],['equity','إنصاف / عدالة'],['activism','نشاط من أجل قضية'],['mitigate','يخفف / يحدّ من'],['renewable','متجدد']]},
+{group:'Unit 04 • Marine Life',items:[['bleach','يُبيّض / يجعل الشيء باهتًا'],['erosion','تآكل'],['fragile','هش / سهل الكسر'],['hazardous','خطير'],['ecosystem','نظام بيئي'],['non-invasive','غير مُضر / لا ينتشر بشكل ضار'],['eco-friendly','صديق للبيئة'],['protection','حماية'],['coral reefs','الشعاب المرجانية'],['species','نوع / فصيلة'],['endangered','مهدد بالانقراض'],['thrive','يزدهر / ينمو بنجاح']]},
+{group:'Unit 05 • From Muscles to Mindset',items:[['workplace','مكان العمل'],['impact','تأثير'],['human skills','مهارات التعامل مع الآخرين'],['causative','صيغة السببية'],['have something done','يجعل شخصًا آخر ينفذ له شيئًا'],['get something done','يرتب إنجاز شيء بواسطة شخص آخر'],['future workforce','القوى العاملة المستقبلية'],['soft skills','المهارات الشخصية والاجتماعية']]},
+{group:'Unit 06 • Let’s Hang Out!',items:[['socializing','التواصل الاجتماعي / قضاء الوقت مع الآخرين'],['misfortune','سوء الحظ'],['benefit','فائدة / ميزة'],['review','مراجعة / تقييم'],['invitation','دعوة'],['respond','يرد / يستجيب'],['synonym','مرادف'],['antonym','مضاد']]}
+];
+let funnyCurriculumSeeded=false;
+function seedUploadedRevision2027(){let added=0;for(const unit of uploadedRevisionVocab2027){for(const [en,ar] of unit.items){const exists=words.some(w=>String(w.en||'').trim().toLowerCase()===en.toLowerCase()&&(w.group||'عام')===unit.group);if(!exists){words.push({en,ar,group:unit.group,grade:'sec3',term:'1',status:'new',reviews:0,source:'curriculum-user-upload-2027'});added++;}}if(!groupOrder.includes(unit.group))groupOrder.push(unit.group);}return added;}
+
+function getGroups(){
+let all=[...new Set(words.map(w=>w.group||'عام'))];
+groupOrder.forEach(g=>{ if(!all.includes(g)) all.push(g); });
+let ordered=[...groupOrder.filter(g=>all.includes(g)), ...all.filter(g=>!groupOrder.includes(g))];
+return ordered;
+}
+function save(){localStorage.setItem('abdoWords',JSON.stringify(words));localStorage.setItem('abdoGroupOrder',JSON.stringify(groupOrder));localStorage.setItem('abdoStats',JSON.stringify(stats));localStorage.setItem('abdoHistory',JSON.stringify(history));localStorage.setItem('abdoDictCache',JSON.stringify(dictCache));updateHome();refreshPlayGroups();if(window.funnyCloudRestored)funnySendCloudSync();}
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id=='library'){renderLibrary();renderPersonalWords();} if(id=='vocab2027')renderSyllabusVocab(); if(id=='grammar')renderGrammar(); if(id=='dictionary'){renderDictionarySaved();if(!fullDictionaryMap&&!fullDictionaryPromise)loadFullDictionary(false);} if(id=='stats')renderStats(); if(id=='pronounce')renderHistory(); if(id=='play')refreshPlayGroups();window.scrollTo(0,0);}
+
+/* ===== قاموس شامل: بيجرب كذا مصدر ورا بعض لحد ما يترجم ===== */
+async function translateWord(w){
+let phrase=(w||'').trim();
+let low=phrase.toLowerCase();
+if(!phrase) return '';
+if(dictCache[low]) return typeof dictCache[low]==='string'?dictCache[low]:(dictCache[low].ar||'');
+let found=words.find(x=>x.en.toLowerCase()==low);
+if(found && found.ar) return found.ar;
+if(quickDict[low]) return quickDict[low];
+let result='';
+/* مصدر 1: جوجل ترجمة */
+try{
+let r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q='+encodeURIComponent(phrase));
+if(r.ok){ let d=await r.json(); let t=(d[0]||[]).map(x=>x[0]).join('').trim(); if(t && t.toLowerCase()!==low) result=t; }
+}catch(e){}
+/* مصدر 2: MyMemory */
+if(!result){
+try{
+let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(phrase)+'&langpair=en|ar');
+let d=await r.json();
+let t=d?.responseData?.translatedText;
+if(t && t.toLowerCase()!==low && !/INVALID|QUERY LENGTH/i.test(t)) result=t;
+}catch(e){}
+}
+/* مصدر 3: Lingva */
+if(!result){
+try{
+let r=await fetch('https://lingva.ml/api/v1/en/ar/'+encodeURIComponent(phrase));
+if(r.ok){ let d=await r.json(); if(d.translation && d.translation.toLowerCase()!==low) result=d.translation; }
+}catch(e){}
+}
+/* مصدر 4: LibreTranslate */
+if(!result){
+try{
+let r=await fetch('https://libretranslate.com/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:phrase,source:'en',target:'ar',format:'text'})});
+if(r.ok){ let d=await r.json(); if(d.translatedText && d.translatedText.toLowerCase()!==low) result=d.translatedText; }
+}catch(e){}
+}
+/* لو عبارة من كذا كلمة ولسه مترجمتش، ترجم كل كلمة لوحدها وجمعهم */
+if(!result && phrase.includes(' ')){
+let parts=[];
+for(let part of phrase.split(/\s+/)){
+let t=await translateWord(part);
+parts.push(t||part);
+}
+result=parts.join(' ');
+}
+if(result){ dictCache[low]=result; localStorage.setItem('abdoDictCache',JSON.stringify(dictCache)); }
+return result;
+}
+
+/* ===== تنظيف بيحافظ على النص كله بالفاصلات ===== */
+function cleanEn(s){
+return (s||'')
+.replace(/[^\x00-\x7F]/g,' ')
+.replace(/[^a-zA-Z\s\-'\/&.,()]/g,' ')
+.replace(/\s+/g,' ')
+.replace(/\s*-\s*/g,'-')
+.trim()
+.replace(/^[-'\/&.,()]+|[-'\/&.,()]+$/g,'')
+.trim();
+}
+function cleanAr(s){
+return (s||'')
+.replace(/[a-zA-Z0-9]/g,' ')
+.replace(/[^\u0600-\u06FF\s\\\/\-–—،,؛;:.()&+]/g,' ')
+.replace(/\s+/g,' ')
+.replace(/\s*([\\\/،,؛;])\s*/g,' $1 ')
+.replace(/\s+/g,' ')
+.trim()
+.replace(/^[\\\/\-–—،,؛;:.()&+\s]+|[\\\/\-–—،,؛;:.()&+\s]+$/g,'')
+.trim();
+}
+function cleanEnStrong(s){
+let out=cleanEn(s);
+let fixes={'Cheertul':'Cheerful','Cheertull':'Cheerful','Benificial':'Beneficial','Embarass':'Embarrass'};
+out.split(' ').forEach(w=>{ if(fixes[w]) out=out.replace(w,fixes[w]); });
+return out;
+}
+function extractEnFull(txt){
+let m=(txt||'').match(/[a-zA-Z][a-zA-Z\s\-'\/&.,()]*[a-zA-Z]|[a-zA-Z]/g);
+return m?cleanEnStrong(m.join(' ')):'';
+}
+function extractArFull(txt){
+let m=(txt||'').match(/[\u0600-\u06FF][\u0600-\u06FF\s\\\/\-–—،,؛;:.()&+]*[\u0600-\u06FF]|[\u0600-\u06FF]/g);
+return m?cleanAr(m.join(' ')):'';
+}
+function getGroupName(){
+let g=document.getElementById('groupName').value.trim();
+if(!g){ alert('⚠️ لازم تكتب اسم القايمة الاول - مثال: Unit Three Part Two'); document.getElementById('groupName').focus(); return ''; }
+return g;
+}
+function parseBulk(){
+let g=getGroupName(); if(!g) return;
+const selectedGrade=document.getElementById('wordGrade')?.value||''; const selectedTerm=document.getElementById('wordTerm')?.value||'';
+let raw=document.getElementById('bulk').value.trim();
+review=[];
+if(!raw) return alert('اكتب كلمات الاول او ارفع صورة');
+let lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+let hasPipe=lines.some(l=>l.includes('|'));
+if(hasPipe){
+lines.forEach(l=>{
+let idx=l.indexOf('|');
+let left=l.slice(0,idx).trim(), right=l.slice(idx+1).trim();
+let en=/[a-zA-Z]/.test(left)?cleanEnStrong(left):cleanEnStrong(right);
+let ar=/[\u0600-\u06FF]/.test(right)?cleanAr(right):cleanAr(left);
+if(en&&ar) review.push({en:en, ar:ar, group:g, grade:selectedGrade, term:selectedTerm, status:'new', reviews:0});
+});
+} else {
+let enList=[], arList=[];
+lines.forEach(l=>{
+if(/[a-zA-Z]/.test(l) && !/[\u0600-\u06FF]/.test(l)) enList.push(l);
+else if(/[\u0600-\u06FF]/.test(l) && !/[a-zA-Z]/.test(l)) arList.push(l);
+else if(/[a-zA-Z]/.test(l) && /[\u0600-\u06FF]/.test(l)){
+let en=extractEnFull(l), ar=extractArFull(l);
+if(en&&ar) review.push({en:en, ar:ar, group:g, grade:selectedGrade, term:selectedTerm, status:'new', reviews:0});
+}
+});
+for(let i=0;i<Math.max(enList.length, arList.length);i++){
+if(enList[i] && arList[i]) review.push({en:cleanEnStrong(enList[i]), ar:cleanAr(arList[i]), group:g, grade:selectedGrade, term:selectedTerm, status:'new', reviews:0});
+}
+}
+renderReview();
+alert('تمام ✅ فهمت '+review.length+' كلمة في قايمة: '+g);
+}
+function addOneRow(){
+let g=document.getElementById('groupName').value.trim()||'عام';
+review.push({en:'',ar:'',group:g,grade:document.getElementById('wordGrade')?.value||'',term:document.getElementById('wordTerm')?.value||'',status:'new',reviews:0});renderReview();}
+function renderReview(){
+let g=document.getElementById('groupName').value.trim()||'لسه مكتبتش اسم القايمة';
+document.getElementById('reviewGroupName').innerText=g;
+document.getElementById('reviewCount').innerText=review.length+' كلمة';
+if(!review.length){ document.getElementById('reviewList').innerHTML='<tr><td colspan="3" style="text-align:center">لسه مفيش كلمات، اكتبهم فوق ودوس تنظيم القائمة</td></tr>'; return; }
+document.getElementById('reviewList').innerHTML=review.map((w,i)=>`<tr style="border-bottom:1px solid #eee"><td style="direction:ltr;text-align:left"><input value="${w.en.replace(/"/g,'&quot;')}" oninput="review[${i}].en=this.value" style="direction:ltr;text-align:left;font-weight:bold;color:var(--navy2)"></td><td><input value="${w.ar.replace(/"/g,'&quot;')}" oninput="review[${i}].ar=this.value" style="text-align:right"></td><td><button class="btnD" onclick="review.splice(${i},1);renderReview()">×</button></td></tr>`).join('');
+}
+function saveReview(){
+let g=getGroupName(); if(!g) return;
+let ok=review.filter(w=>w.en&&w.ar);
+if(!ok.length)return alert('اكتب كلمة واحدة على الاقل او ارفع صورة الاول');
+ok.forEach(w=>{ w.group=g; w.grade=document.getElementById('wordGrade')?.value||w.grade||''; w.term=document.getElementById('wordTerm')?.value||w.term||''; delete w.pron; });
+if(!groupOrder.includes(g)) groupOrder.unshift(g);
+words=[...ok,...words]; review=[]; renderReview(); document.getElementById('bulk').value='';
+document.getElementById('addOCRBtn').style.display='none';
+save(); alert('اتحفظوا ✅ '+ok.length+' كلمة في قايمة: '+g); show('library');
+}
+let selectedImage=null;
+function previewImage(e){
+let f=e.target.files[0]; if(!f) return;
+selectedImage=f;
+let url=URL.createObjectURL(f);
+let img=document.getElementById('imgPreview'); img.src=url; img.style.display='block';
+document.getElementById('ocrStatus').innerText='الصورة جاهزة، دوس تحليل 👆';
+}
+async function runOCR(){document.getElementById('ocrStatus').innerText='ميزة قراءة الكلمات من الصور غير مفعّلة في هذه النسخة. اكتب الكلمات يدويًا أو الصق النص في مربع الإدخال.';document.getElementById('ocrBar').style.width='0%';}
+
+/* ===== تجميع السطر كله: إنجليزي كامل + عربي كامل بالفاصلات ===== */
+function pairByWords(allWords){
+if(!allWords.length) return [];
+let fixes={'Cheertul':'Cheerful','Benificial':'Beneficial'};
+allWords.forEach(w=>{ if(fixes[w.WordText]) w.WordText=fixes[w.WordText]; });
+allWords=allWords.filter(w=>w.WordText && w.WordText.trim() && !/^(part|inside|world|unit|camscanner|mr\.?)$/i.test(w.WordText.trim()));
+allWords.sort((a,b)=>a.Top-b.Top || a.Left-b.Left);
+let rows=[];
+allWords.forEach(w=>{
+let found=null;
+for(let r of rows){ if(Math.abs(r.top - w.Top) < 18){ found=r; break; } }
+if(found){ found.words.push(w); found.top=(found.top+w.Top)/2; }
+else { rows.push({top:w.Top, words:[w]}); }
+});
+let pairs=[];
+rows.forEach(row=>{
+let enTokens=[], arTokens=[];
+row.words.sort((a,b)=>a.Left-b.Left);
+row.words.forEach(w=>{
+let txt=w.WordText.trim();
+if(/[a-zA-Z]/.test(txt) && /[\u0600-\u06FF]/.test(txt)){
+let en=extractEnFull(txt), ar=extractArFull(txt);
+if(en) enTokens.push(en);
+if(ar) arTokens.push(ar);
+}
+else if(/[a-zA-Z]/.test(txt)) enTokens.push(txt);
+else if(/[\u0600-\u06FF]/.test(txt)) arTokens.push(txt);
+else if(/^[\\\/\-–—،,؛;:.()&+]$/.test(txt)){
+if(arTokens.length) arTokens.push(txt);
+else if(enTokens.length) enTokens.push(txt);
+}
+});
+let en=cleanEnStrong(enTokens.join(' '));
+let ar=cleanAr(arTokens.reverse().join(' '));
+if(en && ar) pairs.push({en:en, ar:ar});
+});
+return pairs;
+}
+function parseOCRTextFallback(text){
+let lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+let pairs=[], enList=[], arList=[];
+lines.forEach(line=>{
+if(/^(part|inside|world|unit|camscanner)/i.test(line)) return;
+let hasEn=/[a-zA-Z]/.test(line), hasAr=/[\u0600-\u06FF]/.test(line);
+if(hasEn && hasAr){
+let en=extractEnFull(line), ar=extractArFull(line);
+if(en&&ar) pairs.push({en:en, ar:ar});
+} else if(hasEn) enList.push(line);
+else if(hasAr) arList.push(line);
+});
+if(pairs.length<3 && enList.length && arList.length){
+for(let i=0;i<Math.min(enList.length, arList.length);i++){ pairs.push({en:cleanEnStrong(enList[i]), ar:cleanAr(arList[i])}); }
+}
+return pairs;
+}
+function updateSelectedBar(){
+let bar=document.getElementById('selectedBar');
+if(!bar) return;
+if(selectedIdx.size>0){
+bar.classList.add('show');
+document.getElementById('selectedCount').innerText='حددت '+selectedIdx.size+' كلمة للامتحان ☑️';
+} else {
+bar.classList.remove('show');
+}
+}
+function toggleSelect(idx,checked){
+if(checked) selectedIdx.add(idx); else selectedIdx.delete(idx);
+updateSelectedBar();
+}
+function clearSelection(){
+selectedIdx.clear();
+renderLibrary();
+}
+function selectAllInGroup(g){
+words.forEach((w,i)=>{ if((w.group||'عام')===g) selectedIdx.add(i); });
+renderLibrary();
+}
+function renderLibrary(){
+let s=(document.getElementById('search')?.value||'').toLowerCase();
+let groups=getGroups();
+updateSelectedBar();
+if(!groups.length){ document.getElementById('libList').innerHTML='<p>مفيش قوايم لسه، روح ضيف اول قايمة.</p>'; return; }
+document.getElementById('libList').innerHTML=groups.map((g,gi)=>{
+let list=words.filter(w=>(w.group||'عام')===g && (w.en.toLowerCase().includes(s)||w.ar.includes(s)||g.toLowerCase().includes(s)));
+if(s && !list.length) return '';
+let mastered=list.filter(w=>w.status=='mastered').length;
+let isOpen=openGroups[g]!==false;
+let rows=list.map(w=>{
+let idx=words.indexOf(w);
+let isMastered=w.status=='mastered';
+let editHtml='';
+if(editingIdx===idx){
+editHtml=`<div class="edit-box">
+<label>الكلمة English</label><input id="editEn" value="${w.en.replace(/"/g,'&quot;')}" style="direction:ltr;text-align:left">
+<label>المعنى عربي</label><input id="editAr" value="${w.ar.replace(/"/g,'&quot;')}">
+<div class="flex"><button class="btn btn3" onclick="saveEdit(${idx})">💾 حفظ التعديل</button><button class="btn" style="background:#888" onclick="cancelEdit()">إلغاء</button></div>
+</div>`;
+}
+return `<div style="border-bottom:1px solid #eee;padding:10px 0"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="word-check" ${selectedIdx.has(idx)?'checked':''} onchange="toggleSelect(${idx},this.checked)" title="حدد الكلمة دي للامتحان"><div><div class="word">${w.en} <button onclick="speak('${w.en.replace(/'/g,'')}')" style="border:0;background:0;cursor:pointer">🔊</button></div><div>${w.ar} • ${isMastered?'متقنة ✅':'لسة ❌'}</div></div></div><div class="flex"><button class="small-btn primary" onclick="startSingleWord(${idx})">🎯 امتحن على الكلمة دي</button><button class="small-btn edit" onclick="startEdit(${idx})">✏️ تعديل</button><button class="small-btn" style="background:${isMastered?'#ffcccc':'#d5f5e3'}" onclick="toggleMastered(${idx})">${isMastered?'لسة ❌':'متقنة ✅'}</button><button class="small-btn del" onclick="if(confirm('تمسح ${w.en}؟')){words.splice(${idx},1);selectedIdx.clear();save();renderLibrary()}">🗑️ حذف</button></div></div>${editHtml}</div>`;
+}).join('');
+return `<div class="group-card ${isOpen?'open':''}">
+<div class="group-head" onclick="toggleGroup('${g.replace(/'/g,"\\'")}')"><b>📂 ${g}</b><span>${list.length} كلمة • ${mastered} متقنة • ${isOpen?'▼':'▶️'}</span></div>
+<div class="group-actions" style="margin-top:10px">
+<button class="small-btn primary" onclick="playGroup('${g.replace(/'/g,"\\'")}')">🎮 امتحن على القايمة دي بس</button>
+<button class="small-btn" style="background:#ffeaa7" onclick="selectAllInGroup('${g.replace(/'/g,"\\'")}');event.stopPropagation()">☑️ حدد كل كلمات القايمة دي</button>
+<button class="small-btn" style="background:var(--teal);color:#fff" onclick="addWordToGroup('${g.replace(/'/g,"\\'")}')">+ ضيف كلمة للقايمة دي</button>
+<button class="small-btn" onclick="moveGroup(${gi},-1);event.stopPropagation()">⬆️ طلعها فوق</button>
+<button class="small-btn" onclick="moveGroup(${gi},1);event.stopPropagation()">⬇️ نزلها تحت</button>
+<button class="small-btn" style="background:#ffeaa7" onclick="renameGroup('${g.replace(/'/g,"\\'")}');event.stopPropagation()">✏️ غير اسم القايمة</button>
+<button class="small-btn" style="background:#ffcccc" onclick="deleteGroup('${g.replace(/'/g,"\\'")}');event.stopPropagation()">🗑️ امسح القايمة</button>
+</div>
+<div style="display:${isOpen?'block':'none'};margin-top:10px">${rows||'<p>مفيش كلمات مطابقة للبحث في القايمة دي</p>'}</div>
+</div>`;
+}).join('');
+}
+function startEdit(idx){ editingIdx=idx; renderLibrary(); }
+function cancelEdit(){ editingIdx=-1; renderLibrary(); }
+function saveEdit(idx){
+let en=document.getElementById('editEn').value.trim();
+let ar=document.getElementById('editAr').value.trim();
+if(!en||!ar) return alert('لازم تكتب الكلمة ومعناها');
+words[idx].en=en; words[idx].ar=ar; delete words[idx].pron;
+editingIdx=-1; save(); renderLibrary(); alert('اتعدلت ✅');
+}
+async function addWordToGroup(g){
+let en=prompt('اكتب الكلمة الانجليزي اللي وقعت، زي Deny:'); if(!en) return;
+let ar=prompt('اكتب معناها بالعربي، زي يُنْكِرْ، او سيبه فاضي وهنترجمها من القاموس:', '');
+if(!ar) ar=await translateWord(en.trim());
+if(!ar) return alert('مقدرناش نترجمها، اكتب معناها يدوي');
+words.unshift({en:en.trim(), ar:ar.trim(), group:g, grade:document.getElementById('wordGrade')?.value||'', term:document.getElementById('wordTerm')?.value||'', status:'new', reviews:0});
+selectedIdx.clear();
+save(); renderLibrary(); alert('اتضافت لقايمة '+g+' ✅');
+}
+function toggleGroup(g){ openGroups[g]=openGroups[g]===false?true:false; renderLibrary(); }
+function moveGroup(idx,dir){
+let groups=getGroups();
+let ni=idx+dir; if(ni<0||ni>=groups.length) return;
+let tmp=groups[idx]; groups[idx]=groups[ni]; groups[ni]=tmp;
+groupOrder=groups; save(); renderLibrary();
+}
+function renameGroup(oldName){
+let n=prompt('اكتب الاسم الجديد للقايمة:', oldName); if(!n||n.trim()==oldName) return;
+n=n.trim();
+words.forEach(w=>{ if((w.group||'عام')===oldName) w.group=n; });
+groupOrder=groupOrder.map(g=>g===oldName?n:g);
+save(); renderLibrary();
+}
+function deleteGroup(g){
+if(!confirm('متأكد تمسح قايمة '+g+' وكل كلماتها؟')) return;
+words=words.filter(w=>(w.group||'عام')!==g);
+groupOrder=groupOrder.filter(x=>x!==g);
+selectedIdx.clear();
+save(); renderLibrary();
+}
+function toggleMastered(i){
+if(words[i].status=='mastered'){ words[i].status='new'; }
+else { words[i].status='mastered'; }
+save(); renderLibrary();
+}
+function markMastered(i){ toggleMastered(i); }
+
+function personalWordEsc(value){
+ return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function renderPersonalWords(){
+ const host=document.getElementById('personalWordList');if(!host)return;
+ const query=(document.getElementById('personalSearch')?.value||'').trim().toLowerCase();
+ const items=words.map((word,index)=>({word,index})).filter(x=>x.word&&x.word.source==='personal-vocab'&&(!query||[x.word.en,x.word.ar,x.word.group,x.word.example,x.word.note].some(v=>String(v||'').toLowerCase().includes(query))));
+ const count=document.getElementById('personalCount');if(count)count.textContent=items.length+' كلمة';
+ if(!items.length){host.innerHTML='<p style="color:#64748b;text-align:center;padding:14px">لسه مفيش كلمات شخصية مطابقة. أضف أول كلمة من النموذج فوق.</p>';return;}
+ host.innerHTML=items.map(({word,index})=>'<article style="background:#fff;border:1px solid #d8e9e5;border-radius:13px;padding:12px;margin:8px 0;display:grid;gap:7px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b dir="ltr" style="color:#087f83;font-size:18px">'+personalWordEsc(word.en)+'</b><span class="pill">'+personalWordEsc(word.group||'كلماتي الشخصية')+'</span></div><div>'+personalWordEsc(word.ar)+'</div>'+(word.example?'<small dir="ltr" style="text-align:left;color:#475569">'+personalWordEsc(word.example)+'</small>':'')+(word.note?'<small style="color:#64748b">ملاحظتي: '+personalWordEsc(word.note)+'</small>':'')+'<div class="flex"><button class="small-btn primary" type="button" onclick="editPersonalWord('+index+')">✏️ تعديل</button><button class="small-btn" type="button" style="background:#e8f6f1;color:#087f83" onclick="togglePersonalMastered('+index+')">'+(word.status==='mastered'?'↩️ أراجعها تاني':'✓ أتقنتها')+'</button><button class="small-btn" type="button" style="background:#fff0f0;color:#b42318" onclick="deletePersonalWord('+index+')">🗑️ حذف</button></div></article>').join('');
+}
+function addPersonalWord(){
+ const en=(document.getElementById('personalEn')?.value||'').trim();
+ const ar=(document.getElementById('personalAr')?.value||'').trim();
+ const group=(document.getElementById('personalGroup')?.value||'').trim()||'كلماتي الشخصية';
+ const example=(document.getElementById('personalExample')?.value||'').trim();
+ const note=(document.getElementById('personalNote')?.value||'').trim();
+ if(!en||!ar){alert('اكتب الكلمة بالإنجليزية ومعناها بالعربية أولاً.');return;}
+ if(words.some(w=>w.source==='personal-vocab'&&w.en.toLowerCase()===en.toLowerCase()&&(w.group||'كلماتي الشخصية')===group)){alert('الكلمة موجودة بالفعل في نفس القائمة.');return;}
+ words.unshift({en,ar,group,example,note,source:'personal-vocab',status:'new',reviews:0,createdAt:new Date().toISOString()});
+ if(!groupOrder.includes(group))groupOrder.unshift(group);
+ ['personalEn','personalAr','personalExample','personalNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+ save();renderPersonalWords();renderLibrary();
+}
+function editPersonalWord(index){
+ const w=words[index];if(!w||w.source!=='personal-vocab')return;
+ const en=prompt('عدّل الكلمة الإنجليزية:',w.en);if(en===null)return;
+ const ar=prompt('عدّل المعنى العربي:',w.ar);if(ar===null)return;
+ const group=prompt('عدّل اسم القائمة أو التصنيف:',w.group||'كلماتي الشخصية');if(group===null)return;
+ const example=prompt('عدّل المثال الإنجليزي (اختياري):',w.example||'');if(example===null)return;
+ const note=prompt('عدّل ملاحظتك (اختياري):',w.note||'');if(note===null)return;
+ if(!en.trim()||!ar.trim()){alert('الكلمة والمعنى مطلوبان.');return;}
+ Object.assign(w,{en:en.trim(),ar:ar.trim(),group:group.trim()||'كلماتي الشخصية',example:example.trim(),note:note.trim()});
+ if(!groupOrder.includes(w.group))groupOrder.unshift(w.group);
+ save();renderPersonalWords();renderLibrary();
+}
+function deletePersonalWord(index){
+ const w=words[index];if(!w||w.source!=='personal-vocab')return;
+ if(!confirm('تحذف "'+w.en+'" من قائمتك الشخصية؟'))return;
+ words.splice(index,1);save();renderPersonalWords();renderLibrary();
+}
+function togglePersonalMastered(index){
+ const w=words[index];if(!w||w.source!=='personal-vocab')return;
+ w.status=w.status==='mastered'?'new':'mastered';w.reviews=(Number(w.reviews)||0)+1;
+ save();renderPersonalWords();renderLibrary();
+}
+function playGroup(g){
+currentPlayGroup=g;
+refreshPlayGroups();
+document.getElementById('playGroup').value=g;
+updatePlayInfo();
+show('play');
+}
+function refreshPlayGroups(){
+let sel=document.getElementById('playGroup'); if(!sel) return;
+let cur=sel.value||currentPlayGroup||'ALL';
+let groups=getGroups();
+sel.innerHTML='<option value="ALL">🌍 كل قوائمك المضافة ('+words.length+' كلمة)</option><option value="FULL_DICT">📚 القاموس الإنجليزي–العربي الكامل (87,424 مدخل)</option>'+groups.map(g=>`<option value="${g}">${g} (${words.filter(w=>(w.group||'عام')===g).length} كلمة)</option>`).join('');
+if(cur==='FULL_DICT'||cur==='ALL'||groups.includes(cur)) sel.value=cur; else sel.value='ALL';
+updatePlayInfo();
+}
+function updatePlayInfo(){
+let sel=document.getElementById('playGroup'); if(!sel) return;
+currentPlayGroup=sel.value;
+const info=document.getElementById('playInfo');
+if(currentPlayGroup==='FULL_DICT'){
+ info.innerText='📚 هتتدرب على القاموس الكامل: 87,424 مدخلًا. يتم تحميله وتجهيزه عند أول استخدام.';
+ if(!fullDictionaryMap&&!fullDictionaryPromise)loadFullDictionary(false);
+ return;
+}
+let list=currentPlayGroup==='ALL'?words:words.filter(w=>(w.group||'عام')===currentPlayGroup);
+info.innerText=currentPlayGroup==='ALL'?'هتمتحن على كل قوائمك: '+list.length+' كلمة':'هتمتحن على قايمة: '+currentPlayGroup+' - '+list.length+' كلمة';
+}
+function getFullDictionaryGamePool(limit=600){
+ if(!fullDictionaryMap)return [];
+ const pool=[];let eligible=0;
+ fullDictionaryMap.forEach(hit=>{
+  const ar=plainArabicFromHtml(hit.html);
+  if(!hit.word||!ar||!/[\u0600-\u06FF]/.test(ar))return;
+  const item={en:hit.word,ar,group:'القاموس الكامل',grade:'',term:'',source:'freedict-eng-ara-0.6.3',status:'new',reviews:0};
+  eligible++;
+  if(pool.length<limit)pool.push(item);
+  else{const j=Math.floor(Math.random()*eligible);if(j<limit)pool[j]=item;}
+ });
+ return pool;
+}
+function renderDictionaryExamCount(){const el=document.getElementById('dictExamCount');if(el)el.textContent='الكلمات المحددة للامتحان: '+selectedDictionaryExamWords.size;}
+async function searchDictionaryForExam(){
+ const host=document.getElementById('dictExamResults');if(!host)return;
+ const term=(document.getElementById('dictExamSearch')?.value||'').trim().toLocaleLowerCase('en');
+ if(!term){host.innerHTML='<p>اكتب كلمة أو جزءًا منها للبحث.</p>';return;}
+ if(!fullDictionaryMap)await loadFullDictionary(false);
+ if(!fullDictionaryMap){host.innerHTML='<p>القاموس الكامل لم يتم تحميله بعد. حاول مرة أخرى.</p>';return;}
+ const found=[];
+ for(const hit of fullDictionaryMap.values()){const html=String(hit.html||'');if(hit.word.toLocaleLowerCase('en').includes(term)||html.toLocaleLowerCase('ar').includes(term)){const ar=plainArabicFromHtml(html);found.push({en:hit.word,ar,group:'القاموس المحدد',source:'freedict-eng-ara-0.6.3',status:'new',reviews:0});if(found.length>=80)break;}}
+ host.innerHTML=found.length?found.map(w=>{const key=w.en.toLocaleLowerCase('en'),checked=selectedDictionaryExamWords.has(key);return '<label style="display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #e8edf3"><input type="checkbox" '+(checked?'checked':'')+' data-key="'+gEsc(key)+'" data-word="'+gEsc(w.en)+'" data-ar="'+gEsc(w.ar)+'" onchange="toggleDictionaryExamWord(this.dataset.key,this.dataset.word,this.dataset.ar,this.checked)"><span style="direction:ltr;text-align:left;flex:1"><b>'+gEsc(w.en)+'</b><small style="display:block;direction:rtl;text-align:right">'+gEsc(w.ar)+'</small></span><button type="button" class="small-btn" data-word="'+gEsc(w.en)+'" onclick="speak(this.dataset.word)">🔊</button></label>';}).join(''):'<p>مفيش نتائج مطابقة في القاموس.</p>';
+ renderDictionaryExamCount();
+}
+function toggleDictionaryExamWord(key,en,ar,checked){if(checked)selectedDictionaryExamWords.set(key,{en,ar,group:'القاموس المحدد',source:'freedict-eng-ara-0.6.3',status:'new',reviews:0});else selectedDictionaryExamWords.delete(key);renderDictionaryExamCount();}
+function clearDictionaryExamSelection(){selectedDictionaryExamWords.clear();const host=document.getElementById('dictExamResults');if(host)host.innerHTML='';renderDictionaryExamCount();}
+function startDictionarySelectionGame(m){const pool=[...selectedDictionaryExamWords.values()].filter(w=>w.en&&w.ar);if(!pool.length)return alert('حدد الكلمات اللي عايز تمتحن عليها الأول.');if(pool.length<3&&['en-ar','ar-en','mixed'].includes(m))return alert('اختار 3 كلمات على الأقل للاختيارات، أو استخدم اختبار كتابة الكلمة.');quizLabel='اختيارك من القاموس الكامل · '+pool.length+' كلمة';mode=m;quiz=[...pool].sort(()=>Math.random()-0.5);qi=0;score=0;show('play');document.getElementById('quizBox').style.display='block';nextQ();}
+function updateHome(){
+let mastered=words.filter(w=>w.status=='mastered').length;
+document.getElementById('hTotal').innerText=words.length;
+document.getElementById('hGroups').innerText=getGroups().length;
+document.getElementById('hMastered').innerText=mastered;
+document.getElementById('hXP').innerText=stats.xp;
+document.getElementById('recent').innerHTML=getGroups().map(g=>`<div>📂 <b>${g}</b> - ${words.filter(w=>(w.group||'عام')===g).length} كلمة <button class="small-btn primary" onclick="playGroup('${g.replace(/'/g,"\\'")}')">🎮 امتحن عليها</button></div>`).join('')||'لسه مفيش قوايم';
+}
+function renderStats(){
+document.getElementById('sTotal').innerText=words.length;
+document.getElementById('sMastered').innerText=words.filter(w=>w.status=='mastered').length;
+document.getElementById('sCorrect').innerText=stats.correct;
+document.getElementById('sWrong').innerText=stats.wrong;
+let p=words.length?Math.round(words.filter(w=>w.status=='mastered').length/words.length*100):0;
+document.getElementById('sPercent').innerText=p+'%'; document.getElementById('sBar').style.width=p+'%';
+}
+function resetStats(){
+if(!confirm('متأكد؟ هيتصفر الصح والغلط والـ XP بس، الكلمات والقوايم هتفضل زي ما هي')) return;
+stats={xp:0,correct:0,wrong:0};
+save(); renderStats(); alert('اتصفرت الإحصائيات ✅ الكلمات لسه موجودة زي ما هي');
+}
+function startGame(m){
+ if(currentPlayGroup==='FULL_DICT'&&!fullDictionaryMap){
+  const info=document.getElementById('playInfo');if(info)info.innerText='⏳ جاري تجهيز القاموس الكامل قبل بدء اللعبة...';
+  loadFullDictionary(false).then(()=>{if(fullDictionaryMap)startGame(m);});
+  return;
+ }
+ let pool=currentPlayGroup==='FULL_DICT'?getFullDictionaryGamePool():(currentPlayGroup==='ALL'?words:words.filter(w=>(w.group||'عام')===currentPlayGroup));
+ if(pool.length<3 && (m==='en-ar'||m==='ar-en'||m==='mixed'))return alert('القايمة دي فيها اقل من 3 كلمات، ضيف كلمات الاول');
+ if(!pool.length)return alert('مفيش كلمات صالحة للعبة في القاموس ده.');
+ quizLabel=currentPlayGroup==='FULL_DICT'?'القاموس الكامل (87,424 مدخل)':(currentPlayGroup==='ALL'?'كل القوايم':currentPlayGroup);
+ mode=m; quiz=[...pool].sort(()=>Math.random()-0.5).slice(0,20); qi=0; score=0;
+ document.getElementById('quizBox').style.display='block'; nextQ();
+}
+function startSingleWord(idx){
+let w=words[idx]; if(!w) return;
+quizLabel='كلمة واحدة: '+w.en+' - من قايمة: '+(w.group||'عام');
+mode='type'; quiz=[w]; qi=0; score=0;
+show('play');
+document.getElementById('quizBox').style.display='block';
+nextQ();
+}
+function startSelectedGame(m){
+let pool=[...selectedIdx].map(i=>words[i]).filter(Boolean);
+if(!pool.length) return alert('حدد كلمة واحدة على الاقل ☑️');
+if(pool.length<3 && (m==='en-ar'||m==='ar-en')){
+if(words.length<3) return alert('لازم يكون عندك 3 كلمات على الاقل في المكتبة عشان الاختيارات');
+}
+quizLabel='الكلمات المحددة بس - '+pool.length+' كلمة';
+mode=m; quiz=[...pool].sort(()=>Math.random()-0.5); qi=0; score=0;
+show('play');
+document.getElementById('quizBox').style.display='block';
+nextQ();
+}
+function modeName(m){
+if(m==='en-ar') return '🇬🇧 إنجليزي ← عربي';
+if(m==='ar-en') return '🧠 عربي ← إنجليزي';
+if(m==='type') return '⌨️ اكتب الكلمة';
+if(m==='listen') return '🔊 ترجم الصوت';
+return m;
+}
+function playCurrentSound(){
+if(current) speak(current.en);
+}
+function normalizeAr(s){
+return (s||'').trim()
+.replace(/[\u064B-\u0652\u0670]/g,'')
+.replace(/[إأآا]/g,'ا')
+.replace(/ى/g,'ي')
+.replace(/ة/g,'ه')
+.replace(/ؤ/g,'و')
+.replace(/ئ/g,'ي')
+.replace(/\s+/g,' ');
+}
+function nextQ(){
+if(qi>=quiz.length){alert('خلصت! جبت '+score+' نقطة ⭐ في: '+quizLabel); document.getElementById('quizBox').style.display='none'; return;}
+current=quiz[qi];
+let mixedModes=['ar-en','en-ar','type','listen'];
+currentQMode = mode==='mixed' ? mixedModes[qi%4] : mode;
+document.getElementById('qCount').innerText='السؤال '+(qi+1)+' من '+quiz.length;
+document.getElementById('qGroupLabel').innerText='الامتحان على: '+quizLabel;
+document.getElementById('qModeLabel').innerText='نوع السؤال: '+modeName(currentQMode)+(mode==='mixed'?' - تحدي متنوع 🎯':'');
+document.getElementById('qScore').innerText=score; document.getElementById('qFeed').innerText=''; document.getElementById('nextBtn').disabled=true;
+let isType = currentQMode==='type' || currentQMode==='listen';
+let isListen = currentQMode==='listen';
+document.getElementById('qType').style.display=isType?'block':'none';
+document.getElementById('qOpts').style.display=isType?'none':'block';
+document.getElementById('listenBtn').style.display=isListen?'block':'none';
+document.getElementById('listenHint').style.display=isListen?'block':'none';
+let typed=document.getElementById('typed'); typed.setAttribute('enterkeyhint','done');
+if(isListen){
+document.getElementById('qWord').innerText='🔊 اسمع وترجم';
+typed.value='';
+typed.placeholder='اكتب معنى الكلمة بالعربي هنا';
+typed.style.direction='rtl'; typed.style.textAlign='right';
+setTimeout(playCurrentSound,400);
+typed.focus();
+return;
+}
+if(isType){
+document.getElementById('qWord').innerText=current.ar;
+typed.value='';
+typed.placeholder='Type the word here';
+typed.style.direction='ltr'; typed.style.textAlign='left';
+typed.focus();
+return;
+}
+let askEn = currentQMode==='en-ar';
+document.getElementById('qWord').innerText= askEn? current.en : current.ar;
+let correct = askEn? current.ar : current.en;
+let others=[...words].filter(w=>w!=current).sort(()=>Math.random()-0.5).slice(0,3).map(w=> askEn? w.ar : w.en);
+let opts=[correct,...others].sort(()=>Math.random()-0.5);
+document.getElementById('qOpts').innerHTML=opts.map(o=>`<button class="quiz-opt" onclick="checkOpt(this,'${o.replace(/'/g,'')}','${correct.replace(/'/g,'')}')">${o}</button>`).join('');
+}
+function checkOpt(btn,ans,correct){
+let ok=ans==correct;
+if(ok){btn.classList.add('correct'); stats.correct++; stats.xp+=10; score+=10;}else{btn.classList.add('wrong'); stats.wrong++;}
+document.getElementById('qFeed').innerText= ok?'صح ✅ +10 XP':'غلط ❌ الصح: '+correct;
+document.getElementById('qScore').innerText=score;
+document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+document.getElementById('nextBtn').disabled=false; qi++; save();
+}
+function checkType(){
+if(!document.getElementById('nextBtn').disabled) return;
+let v=document.getElementById('typed').value.trim();
+if(!v) return alert('اكتب إجابتك الاول');
+if(currentQMode==='listen'){
+let answers=current.ar.split(/[-–\/\\،,؛;]/).map(a=>normalizeAr(a)).filter(Boolean);
+let ok=answers.includes(normalizeAr(v)) || normalizeAr(v)===normalizeAr(current.ar);
+if(ok){stats.correct++; stats.xp+=15; score+=15; document.getElementById('qFeed').innerText='صح ✅ +15 XP - الكلمة كانت: '+current.en+' = '+current.ar;}
+else{stats.wrong++; document.getElementById('qFeed').innerText='غلط ❌ الكلمة كانت: '+current.en+' ومعناها: '+current.ar;}
+} else {
+if(v.toLowerCase()==current.en.toLowerCase()){stats.correct++; stats.xp+=15; score+=15; document.getElementById('qFeed').innerText='صح ✅ +15 XP';}
+else{stats.wrong++; document.getElementById('qFeed').innerText='غلط ❌ الصح: '+current.en;}
+}
+document.getElementById('qScore').innerText=score; document.getElementById('nextBtn').disabled=false; qi++; save();
+let tb=document.getElementById('typed'); tb.setAttribute('enterkeyhint','next'); tb.focus();
+}
+async function autoPronounce(){
+let w=document.getElementById('pronInput').value.trim();
+if(!w || w.length<2){
+document.getElementById('pronTableBody').innerHTML='<tr><td colspan="2" style="text-align:center;color:#888">اكتب كلمة فوق عشان الجدول يظهر هنا 👆</td></tr>';
+return;
+}
+clearTimeout(debounceTimer);
+debounceTimer=setTimeout(()=>{ doPronounce(w); }, 400);
+}
+async function doPronounce(w){
+currentPron={en:w, ar:'جاري الترجمة...'};
+renderPronTable();
+let ar=await translateWord(w);
+currentPron.ar=ar||'تأكد من النت وحاول تاني';
+renderPronTable();
+if(ar && !history.find(h=>h.en.toLowerCase()==w.toLowerCase())){ history.unshift({en:w, ar:ar}); history=history.slice(0,10); save(); renderHistory(); }
+}
+function renderPronTable(){
+let p=currentPron;
+document.getElementById('pronTableBody').innerHTML=`
+<tr>
+<td class="en">${p.en} <button onclick="speakCurrent()" style="border:0;background:0;font-size:20px;cursor:pointer">🔊</button></td>
+<td style="font-weight:bold">${p.ar}</td>
+</tr>`;
+}
+function renderHistory(){
+document.getElementById('pronHistory').innerHTML=history.map(h=>`<button class="btn" style="margin:4px;background:#eee;color:#222" onclick="document.getElementById('pronInput').value='${h.en}';autoPronounce()">${h.en} - ${h.ar}</button>`).join('')||'لسه مفيش بحث';
+}
+function speak(t){
+ const text=String(t||'').trim();if(!text)return;
+ if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){alert('متصفحك لا يدعم النطق الصوتي. جرّب Chrome أو فعّل خدمة تحويل النص إلى كلام في إعدادات الهاتف.');return;}
+ const synth=window.speechSynthesis,lang=document.getElementById('accent')?.value||'en-US';
+ const play=()=>{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=parseFloat(document.getElementById('pronSpeed')?.value||1);const voices=synth.getVoices();const voice=voices.find(v=>v.lang===lang)||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));if(voice)u.voice=voice;u.onerror=()=>{const status=document.getElementById('pronTableBody');if(status)status.insertAdjacentHTML('afterend','<p class="hint">تعذر تشغيل الصوت على هذا الجهاز. راجع إعدادات تحويل النص إلى كلام.</p>');};synth.cancel();synth.speak(u);};
+ if(synth.getVoices().length)play();else{let done=false;const ready=()=>{if(done)return;done=true;synth.removeEventListener('voiceschanged',ready);play();};synth.addEventListener('voiceschanged',ready);setTimeout(ready,900);}
+}
+function speakCurrent(){ if(currentPron.en) speak(currentPron.en); else { let w=document.getElementById('pronInput').value; if(w) speak(w); } }
+function addCurrentToLib(){
+if(!currentPron.en) return alert('اكتب كلمة الاول');
+let g=prompt('هتضيفها في انهي قايمة؟ اكتب اسم القايمة:', document.getElementById('groupName').value||'عام');
+if(!g) return;
+if(currentPron.ar.includes('جاري')||currentPron.ar.includes('تأكد')){ let tr=prompt('اكتب ترجمتها بالعربي:', ''); if(tr) currentPron.ar=tr; else return; }
+words.unshift({en:currentPron.en, ar:currentPron.ar, group:g, grade:document.getElementById('wordGrade')?.value||'', term:document.getElementById('wordTerm')?.value||'', status:'new', reviews:0});
+selectedIdx.clear();
+if(!groupOrder.includes(g)) groupOrder.unshift(g);
+save(); alert('اتضافت لقايمة '+g+' ✅'); renderPronTable();
+}
+function exportJSON(){let blob=new Blob([JSON.stringify({words,stats,groupOrder})],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='abdo-backup.json'; a.click();}
+function exportCSV(){let csv='Group,English,Arabic\n'+words.map(w=>`"${w.group}","${w.en}","${w.ar}"`).join('\n'); let blob=new Blob(['\ufeff'+csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='abdo-words.csv'; a.click();}
+function importJSON(e){let f=e.target.files[0]; let r=new FileReader(); r.onload=()=>{let d=JSON.parse(r.result); if(d.words)words=d.words; if(d.stats)stats=d.stats; if(d.groupOrder)groupOrder=d.groupOrder; words=words.filter(w=>w.source!=='ElABBADY English Revision 2027');
+words.forEach(w=>delete w.pron); selectedIdx.clear(); save(); alert('استرجعت المعلومات يامعلم✅');}; r.readAsText(f);}
+function typeEnter(e){
+if(e&&e.preventDefault) e.preventDefault();
+if(document.getElementById('nextBtn').disabled) checkType(); else nextQ();
+return false;
+}
+document.getElementById('typed').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.keyCode===13){ typeEnter(e); } });
+document.getElementById('groupName').addEventListener('input',()=>{ document.getElementById('reviewGroupName').innerText=document.getElementById('groupName').value.trim()||'لسه مكتبتش اسم القايمة'; });
+
+/* بنك المنهج: لا تُعرض كلمة على أنها رسمية إلا بعد توثيقها من كتاب الصف. */
+const curriculumGrades={prep1:'أولى إعدادي',prep2:'تانية إعدادي',prep3:'تالتة إعدادي',sec1:'أولى ثانوي عام',sec2:'تانية ثانوي عام',sec3:'تالتة ثانوي عام',bac1:'أولى بكالوريا',bac2:'تانية بكالوريا'};
+function chooseGrade(g){const el=document.getElementById('curriculumGrade');if(el)el.value=g;renderSyllabusVocab();}
+function renderSyllabusVocab(){
+ const host=document.getElementById('syllabusVocabList');if(!host)return;
+ const g=document.getElementById('curriculumGrade')?.value||'all',t=document.getElementById('curriculumTerm')?.value||'all',q=(document.getElementById('syllabusSearch')?.value||'').trim().toLowerCase();
+ const pool=words.filter(w=>(!g||g==='all'||w.grade===g)&&(!t||t==='all'||w.term===t)&&(String(w.source||'').includes('curriculum')||!!w.grade));
+ const total=document.getElementById('syllabusTotal'),added=document.getElementById('syllabusAdded');
+ if(total)total.textContent=pool.length;if(added)added.textContent=pool.filter(w=>w.source!=='curriculum-official').length;
+ const shown=pool.filter(w=>!q||w.en.toLowerCase().includes(q)||w.ar.toLowerCase().includes(q)||(w.group||'').toLowerCase().includes(q));
+ if(!shown.length){host.innerHTML='<section class="card curriculum-empty"><div class="empty-icon">📖</div><h3>'+(g==='all'?'اختار صفك الدراسي':'مفيش كلمات مضافة للمستوى ده لسه')+'</h3><p>هنا هتظهر كلمات الكتاب مرتبة حسب الصف والترم والوحدة بعد استخراجها ومراجعتها. تقدر تضيف كلماتك من «إضافة كلمات» وهتظهر في المستوى اللي اخترته.</p><button class="btn btn3" onclick="show(\'add\')">＋ أضف كلمات للمستوى</button></section>';return;}
+ host.innerHTML='<section class="card"><h3>'+((g==='all'?'كل الصفوف':curriculumGrades[g])+(t==='all'?'':' • الترم '+t))+' — '+shown.length+' كلمة</h3><div class="curriculum-word-grid">'+shown.map(w=>'<article class="curriculum-word"><b>'+gEsc(w.en)+'</b><span>'+gEsc(w.ar)+'</span><small>'+gEsc(w.group||'قائمة شخصية')+'</small><button class="small-btn primary" onclick="startSingleWord('+words.indexOf(w)+')">🎯 تدرب</button></article>').join('')+'</div></section>';
+}
+words.forEach(w=>delete w.pron);
+history.forEach(h=>delete h.pron);
+localStorage.removeItem('abdoPronCache');
+localStorage.removeItem('abdoPronCacheV2');
+/* لا توجد كلمات منهج افتراضية. */
+updateHome(); renderReview(); renderHistory(); refreshPlayGroups(); save();
+
+/* ===================== V12: ألعاب جديدة ===================== */
+let GM={};
+const gEl=id=>document.getElementById(id);
+const gEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function gShuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function gPool(){ if(gCustomPool&&gCustomPool.length) return gCustomPool; if(currentPlayGroup==='FULL_DICT')return getFullDictionaryGamePool(); return currentPlayGroup==='ALL'?words:words.filter(w=>(w.group||'عام')===currentPlayGroup); }
+function stopGames(keepPool){
+if(GM.timer) clearInterval(GM.timer);
+if(GM.tmo) clearTimeout(GM.tmo);
+GM={};
+if(!keepPool) gCustomPool=null;
+const b=gEl('gameBox'); if(b){b.style.display='none';b.innerHTML='';}
+}
+function gBegin(){
+stopGames(true);
+gEl('quizBox').style.display='none';
+const b=gEl('gameBox'); b.style.display='block';
+b.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function gQBox(){
+return '<div id="gmQ" style="font-size:30px;font-weight:bold;text-align:center;margin:15px 0;color:var(--navy2)"></div><div id="gmOpts"></div><p id="gmFeed" style="text-align:center;font-weight:bold;min-height:24px"></p>';
+}
+function gMC(w){
+const askEn=Math.random()<0.5;
+const correct=askEn?w.ar:w.en;
+const seen=new Set([correct.trim().toLowerCase()]);
+const others=[];
+for(const x of gShuffle(words)){
+if(others.length>=3) break;
+if(x===w) continue;
+const t=askEn?x.ar:x.en;
+const k=t.trim().toLowerCase();
+if(!seen.has(k)){seen.add(k);others.push(t);}
+}
+const opts=gShuffle([{t:correct,ok:true},...others.map(t=>({t,ok:false}))]);
+return {askEn, q:askEn?w.en:w.ar, opts, correct};
+}
+function gRenderMC(q,onPick){
+const qEl=gEl('gmQ');
+qEl.textContent=q.q;
+qEl.style.direction=q.askEn?'ltr':'rtl';
+const box=gEl('gmOpts'); box.innerHTML='';
+q.opts.forEach(o=>{
+const b=document.createElement('button');
+b.className='quiz-opt'; b.textContent=o.t;
+o.el=b;
+b.onclick=()=>onPick(b,o,q);
+box.appendChild(b);
+});
+}
+function gNeedWords(){
+if(words.length<4){ alert('لازم يكون عندك 4 كلمات على الاقل في المكتبة'); return false; }
+if(!gPool().length){ alert('مفيش كلمات في القايمة دي'); return false; }
+return true;
+}
+
+/* ---------- 1) تحدي الوقت (هدف: عدد كلمات صح في وقت محدد) ---------- */
+let gCustomPool=null; /* لو فيه كلمات محددة من المكتبة بتتحط هنا، ولو null يبقى بنستخدم القايمة المختارة في صفحة العب */
+function gLabel(){
+return gCustomPool?('الكلمات المحددة ('+gCustomPool.length+' كلمة)'):(currentPlayGroup==='ALL'?'كل القوايم':currentPlayGroup);
+}
+function playNew(kind){
+gCustomPool=null;
+({time:startTimeAttack,boss:startBoss,match:startMatch,scr:startScramble})[kind]();
+}
+function selNew(kind){
+const pool=[...selectedIdx].map(i=>words[i]).filter(Boolean);
+if(!pool.length) return alert('حدد كلمة واحدة على الاقل ☑️');
+gCustomPool=pool;
+show('play');
+({time:startTimeAttack,boss:startBoss,match:startMatch,scr:startScramble})[kind]();
+}
+function ttFmt(s){
+if(s<60) return s+' ثانية';
+if(s===60) return 'دقيقة';
+if(s===120) return 'دقيقتين';
+return 'دقيقة و'+(s-60)+' ثانية';
+}
+function ttClock(s){
+s=Math.max(0,Math.ceil(s));
+if(s<60) return String(s);
+return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+/* الوقت المسموح لكل عدد كلمات: اقل وقت = نص ثانية للكلمة، واكتر وقت = 5 + 3 ثواني للكلمة (بحد اقصى دقيقتين) */
+function ttRange(n){
+const lo=Math.min(120,Math.max(5,Math.ceil(n*0.5/5)*5));
+const hi=Math.min(120,Math.floor((5+3*n)/5)*5);
+return {lo:lo,hi:Math.max(lo,hi)};
+}
+function ttPrefGet(){
+try{ const p=JSON.parse(localStorage.getItem('abdoTTPref')||'null'); if(p&&p.n&&p.t) return p; }catch(e){}
+return {n:10,t:30};
+}
+function ttBestGet(){
+try{ return JSON.parse(localStorage.getItem('abdoBestTarget')||'{}')||{}; }catch(e){ return {}; }
+}
+function startTimeAttack(){
+if(!gNeedWords()) return;
+gBegin();
+GM={type:'time',phase:'setup'};
+const pref=ttPrefGet();
+const n=Math.min(100,Math.max(5,Math.round(pref.n/5)*5));
+gEl('gameBox').innerHTML=`<h2>⏱️ تحدي الوقت</h2>
+<p style="color:#888;margin:0 0 8px">الكلمات: ${gEsc(gLabel())}</p>
+<p style="color:#666">اختار هدفك: لازم تجاوب عدد معين من الكلمات صح قبل ما الوقت يخلص. كل ما العدد يزيد الوقت المسموح يزيد، وكل ما يقل الوقت المسموح يقل.</p>
+<label style="font-weight:bold">🎯 عدد الكلمات: <span id="ttNVal" style="color:var(--navy2)"></span></label>
+<input type="range" id="ttN" min="5" max="100" step="5" value="${n}" style="direction:ltr;padding:0" oninput="ttSync()">
+<label style="font-weight:bold">⏳ الوقت: <span id="ttTVal" style="color:var(--navy2)"></span></label>
+<input type="range" id="ttT" min="5" max="120" step="5" value="${pref.t}" style="direction:ltr;padding:0" oninput="ttSync()">
+<div class="hint" id="ttHint"></div>
+<p id="ttBest" style="font-weight:bold;color:var(--navy2)"></p>
+<div class="flex"><button class="btn btn3" onclick="ttStart()">▶️ ابدأ التحدي</button><button class="btn" style="background:#888" onclick="stopGames()">خروج ✖</button></div>`;
+ttSync();}
+function ttSync(){
+const nEl=gEl('ttN'), tEl=gEl('ttT');
+if(!nEl||!tEl) return;
+const n=+nEl.value, r=ttRange(n);
+tEl.min=r.lo; tEl.max=r.hi;
+let t=+tEl.value;
+t=Math.min(r.hi,Math.max(r.lo,t));
+tEl.value=t;
+gEl('ttNVal').textContent=n+' كلمة';
+gEl('ttTVal').textContent=ttFmt(t);
+let hint='لـ '+n+' كلمة الوقت المسموح من <b>'+ttFmt(r.lo)+'</b> لحد <b>'+ttFmt(r.hi)+'</b>. اختيارك يعني حوالي '+(t/n).toFixed(1)+' ثانية للكلمة.';
+const pl=gPool().length;
+if(pl<n) hint+='<br>ملاحظة: الكلمات المختارة '+pl+' كلمة بس، فهتتكرر عليك.';
+gEl('ttHint').innerHTML=hint;
+const b=ttBestGet()[n];
+gEl('ttBest').textContent=b?('⚡ أسرع وقت ليك لـ '+n+' كلمة: '+b+' ثانية'):'';
+}
+function ttStart(){
+const n=+gEl('ttN').value, t=+gEl('ttT').value;
+const r=ttRange(n);
+if(t<r.lo||t>r.hi) return alert('الوقت ده مش مناسب لعدد الكلمات ده');
+try{ localStorage.setItem('abdoTTPref',JSON.stringify({n:n,t:t})); }catch(e){}
+ttRun(n,t);
+}
+function ttRun(n,t){
+if(GM.timer) clearInterval(GM.timer);
+if(GM.tmo) clearTimeout(GM.tmo);
+const now=Date.now();
+GM={type:'time',phase:'run',n:n,T:t,got:0,wrong:0,lock:false,over:false,last:null,queue:[],start:now,end:now+t*1000};
+gEl('gameBox').innerHTML=`<h2>⏱️ تحدي الوقت: ${n} كلمة في ${ttFmt(t)}</h2>
+<p style="color:#888;margin:0 0 8px">الكلمات: ${gEsc(gLabel())}</p>
+<div style="display:flex;justify-content:space-between;font-weight:bold;font-size:20px"><span>⏳ <b id="gmTime">${ttClock(t)}</b></span><span>🎯 <b id="gmGot">0</b> / ${n}</span><span>❌ <b id="gmWrong">0</b></span></div>
+<div class="progress-bar"><div id="gmBar" style="width:100%"></div></div>
+${gQBox()}
+<button class="btn" style="background:#888;margin-top:10px" onclick="stopGames()">خروج ✖</button>`;
+GM.timer=setInterval(ttTick,100);
+ttNext();
+}
+function ttTick(){
+if(GM.type!=='time'||GM.phase!=='run'||GM.over) return;
+const left=(GM.end-Date.now())/1000;
+gEl('gmTime').textContent=ttClock(left);
+gEl('gmBar').style.width=Math.max(0,left/GM.T*100)+'%';
+if(left<=0) ttEnd(false);
+}
+function ttNext(){
+if(GM.type!=='time'||GM.over) return;
+if(!GM.queue.length){
+GM.queue=gShuffle(gPool());
+if(GM.queue.length>1&&GM.queue[GM.queue.length-1]===GM.last){ GM.queue.push(GM.queue.shift()); }
+}
+const w=GM.queue.pop();
+GM.last=w; GM.lock=false;
+gEl('gmFeed').textContent='';
+gRenderMC(gMC(w),ttPick);
+}
+function ttPick(btn,o,q){
+if(GM.type!=='time'||GM.lock||GM.over) return;
+if(Date.now()>GM.end){ ttEnd(false); return; }
+GM.lock=true;
+if(o.ok){
+btn.classList.add('correct'); stats.correct++; stats.xp+=10; GM.got++;
+gEl('gmGot').textContent=GM.got;
+gEl('gmFeed').textContent='صح ✅';
+}else{
+btn.classList.add('wrong'); q.opts.find(x=>x.ok).el.classList.add('correct');
+stats.wrong++; GM.wrong++;
+gEl('gmWrong').textContent=GM.wrong;
+gEl('gmFeed').textContent='غلط ❌ - مش هتتحسب في الهدف';
+}
+save();
+if(GM.got>=GM.n){ ttEnd(true); return; }
+GM.tmo=setTimeout(ttNext,o.ok?150:700);
+}
+function ttEnd(win){
+if(GM.over) return;
+GM.over=true;
+clearInterval(GM.timer);
+if(GM.tmo) clearTimeout(GM.tmo);
+const n=GM.n, T=GM.T, got=GM.got, wrong=GM.wrong;
+const elapsed=Math.min(T,(Date.now()-GM.start)/1000);
+let html;
+if(win){
+stats.xp+=30; save();
+const bests=ttBestGet();
+const t1=Math.round(elapsed*10)/10;
+let newBest=false;
+if(!bests[n]||t1<bests[n]){ bests[n]=t1; newBest=true; try{ localStorage.setItem('abdoBestTarget',JSON.stringify(bests)); }catch(e){} }
+html=`<h2>🏆 حققت الهدف!</h2>
+<div style="text-align:center;font-size:20px;margin:15px 0">جاوبت <b style="font-size:34px;color:var(--navy2)">${n}</b> كلمة في <b>${t1}</b> ثانية (المتاح كان ${ttFmt(T)})<br>${wrong?'غلطاتك: '+wrong:'من غير ولا غلطة! 🔥'}<br>+30 XP مكافأة 🎉<br>${newBest?'⚡ رقم قياسي جديد لـ '+n+' كلمة!':'⚡ أسرع وقت ليك لـ '+n+' كلمة: '+bests[n]+' ثانية'}</div>`;
+}else{
+html=`<h2>⏰ الوقت خلص!</h2>
+<div style="text-align:center;font-size:20px;margin:15px 0">جاوبت <b style="font-size:34px;color:var(--navy2)">${got}</b> من <b>${n}</b> كلمة<br>${wrong?'غلطاتك: '+wrong+'<br>':''}باقي ${n-got} كلمة وكنت هتحقق الهدف، جرب تاني! 💪</div>`;
+}
+html+=`<div class="flex"><button class="btn btn3" onclick="ttRun(${n},${T})">🔁 جرب تاني بنفس الاختيار</button><button class="btn btn2" onclick="startTimeAttack()">⚙️ غيّر الاختيار</button><button class="btn" style="background:#888" onclick="stopGames()">خروج</button></div>`;
+gEl('gameBox').innerHTML=html;
+}
+
+/* ---------- 2) Boss Battle ---------- */
+function startBoss(){
+if(!gNeedWords()) return;
+gBegin();
+GM={type:'boss',boss:100,me:100,queue:[],lock:false,over:false};
+gEl('gameBox').innerHTML=`<h2>👹 Boss Battle</h2>
+<p style="color:#888;margin:0 0 8px">الكلمات: ${gEsc(gLabel())}</p>
+<p style="color:#666">كل اجابة صح بتضرب الوحش (-20)، وكل غلط الوحش بيضربك (-25). اهزمه قبل ما صحتك تخلص!</p>
+<div style="font-weight:bold">👹 الوحش: <span id="gmBossT">100</span></div>
+<div class="progress-bar"><div id="gmBossBar" style="background:#ff4757;width:100%"></div></div>
+<div style="font-weight:bold">🧑‍🎓 انت: <span id="gmMeT">100</span></div>
+<div class="progress-bar"><div id="gmMeBar" style="background:var(--teal);width:100%"></div></div>
+${gQBox()}
+<button class="btn" style="background:#888;margin-top:10px" onclick="stopGames()">خروج ✖</button>`;
+bossNext();
+}
+function bossBars(){
+gEl('gmBossT').textContent=GM.boss; gEl('gmBossBar').style.width=GM.boss+'%';
+gEl('gmMeT').textContent=GM.me; gEl('gmMeBar').style.width=GM.me+'%';
+}
+function bossNext(){
+if(GM.type!=='boss'||GM.over) return;
+if(!GM.queue.length) GM.queue=gShuffle(gPool());
+const w=GM.queue.pop();
+GM.lock=false; gEl('gmFeed').textContent='';
+gRenderMC(gMC(w),bossPick);
+}
+function bossPick(btn,o,q){
+if(GM.type!=='boss'||GM.lock||GM.over) return;
+GM.lock=true;
+if(o.ok){
+btn.classList.add('correct'); stats.correct++; stats.xp+=10; GM.boss=Math.max(0,GM.boss-20);
+gEl('gmFeed').textContent='ضربته! 💥 -20';
+}else{
+btn.classList.add('wrong'); q.opts.find(x=>x.ok).el.classList.add('correct');
+stats.wrong++; GM.me=Math.max(0,GM.me-25);
+gEl('gmFeed').textContent='الوحش ضربك! 😵 -25';
+}
+bossBars(); save();
+if(GM.boss<=0){ GM.over=true; GM.tmo=setTimeout(()=>bossEnd(true),700); return; }
+if(GM.me<=0){ GM.over=true; GM.tmo=setTimeout(()=>bossEnd(false),900); return; }
+GM.tmo=setTimeout(bossNext,o.ok?600:1100);
+}
+function bossEnd(win){
+if(win){ stats.xp+=50; save(); }
+gEl('gameBox').innerHTML=win
+?`<h2>🏆 هزمت الوحش!</h2><p style="text-align:center;font-size:20px">برافو! +50 XP مكافأة 🎉</p>`
+:`<h2>💀 الوحش غلبك</h2><p style="text-align:center;font-size:20px">راجع الكلمات وجرب تاني، المرة الجاية هتكسبه.</p>`;
+gEl('gameBox').innerHTML+=`<div class="flex"><button class="btn btn3" onclick="startBoss()">🔁 العب تاني</button><button class="btn" style="background:#888" onclick="stopGames()">خروج</button></div>`;
+}
+
+/* ---------- 3) توصيل الكلمات ---------- */
+function startMatch(){
+const uniq=[]; const seen=new Set();
+gShuffle(gPool()).forEach(w=>{ const k=normalizeAr(w.ar); if(!seen.has(k)){seen.add(k);uniq.push(w);} });
+if(uniq.length<3) return alert('القايمة دي فيها اقل من 3 كلمات بمعاني مختلفة');
+gBegin();
+GM={type:'match',stars:0};
+matchRound();
+}
+function matchRound(){
+const seen=new Set(); const picked=[];
+gShuffle(gPool()).forEach(w=>{ const k=normalizeAr(w.ar); if(picked.length<5 && !seen.has(k)){seen.add(k);picked.push(w);} });
+const items=picked.map((w,i)=>({w:w,id:i,done:false}));
+GM.items=items; GM.left=gShuffle(items); GM.right=gShuffle(items);
+GM.selL=null; GM.selR=null; GM.badL=null; GM.badR=null; GM.lock=false; GM.mistakes=0;
+matchRender();
+}
+function matchRender(msg){
+const mk=(side,arr)=>arr.map(it=>{
+const sel=GM['sel'+side]===it.id && !it.done;
+const bad=GM['bad'+side]===it.id;
+let st='margin:4px 0;';
+if(side==='R') st+='direction:rtl;';
+if(sel) st+='border-color:var(--navy2);background:#e8e4ff;';
+if(bad) st+='background:#ff4757;color:#fff;';
+return `<button class="quiz-opt ${it.done?'correct':''}" style="${st}" ${it.done?'disabled':''} onclick="matchPick('${side}',${it.id})">${gEsc(side==='L'?it.w.en:it.w.ar)}</button>`;
+}).join('');
+const doneCount=GM.items.filter(i=>i.done).length;
+gEl('gameBox').innerHTML=`<h2>🔗 توصيل الكلمات</h2>
+<p style="color:#888;margin:0 0 8px">الكلمات: ${gEsc(gLabel())}</p>
+<p style="color:#666">دوس على كلمة انجليزي وبعدين على معناها العربي. (${doneCount} / ${GM.items.length})</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr"><div>${mk('L',GM.left)}</div><div>${mk('R',GM.right)}</div></div>
+<p id="gmFeed" style="text-align:center;font-weight:bold;min-height:24px">${msg||''}</p>
+<div class="flex"><button class="btn" style="background:#888" onclick="stopGames()">خروج ✖</button></div>`;
+}
+function matchPick(side,id){
+if(GM.type!=='match'||GM.lock) return;
+const it=GM.items.find(x=>x.id===id); if(!it||it.done) return;
+GM['sel'+side]=id;
+if(GM.selL===null||GM.selR===null){ matchRender(); return; }
+if(GM.selL===GM.selR){
+GM.items.find(x=>x.id===GM.selL).done=true;
+stats.correct++; stats.xp+=10;
+GM.selL=null; GM.selR=null; save();
+if(GM.items.every(x=>x.done)){
+stats.xp+=20; save();
+gEl('gameBox').innerHTML=`<h2>🔗 كملت الجولة!</h2>
+<p style="text-align:center;font-size:20px">${GM.mistakes?'غلطاتك: '+GM.mistakes:'من غير ولا غلطة! 🔥'}<br>+20 XP مكافأة 🎉</p>
+<div class="flex"><button class="btn btn3" onclick="matchRound()">🔁 جولة جديدة</button><button class="btn" style="background:#888" onclick="stopGames()">خروج</button></div>`;
+return;
+}
+matchRender('صح ✅');
+}else{
+stats.wrong++; GM.mistakes++; save();
+GM.badL=GM.selL; GM.badR=GM.selR; GM.lock=true;
+matchRender('غلط ❌');
+GM.tmo=setTimeout(()=>{ GM.selL=null;GM.selR=null;GM.badL=null;GM.badR=null;GM.lock=false; if(GM.type==='match') matchRender(); },600);
+}
+}
+
+/* ---------- 4) ترتيب الحروف ---------- */
+function startScramble(){
+const pool=gPool().filter(w=>{const n=w.en.replace(/[^a-zA-Z]/g,'').length;return n>=3&&n<=14;});
+if(!pool.length) return alert('مفيش كلمات مناسبة في القايمة دي (من 3 لـ 14 حرف)');
+gBegin();
+GM={type:'scr',pool:pool,queue:[],score:0,done:false};
+gEl('gameBox').innerHTML=`<h2>🔤 ترتيب الحروف</h2>
+<p style="color:#888;margin:0 0 8px">الكلمات: ${gEsc(gLabel())}</p>
+<p style="color:#666">رتب الحروف عشان تكتب الكلمة الانجليزي. تقدر تدوس على الحروف او تكتبها من الكيبورد (Backspace للمسح، Enter للسؤال التالي).</p>
+<p>⭐ صح: <b id="gmScore">0</b></p>
+<div id="gmQ" style="font-size:30px;font-weight:bold;text-align:center;margin:10px 0;color:var(--navy2)"></div>
+<div style="text-align:center"><button class="small-btn primary" onclick="if(GM.w)speak(GM.w.en)">🔊 اسمع الكلمة</button></div>
+<div id="gmAns" style="text-align:center;direction:ltr;min-height:60px;margin:14px 0"></div>
+<div id="gmTiles" style="text-align:center;direction:ltr"></div>
+<p id="gmFeed" style="text-align:center;font-weight:bold;min-height:24px"></p>
+<div class="flex">
+<button class="btn btn2" id="scrClear" onclick="scrClear()">🧹 مسح</button>
+<button class="btn" style="background:#f39c12" id="scrReveal" onclick="scrReveal()">💡 اظهر الاجابة</button>
+<button class="btn" style="background:var(--teal)" id="scrSkip" onclick="scrNext()">⏭️ تخطي</button>
+<button class="btn btn3" id="scrNextBtn" style="display:none" onclick="scrNext()">السؤال التالي ←</button>
+<button class="btn" style="background:#888" onclick="stopGames()">خروج ✖</button>
+</div>`;
+scrNext();
+}
+function scrNext(){
+if(GM.type!=='scr') return;
+if(!GM.queue.length) GM.queue=gShuffle(GM.pool);
+const w=GM.queue.pop();
+const target=w.en.replace(/[^a-zA-Z]/g,'').toLowerCase();
+let tiles=target.split('').map((ch,i)=>({ch:ch,id:i,used:false}));
+let sh=gShuffle(tiles);
+for(let t=0;t<10&&sh.map(x=>x.ch).join('')===target&&target.length>1;t++) sh=gShuffle(tiles);
+GM.w=w; GM.target=target; GM.tiles=sh; GM.ans=[]; GM.done=false; GM.revealed=false; GM.correct=false;
+gEl('gmQ').textContent=w.ar;
+gEl('gmFeed').textContent='';
+gEl('scrNextBtn').style.display='none';
+gEl('scrSkip').style.display='';
+gEl('scrClear').style.display='';
+gEl('scrReveal').style.display='';
+scrRender();
+}
+function scrRender(){
+const color=GM.done?(GM.revealed?'background:#f39c12;color:#fff;':(GM.correct?'background:var(--teal);color:#fff;':'background:#ff4757;color:#fff;')):'';
+let ansHtml=GM.ans.map((id,pos)=>{
+const t=GM.tiles.find(x=>x.id===id);
+return `<button class="quiz-opt" style="display:inline-block;width:auto;min-width:46px;margin:4px;padding:10px 12px;font-size:22px;${color}" onclick="scrRemove(${pos})">${gEsc(t.ch)}</button>`;
+}).join('');
+for(let i=GM.ans.length;i<GM.tiles.length;i++) ansHtml+='<span style="display:inline-block;width:40px;height:44px;border-bottom:3px solid #ccc;margin:4px"></span>';
+gEl('gmAns').innerHTML=ansHtml;
+gEl('gmTiles').innerHTML=GM.tiles.map(t=>t.used
+?`<span style="display:inline-block;width:46px;margin:4px"></span>`
+:`<button class="quiz-opt" style="display:inline-block;width:auto;min-width:46px;margin:4px;padding:12px 14px;font-size:22px;font-weight:bold;color:var(--navy2)" onclick="scrPick(${t.id})">${gEsc(t.ch)}</button>`).join('');
+}
+function scrPick(id){
+if(GM.type!=='scr'||GM.done) return;
+const t=GM.tiles.find(x=>x.id===id); if(!t||t.used) return;
+t.used=true; GM.ans.push(id); scrRender();
+if(GM.ans.length===GM.tiles.length) scrCheck();
+}
+function scrRemove(pos){
+if(GM.type!=='scr'||GM.done) return;
+const id=GM.ans.splice(pos,1)[0];
+const t=GM.tiles.find(x=>x.id===id); if(t) t.used=false;
+scrRender();
+}
+function scrClear(){
+if(GM.type!=='scr'||GM.done) return;
+GM.ans=[]; GM.tiles.forEach(t=>t.used=false); scrRender();
+}
+function scrReveal(){
+if(GM.type!=='scr'||GM.done) return;
+GM.tiles.forEach(t=>t.used=false);
+GM.ans=[];
+for(const ch of GM.target){
+const t=GM.tiles.find(x=>!x.used&&x.ch===ch);
+if(t){ t.used=true; GM.ans.push(t.id); }
+}
+GM.done=true; GM.correct=false; GM.revealed=true;
+gEl('gmFeed').textContent='💡 الاجابة: '+GM.w.en+' - الكلمة دي مش هتتحسب ليك نقط، ركز فيها كويس عشان تتحفر في دماغك 🧠';
+speak(GM.w.en);
+gEl('scrNextBtn').style.display='';
+gEl('scrSkip').style.display='none';
+gEl('scrClear').style.display='none';
+gEl('scrReveal').style.display='none';
+scrRender();
+}
+function scrCheck(){
+const guess=GM.ans.map(id=>GM.tiles.find(x=>x.id===id).ch).join('');
+GM.done=true; GM.correct=(guess===GM.target);
+if(GM.correct){
+stats.correct++; stats.xp+=15; GM.score++;
+gEl('gmFeed').textContent='صح ✅ +15 XP - '+GM.w.en;
+speak(GM.w.en);
+}else{
+stats.wrong++;
+gEl('gmFeed').textContent='غلط ❌ الكلمة الصح: '+GM.w.en;
+}
+gEl('gmScore').textContent=GM.score;
+gEl('scrNextBtn').style.display='';
+gEl('scrSkip').style.display='none';
+gEl('scrClear').style.display='none';
+gEl('scrReveal').style.display='none';
+save(); scrRender();
+}
+document.addEventListener('keydown',function(e){
+if(GM.type!=='scr') return;
+const t=e.target;
+if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+if(!gEl('play').classList.contains('active')) return;
+if(e.key==='Enter'){ if(GM.done){ e.preventDefault(); scrNext(); } return; }
+if(GM.done) return;
+if(e.key==='Backspace'){ e.preventDefault(); if(GM.ans.length) scrRemove(GM.ans.length-1); return; }
+if(/^[a-zA-Z]$/.test(e.key)){
+const tile=GM.tiles.find(x=>!x.used&&x.ch===e.key.toLowerCase());
+if(tile) scrPick(tile.id);
+}
+});
+
+/* اقفل اللعبة لو بدأت امتحان عادي او خرجت من صفحة العب */
+['startGame','startSingleWord','startSelectedGame'].forEach(n=>{
+const f=window[n];
+window[n]=function(){ stopGames(); return f.apply(this,arguments); };
+});
+const _showOrig=window.show;
+window.show=function(id,btn){ if(id!=='play') stopGames(); return _showOrig.call(this,id,btn); };
+
+function funnySendCloudSync(){if(window.parent===window||!window.funnyCloudRestored)return;try{window.parent.postMessage({type:"EL_ABBADY_FUNNY_SYNC",payload:{words:words,stats:stats,groups:getGroups(),groupOrder:groupOrder,history:history,dictCache:dictCache,seededVocab2027:funnyCurriculumSeeded}},window.location.origin);}catch(e){}}
+function funnySendHeight(){if(window.parent===window)return;var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,900);try{window.parent.postMessage({type:"EL_ABBADY_FUNNY_HEIGHT",height:h},window.location.origin);}catch(e){}}
+window.addEventListener("message",function(event){if(window.parent===window||event.source!==window.parent||event.origin!==window.location.origin)return;var msg=event.data;if(!msg||msg.type!=="EL_ABBADY_FUNNY_RESTORE")return;var p=msg.payload||{};words=Array.isArray(p.words)?p.words.filter(function(w){return w&&typeof w.en==="string"&&typeof w.ar==="string"&&typeof w.group==="string";}).map(function(w){return Object.assign({},w);}):[];stats=p.stats&&typeof p.stats==="object"?{xp:Number(p.stats.xp)||0,correct:Number(p.stats.correct)||0,wrong:Number(p.stats.wrong)||0}:{xp:0,correct:0,wrong:0};groupOrder=Array.isArray(p.groupOrder)?p.groupOrder.filter(function(x){return typeof x==="string";}):(Array.isArray(p.groups)?p.groups.filter(function(x){return typeof x==="string";}):[]);history=Array.isArray(p.history)?p.history:[];Object.keys(dictCache).forEach(function(k){delete dictCache[k];});if(p.dictCache&&typeof p.dictCache==="object")Object.assign(dictCache,p.dictCache);funnyCurriculumSeeded=Boolean(p.seededVocab2027);if(!funnyCurriculumSeeded){seedUploadedRevision2027();funnyCurriculumSeeded=true;}selectedIdx.clear();openGroups={};editingIdx=-1;review=[];window.funnyCloudRestored=false;save();window.funnyCloudRestored=true;renderSyllabusVocab();try{window.parent.postMessage({type:"EL_ABBADY_FUNNY_RESTORED"},window.location.origin);}catch(e){}setTimeout(function(){funnySendCloudSync();funnySendHeight();},80);});
+if(typeof ResizeObserver!=="undefined"){var funnyResizeObserver=new ResizeObserver(function(){funnySendHeight();});funnyResizeObserver.observe(document.body);}window.addEventListener("resize",funnySendHeight);setTimeout(funnySendHeight,250);
+
+const grammarLessons=[
+{title:'Present Simple | المضارع البسيط',grades:['prep1','prep2','prep3','sec1','bac1'],rule:'للعادات والحقائق. مع he / she / it نضيف غالبًا s أو es.',parts:['Subject','Verb + s/es','Object'],ar:['الفاعل','الفعل','تكملة'],examples:['I study English every day.','She watches TV.'],tip:'النفي: do/does not + المصدر. السؤال: Do/Does + الفاعل + المصدر؟',q:'She ___ to school every day.',a:['go','goes','going'],c:1,why:'مع She نضيف s: goes.'},
+{title:'Present Continuous | المضارع المستمر',grades:['prep1','prep2','prep3','sec1','bac1'],rule:'لحدث يحدث الآن أو في فترة مؤقتة حول وقت الكلام.',parts:['Subject','am/is/are','Verb + ing'],ar:['الفاعل','فعل be','الفعل + ing'],examples:['I am reading now.','They are playing.'],tip:'النفي بإضافة not بعد am/is/are.',q:'Look! The baby ___.',a:['sleeps','is sleeping','sleep'],c:1,why:'Look! تدل على حدث يحدث الآن.'},
+{title:'Past Simple | الماضي البسيط',grades:['prep2','prep3','sec1','sec2','bac1'],rule:'لحدث بدأ وانتهى في الماضي. الفعل المنتظم يأخذ ed وغير المنتظم له تصريف ثانٍ.',parts:['Subject','Past verb','Past time'],ar:['الفاعل','التصريف الثاني','وقت ماضٍ'],examples:['We visited Luxor.','She went home yesterday.'],tip:'بعد did/didn’t نستخدم المصدر: Did you go?',q:'Mona ___ yesterday.',a:['visits','visited','visiting'],c:1,why:'yesterday علامة للماضي.'},
+{title:'Articles | a / an / the',grades:['prep1','prep2','prep3','sec1','bac1'],rule:'a قبل صوت ساكن، an قبل صوت متحرك، وthe لشيء محدد.',parts:['a + consonant','an + vowel','the + specific'],ar:['صوت ساكن','صوت متحرك','شيء محدد'],examples:['a book','an apple','the sun'],tip:'العبرة بالصوت لا الحرف: an hour وa university.',q:'I ate ___ orange.',a:['a','an','the'],c:1,why:'orange تبدأ بصوت متحرك.'},
+{title:'Modal Verbs | الأفعال الناقصة',grades:['prep3','sec1','sec2','sec3','bac1','bac2'],rule:'تعبر عن القدرة أو النصيحة أو الإلزام، ويتبعها المصدر دون to.',parts:['Subject','can/should/must','base verb'],ar:['الفاعل','الفعل المساعد','المصدر'],examples:['You should revise.','She can swim.'],tip:'should للنصيحة، must للإلزام، can للقدرة.',q:'You look tired. You ___ rest.',a:['should','should to','are'],c:0,why:'should يتبعه المصدر مباشرة.'},
+{title:'Conditionals | الجمل الشرطية',grades:['sec1','sec2','sec3','bac1','bac2'],rule:'الصفرية للحقائق، والأولى لاحتمال حقيقي، والثانية لافتراض غير واقعي غالبًا.',parts:['If + present','will + infinitive','If + past / would'],ar:['الشرط','نتيجة محتملة','افتراض'],examples:['If you heat ice, it melts.','If I study, I will pass.'],tip:'في الشرط الأول لا نضع will عادة داخل جملة If.',q:'If she studies, she ___ the exam.',a:['passes','will pass','would passed'],c:1,why:'الشرط الأول: مضارع ثم will + مصدر.'},
+{title:'Passive Voice | المبني للمجهول',grades:['sec2','sec3','bac1','bac2'],rule:'نهتم بالفعل أو بالمفعول أكثر من الشخص الذي قام بالفعل.',parts:['Object','be','Past participle'],ar:['المفعول','be حسب الزمن','التصريف الثالث'],examples:['Ali wrote the letter.','The letter was written.'],tip:'حافظ على زمن الجملة عند التحويل.',q:'The windows ___ every week.',a:['clean','are cleaned','cleaned'],c:1,why:'المبني للمجهول في المضارع: are + V3.'},
+{title:'Gerund & Infinitive | ing أم to؟',grades:['sec2','sec3','bac1','bac2'],rule:'أفعال يأتي بعدها ing مثل enjoy، وأفعال يأتي بعدها to + مصدر مثل decide.',parts:['enjoy + V-ing','decide + to V'],ar:['فعل + ing','to + مصدر'],examples:['I enjoy reading.','They decided to leave.'],tip:'احفظ الفعل مع التركيب الذي يتبعه.',q:'He decided ___ a new language.',a:['learning','to learn','learn'],c:1,why:'decide يأتي بعدها to + infinitive.'}
+];
+function renderGrammar(){const host=document.getElementById('grammarLessons');if(!host)return;const g=document.getElementById('grammarGrade').value,q=document.getElementById('grammarSearch').value.toLowerCase();const list=grammarLessons.filter(x=>(g==='all'||x.grades.includes(g))&&(!q||(x.title+x.rule).toLowerCase().includes(q)));host.innerHTML=list.map((x,i)=>'<article class="grammar-lesson"><h3>'+x.title+'</h3><p>'+x.rule+'</p><div class="grammar-visual">'+x.parts.map((p,j)=>'<div class="grammar-node"><b>'+p+'</b><small>'+x.ar[j]+'</small></div>').join('　←　')+'</div><div class="grammar-example">'+x.examples.map(e=>'<p>✦ '+e+'</p>').join('')+'</div><p><b>💡 خليك فاكر:</b> '+x.tip+'</p><details><summary>اختبر فهمك</summary><b>'+x.q+'</b><div class="grammar-quiz">'+x.a.map((a,j)=>'<button onclick="grammarAnswer('+grammarLessons.indexOf(x)+','+j+',this)">'+a+'</button>').join('')+'</div><div class="grammar-feedback" id="gfb'+i+'"></div></details></article>').join('');}
+function grammarAnswer(i,j,b){const x=grammarLessons[i],box=b.parentElement;if(box.dataset.done)return;box.dataset.done='1';box.querySelectorAll('button').forEach((z,k)=>{z.disabled=true;if(k===x.c)z.style.background='#c9f4e7';});document.getElementById('gfb'+i).textContent=(j===x.c?'إجابة صحيحة! 🌟 ':'راجع القاعدة. ')+x.why;if(j===x.c){stats.correct++;stats.xp+=5;}else stats.wrong++;save();}
+
+
+/* Selected vocabulary checked against the 2026-2027 ministry English textbook scope: Secondary 3, Term 1. */
+const sec3ScopeWords=[
+['decision','قرار','Unit 4'],['fair','عادل','Unit 4'],['proud','فخور','Unit 4'],['improve','يحسّن','Unit 4'],['promise','وعد','Unit 4'],['choice','اختيار','Unit 4'],['positive','إيجابي','Unit 4'],['negative','سلبي','Unit 4'],['responsible','مسؤول','Unit 4'],['careless','مهمل','Unit 4'],['wise','حكيم','Unit 4'],['influence','يؤثر / تأثير','Unit 4'],['impact','تأثير','Unit 4'],['outcome','نتيجة','Unit 4'],['ambition','طموح','Unit 5'],['develop','يطوّر','Unit 5'],['opportunity','فرصة','Unit 5'],['plan','خطة','Unit 5'],['passion','شغف','Unit 5'],['profession','مهنة','Unit 5'],['explore','يستكشف','Unit 5'],['dream','حلم','Unit 5'],['goal','هدف','Unit 5'],['talent','موهبة','Unit 5'],['education','تعليم','Unit 5'],['training','تدريب','Unit 5'],['success','نجاح','Unit 5'],['achieve','يحقق','Unit 5'],['volunteer','يتطوع / متطوع','Unit 6'],['respect','احترام / يحترم','Unit 6'],['community','مجتمع','Unit 6'],['environment','بيئة','Unit 6'],['culture','ثقافة','Unit 6'],['diversity','تنوع','Unit 6'],['rights','حقوق','Unit 6'],['duties','واجبات','Unit 6'],['participate','يشارك','Unit 6'],['responsibility','مسؤولية','Unit 6'],['encourage','يشجع','Unit 6'],['global citizen','مواطن عالمي','Unit 6']
+];
+function seedCurriculumWords(){
+ let added=0;
+ sec3ScopeWords.forEach(([en,ar,unit])=>{
+  if(words.some(w=>w.en.toLowerCase()===en.toLowerCase()&&w.grade==='sec3'&&w.term==='1'))return;
+  words.push({en,ar,group:'ثالثة ثانوي • '+unit,grade:'sec3',term:'1',unit,source:'curriculum-scope-2026-2027',status:'new',reviews:0});
+  added++;
+ });
+ if(added)save();
+}
+
+/* Full FreeDict English-Arabic StarDict import: 87,424 entries.
+   Dataset: FreeDict en-ar 0.6.3, GPL-2.0-or-later. Stored locally in IndexedDB. */
+let fullDictionaryMap=null,fullDictionaryPromise=null,fullDictionaryCount=0;
+const selectedDictionaryExamWords=new Map();
+const FULL_DICT_URL='https://download.freedict.org/dictionaries/eng-ara/0.6.3/freedict-eng-ara-0.6.3.stardict.tar.xz';
+function fullDictStatus(msg){const el=document.getElementById('dictFullStatus');if(el)el.textContent=msg;}
+function openFullDictDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('elAbbadayFullDictionary',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('dictionary'))req.result.createObjectStore('dictionary');};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function readFullDictCache(){
+ const db=await openFullDictDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('dictionary','readonly'),req=tx.objectStore('dictionary').get('entries');
+  req.onsuccess=()=>{db.close();resolve(req.result||null);};req.onerror=()=>{db.close();reject(req.error);};
+ });
+}
+async function saveFullDictCache(entries){
+ const db=await openFullDictDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('dictionary','readwrite');tx.objectStore('dictionary').put(entries,'entries');
+  tx.oncomplete=()=>{db.close();resolve(true);};tx.onerror=()=>{db.close();reject(tx.error);};
+ });
+}
+function makeFullDictMap(entries){
+ const map=new Map();entries.forEach(x=>{if(x&&x[0])map.set(String(x[0]).toLocaleLowerCase('en'),{word:x[0],html:x[1]||''});});
+ fullDictionaryMap=map;fullDictionaryCount=map.size;return map;
+}
+async function gzipBytes(bytes){
+ if(!('DecompressionStream'in window))throw new Error('المتصفح لا يدعم فك ضغط ملفات القاموس.');
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function extractTarFiles(tarBytes){
+ const found={};let pos=0;
+ while(pos+512<=tarBytes.length){
+  const header=tarBytes.subarray(pos,pos+512);
+  if(header.every(b=>b===0))break;
+  const name=new TextDecoder().decode(header.subarray(0,100)).replace(/\0.*$/,'');
+  const sizeText=new TextDecoder().decode(header.subarray(124,136)).replace(/\0.*$/,'').trim();
+  const size=parseInt(sizeText.replace(/[^0-7]/g,''),8)||0;
+  const start=pos+512,end=start+size;
+  if(name.endsWith('.idx.gz')||name.endsWith('.dict.dz'))found[name.split('/').pop()]=tarBytes.slice(start,end);
+  pos=start+Math.ceil(size/512)*512;
+ }
+ return found;
+}
+function parseStarDictIndex(idxBytes,dictBytes){
+ const decoder=new TextDecoder('utf-8'),view=new DataView(idxBytes.buffer,idxBytes.byteOffset,idxBytes.byteLength),out=[];
+ let i=0;
+ while(i<idxBytes.length){
+  let z=idxBytes.indexOf(0,i);if(z<0||z+9>idxBytes.length)break;
+  const word=decoder.decode(idxBytes.subarray(i,z));
+  const offset=view.getUint32(z+1,false),size=view.getUint32(z+5,false);
+  if(word&&offset+size<=dictBytes.length){
+   const html=decoder.decode(dictBytes.subarray(offset,offset+size));
+   out.push([word,html]);
+  }
+  i=z+9;
+ }
+ return out;
+}
+function plainArabicFromHtml(markup){
+ const box=document.createElement('div');box.innerHTML=markup;
+ return (box.textContent||box.innerText||'').replace(/\s+/g,' ').trim();
+}
+async function processFullDictArchive(buffer){
+ fullDictStatus('⏳ فك ضغط القاموس وتجهيز 87,424 مدخلًا...');
+ const mod=await import('https://cdn.jsdelivr.net/npm/xz-decompress@0.2.3/+esm');
+ const XzReadableStream=mod.XzReadableStream;
+ if(!XzReadableStream)throw new Error('تعذر تحميل أداة فك ضغط القاموس.');
+ const tarResponse=new Response(new XzReadableStream(new Blob([buffer]).stream()));
+ const tarBytes=new Uint8Array(await tarResponse.arrayBuffer());
+ const files=extractTarFiles(tarBytes);
+ if(!files['eng-ara.idx.gz']||!files['eng-ara.dict.dz'])throw new Error('ملفات القاموس داخل الأرشيف غير مكتملة.');
+ fullDictStatus('⏳ قراءة الكلمات والمعاني العربية...');
+ const [idxBytes,dictBytes]=await Promise.all([gzipBytes(files['eng-ara.idx.gz']),gzipBytes(files['eng-ara.dict.dz'])]);
+ const entries=parseStarDictIndex(idxBytes,dictBytes);
+ if(entries.length<87000)throw new Error('عدد المدخلات المستخرج ('+entries.length.toLocaleString('en-US')+') أقل من المتوقع؛ لم يتم حفظ القاموس.');
+ await saveFullDictCache(entries);makeFullDictMap(entries);
+ fullDictStatus('✅ تم تجهيز '+fullDictionaryCount.toLocaleString('en-US')+' مدخلًا. القاموس محفوظ على هذا الجهاز ويعمل دون اتصال.');
+ return fullDictionaryCount;
+}
+async function loadFullDictionary(force){
+ if(fullDictionaryMap&&!force){fullDictStatus('✅ القاموس الكامل جاهز: '+fullDictionaryCount.toLocaleString('en-US')+' مدخلًا.');return fullDictionaryCount;}
+ if(fullDictionaryPromise)return fullDictionaryPromise;
+ fullDictionaryPromise=(async()=>{
+  try{
+   if(!force){
+    const cached=await readFullDictCache();
+    if(cached&&cached.length>=80000){makeFullDictMap(cached);fullDictStatus('✅ القاموس الكامل جاهز دون اتصال: '+fullDictionaryCount.toLocaleString('en-US')+' مدخلًا.');return fullDictionaryCount;}
+   }
+   fullDictStatus('⏳ جاري تحميل القاموس المجهز من المنصة...');
+   let response=null,lastError=null;
+   for(const url of ['./dictionary-data.json','../dictionary/dictionary-data.json']){
+    try{const candidate=await fetch(url,{cache:'no-store'});if(candidate.ok){response=candidate;break;}lastError=new Error('HTTP '+candidate.status+' عند '+url);}
+    catch(error){lastError=error;}
+   }
+   if(!response)throw new Error('ملف القاموس غير متاح من مسارات المنصة. '+(lastError?.message||''));
+   const entries=await response.json();
+   if(!Array.isArray(entries)||entries.length<87000)throw new Error('ملف القاموس غير مكتمل؛ لم يتم حفظه.');
+   await saveFullDictCache(entries);
+   makeFullDictMap(entries);
+   fullDictStatus('✅ تم تجهيز '+fullDictionaryCount.toLocaleString('en-US')+' مدخلًا. القاموس محفوظ على هذا الجهاز ويعمل دون اتصال.');
+   return fullDictionaryCount;
+  }catch(err){
+   fullDictStatus('تعذر تجهيز القاموس تلقائيًا: '+(err.message||'خطأ اتصال')+'. اضغط «اختيار ملف القاموس» وحدد ملف FreeDict الذي نزلته.');
+   return 0;
+  }finally{fullDictionaryPromise=null;}
+ })();
+ return fullDictionaryPromise;
+}
+async function importFullDictionaryFile(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ try{await processFullDictArchive(await file.arrayBuffer());alert('تم استيراد القاموس بالكامل بنجاح.');}
+ catch(err){fullDictStatus('فشل استيراد الملف: '+(err.message||'خطأ غير معروف'));}
+ event.target.value='';
+}
+async function findInFullDictionary(term){
+ if(!fullDictionaryMap){const cached=await readFullDictCache().catch(()=>null);if(cached&&cached.length>=87000)makeFullDictMap(cached);}
+ if(!fullDictionaryMap)return null;
+ const hit=fullDictionaryMap.get(term.toLocaleLowerCase('en'));if(!hit)return null;
+ const ar=plainArabicFromHtml(hit.html);
+ return {word:hit.word,ar:ar||'لا توجد ترجمة نصية لهذا المدخل',phonetic:'',audio:'',definitions:[],source:'FreeDict English–Arabic 0.6.3'};
+}
+
+async function lookupDictionary(){
+ const term=(document.getElementById('dictSearchInput')?.value||'').trim();const host=document.getElementById('dictResult');if(!term)return;host.innerHTML='⏳ جاري البحث...';const key=term.toLowerCase();
+ if(fullDictionaryPromise)await fullDictionaryPromise;else if(!fullDictionaryMap)await loadFullDictionary(false);
+ let entry=await findInFullDictionary(term);
+ if(!entry)entry=dictCache[key]&&typeof dictCache[key]==='object'?dictCache[key]:null;
+ if(!entry){const ar=await translateWord(term);entry={word:term,ar:ar||'لم تتوفر ترجمة تلقائية',definitions:[],phonetic:'',audio:''};}
+ if(!entry.phonetic||!entry.audio||!entry.definitions?.length){
+  try{const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(term));if(response.ok){const data=await response.json(),first=data[0]||{};entry.phonetic=entry.phonetic||(first.phonetic||(first.phonetics||[]).find(p=>p.text)?.text||'');entry.audio=entry.audio||(first.phonetics||[]).find(p=>p.audio)?.audio||'';entry.definitions=entry.definitions?.length?entry.definitions:(first.meanings||[]).flatMap(m=>(m.definitions||[]).slice(0,2).map(d=>({part:m.partOfSpeech,definition:d.definition,example:d.example||''}))).slice(0,5);}}catch(e){}
+ }
+ dictCache[key]=entry;localStorage.setItem('abdoDictCache',JSON.stringify(dictCache));renderDictionaryEntry(entry);
+}
+function renderDictionaryEntry(x){
+ const host=document.getElementById('dictResult');if(!host)return;
+ host.innerHTML='<div class="meaning">'+gEsc(x.word)+'</div><p>🇪🇬 '+gEsc(x.ar||'لا توجد ترجمة محفوظة')+'</p><p>🔊 '+gEsc(x.phonetic||'لا يتوفر تهجٍّ صوتي')+'</p><div class="flex"><button class="btn" onclick="speak('+JSON.stringify(x.word)+')">🔊 اسمع النطق</button>'+(x.audio?'<button class="btn btn3" onclick="playDictionaryAudio('+JSON.stringify(x.audio)+')">▶️ الصوت</button>':'')+'<button class="btn btn2" onclick="addDictionaryWord('+JSON.stringify(x.word)+','+JSON.stringify(x.ar||'')+')">＋ أضفها للعبة</button></div>'+(x.definitions||[]).map(d=>'<div class="definition"><b>'+gEsc(d.part||'Meaning')+'</b><p>'+gEsc(d.definition)+'</p>'+(d.example?'<small>Example: '+gEsc(d.example)+'</small>':'')+'</div>').join('');
+}
+function playDictionaryAudio(url){if(!url)return;new Audio(url).play().catch(()=>alert('تعذر تشغيل الصوت'));}
+function addDictionaryWord(en,ar){
+ const meaning=ar||prompt('اكتب المعنى العربي للكلمة: '+en,'');if(!meaning)return;
+ if(words.some(w=>w.en.toLowerCase()===en.toLowerCase()&&w.ar===meaning))return alert('الكلمة موجودة بالفعل.');
+ words.unshift({en,ar:meaning,group:'كلمات من القاموس',grade:'',term:'',source:'dictionary-added',status:'new',reviews:0});
+ if(!groupOrder.includes('كلمات من القاموس'))groupOrder.unshift('كلمات من القاموس');
+ save();alert('اتضافت الكلمة للعبة والمكتبة ✅');
+}
+function renderDictionarySaved(){
+ const host=document.getElementById('dictSaved');if(!host)return;
+ const items=Object.values(dictCache).filter(x=>x&&typeof x==='object'&&x.word);
+ host.innerHTML=items.length?items.slice(-40).reverse().map(x=>'<div class="dictionary-saved"><b>'+gEsc(x.word)+'</b> — '+gEsc(x.ar||'')+'</div>').join(''):'لسه مفيش كلمات محفوظة. ابحث عن كلمة عشان تظهر هنا.';
+}
+
+/* Original enrichment vocabulary aligned to published 2026/27 unit themes.
+   These are not copied textbook word lists and are explicitly tagged as enrichment. */
+const extraGradeWords={
+prep1:[
+['device','جهاز','Digital life'],['screen','شاشة','Digital life'],['keyboard','لوحة مفاتيح','Digital life'],['search','يبحث','Digital life'],['website','موقع إلكتروني','Digital life'],['password','كلمة مرور','Digital life'],['online','متصل بالإنترنت','Digital life'],['offline','غير متصل','Digital life'],['learn','يتعلم','Learning'],['practice','يتدرب','Learning'],['remember','يتذكر','Learning'],['improve','يتحسن','Learning'],['talented','موهوب','Role models'],['brave','شجاع','Role models'],['helpful','متعاون','Role models'],['decision','قرار','Smart choices'],['future','مستقبل','Future dreams'],['citizen','مواطن','Global citizens']
+],
+prep2:[
+['generation','جيل','Gen Alpha'],['digital footprint','بصمة رقمية','Digital footprint'],['privacy','خصوصية','Digital footprint'],['share','يشارك','Digital footprint'],['challenge','تحدٍ','Facing challenges'],['solution','حل','Facing challenges'],['express','يعبر','Art and expression'],['creative','مبدع','Art and expression'],['painting','رسم','Art and expression'],['culture','ثقافة','Around the world'],['tradition','تقليد','Around the world'],['journey','رحلة','Around the world'],['invent','يخترع','Young innovators'],['invention','اختراع','Young innovators'],['experiment','تجربة','Young innovators'],['discover','يكتشف','Young innovators'],['teamwork','عمل جماعي','Young innovators'],['curious','فضولي','Young innovators']
+],
+prep3:[
+['identity','هوية','Personal identity'],['personality','شخصية','Personal identity'],['communicate','يتواصل','Communication'],['message','رسالة','Communication'],['relationship','علاقة','Communication'],['artificial intelligence','ذكاء اصطناعي','Artificial intelligence'],['robot','روبوت','Artificial intelligence'],['technology','تكنولوجيا','Artificial intelligence'],['screen time','وقت استخدام الشاشة','Screen time'],['balance','توازن','Screen time'],['design','يصمم','Design thinking'],['creative thinking','تفكير إبداعي','Design thinking'],['solution','حل','Design thinking'],['storyteller','راوي قصص','Stories'],['character','شخصية','Stories'],['plot','حبكة','Stories'],['imagination','خيال','Stories'],['communicate','يتواصل','Communication']
+],
+sec1:[
+['adapt','يتكيف','Learning and life'],['ambitious','طموح','Goals'],['achievement','إنجاز','Goals'],['collaborate','يتعاون','Teamwork'],['contribute','يساهم','Community'],['curiosity','فضول','Learning'],['determine','يحدد','Goals'],['effective','فعال','Skills'],['empathy','تعاطف','Relationships'],['experience','خبرة / تجربة','Life'],['flexible','مرن','Skills'],['independent','مستقل','Life skills'],['inspiration','إلهام','Role models'],['motivate','يحفز','Goals'],['overcome','يتغلب على','Challenges'],['reliable','يمكن الاعتماد عليه','Character'],['respectful','محترم','Relationships'],['voluntary','تطوعي','Community']
+],
+sec2:[
+['analyse','يحلل','Critical thinking'],['approach','أسلوب / يقترب','Problem solving'],['awareness','وعي','Society'],['beneficial','مفيد','Health and life'],['consequence','نتيجة','Decision making'],['consume','يستهلك','Environment'],['efficient','كفء','Technology'],['emission','انبعاث','Environment'],['evidence','دليل','Critical thinking'],['factor','عامل','Analysis'],['impact','تأثير','Society'],['innovative','مبتكر','Technology'],['maintain','يحافظ على','Life'],['perspective','وجهة نظر','Communication'],['priority','أولوية','Planning'],['resource','مورد','Environment'],['sustainable','مستدام','Environment'],['valid','صحيح / صالح','Critical thinking']
+],
+sec3:[
+['marine','بحري','Marine life'],['species','أنواع','Marine life'],['habitat','موطن طبيعي','Marine life'],['conservation','حماية / صون','Nature'],['ecosystem','نظام بيئي','Nature'],['pollution','تلوث','Nature'],['muscle','عضلة','Health and fitness'],['endurance','قدرة على التحمل','Health and fitness'],['mindset','عقلية','Personal development'],['discipline','انضباط','Personal development'],['motivation','دافع','Personal development'],['socialise','يتفاعل اجتماعيًا','Social life'],['gathering','تجمع','Social life'],['interaction','تفاعل','Social life'],['protect','يحمي','Nature'],['machine','آلة','Technology'],['care','رعاية','Care'],['future','مستقبل','Future']
+],
+bac1:[
+['academic','أكاديمي','Study skills'],['analyse','يحلل','Study skills'],['argument','حجة','Communication'],['assess','يقيّم','Study skills'],['cooperate','يتعاون','Teamwork'],['criterion','معيار','Assessment'],['debate','مناظرة','Communication'],['demonstrate','يوضح','Communication'],['evaluate','يقيّم','Study skills'],['factor','عامل','Analysis'],['hypothesis','فرضية','Research'],['interpret','يفسر','Research'],['method','طريقة','Research'],['objective','هدف','Planning'],['research','بحث','Research'],['significant','مهم / ملحوظ','Academic language'],['strategy','استراتيجية','Study skills'],['theory','نظرية','Academic language']
+],
+bac2:[
+['allocate','يخصص','Planning'],['alternative','بديل','Problem solving'],['assumption','افتراض','Critical thinking'],['capacity','قدرة / سعة','Development'],['controversial','مثير للجدل','Discussion'],['derive','يستنتج / يشتق','Analysis'],['emerge','يظهر','Change'],['facilitate','يسهّل','Teamwork'],['implement','ينفذ','Projects'],['incentive','حافز','Economics'],['inevitable','حتمي','Academic language'],['obstacle','عقبة','Challenges'],['potential','إمكانات','Development'],['proportion','نسبة','Data'],['relevant','ذو صلة','Academic language'],['resolve','يحل','Problem solving'],['restrict','يقيّد','Rules'],['transform','يحوّل','Change']
+]};
+function seedAllGradeEnrichment(){
+ let added=0;
+ Object.entries(extraGradeWords).forEach(([grade,list])=>{
+  list.forEach(([en,ar,topic])=>{
+   if(words.some(w=>w.en.toLowerCase()===en.toLowerCase()&&w.grade===grade&&w.source==='curriculum-enrichment-2026-2027'))return;
+   words.push({en,ar,group:curriculumGrades[grade]+' • إثرائي • '+topic,grade,term:'1',unit:topic,source:'curriculum-enrichment-2026-2027',status:'new',reviews:0});
+   added++;
+  });
+ });
+ if(added)save();
+}
+seedAllGradeEnrichment();
+
+seedCurriculumWords();
+
+const requestedFunnyTab=new URLSearchParams(location.search).get('tab');if(requestedFunnyTab&&document.getElementById(requestedFunnyTab))show(requestedFunnyTab);
+</script>
+</body>
+</html>
