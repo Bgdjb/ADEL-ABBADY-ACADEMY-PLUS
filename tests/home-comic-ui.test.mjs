@@ -56,7 +56,7 @@ test('public top navigation is organized with EL ABBADY branding and direct sect
 
 test('home removes the extra banner and stats while enlarging English Man with the new artwork', () => {
   assert.doesNotMatch(app, /academy-comic-home-art|academy-home-mini-stats/);
-  assert.match(hero, /\.\/english-man-hero\.png/);
+  assert.match(hero, /\.\/english-man-hero\.webp/);
   assert.match(styles, /\.english-man-hero\{min-height:560px/);
   assert.match(styles, /#5eead4/);
 });

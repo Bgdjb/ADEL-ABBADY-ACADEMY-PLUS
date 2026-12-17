@@ -1,7 +1,7 @@
 import React from 'react';
 import {ArrowLeft,BookOpen,Brain,GraduationCap,Sparkles,Trophy} from 'lucide-react';
 
-const HERO='./english-man-hero.png';
+const HERO='./english-man-hero.webp';
 export default function EnglishManHero({name,onStart,onExplore}:{name?:string;onStart:()=>void;onExplore:()=>void}){
  return <section className="english-man-hero" dir="rtl">
   <img className="english-man-art english-man-forward" src={HERO} alt="English Man and The Mister masked mentors in an original noir comic-book world" fetchPriority="high"/>
