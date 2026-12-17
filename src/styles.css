@@ -5295,3 +5295,70 @@ html body[data-theme="dark"] .cert-note{background:#12233c;border-color:#243a56;
   .cert-students ul{grid-template-columns:1fr}
   .es-options{grid-template-columns:1fr}
 }
+
+/* ===== مركز المدير العام (تحكم كامل في الحسابات + تقرير حماية) ===== */
+.academy-owner{display:grid;gap:14px;color:#17233b}
+.ow-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 22px;border-radius:20px;background:linear-gradient(125deg,#0b1e3a,#1d3a6b 58%,#0f8b83);color:#fff;box-shadow:0 16px 34px rgba(11,30,58,.2)}
+.ow-head h2{margin:5px 0;font-size:22px;color:#fff}
+.ow-head p{margin:0;font-size:12.5px;color:#cfe2f4}
+.ow-head .eyebrow{color:#ffe7a0;letter-spacing:2px}
+.ow-head-stats{display:flex;gap:10px;flex-wrap:wrap}
+.ow-head-stats>div{min-width:78px;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);text-align:center}
+.ow-head-stats b{display:block;font-size:19px;color:#ffe7a0}
+.ow-head-stats small{font-size:10.5px;color:#d7e8f7}
+.ow-security,.ow-accounts,.ow-audit{display:grid;gap:10px;padding:16px 18px;border-radius:18px;background:#fff;border:1px solid #e4ecf7}
+.ow-security-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ow-security-head b,.ow-accounts-head>b,.ow-audit>b{font-size:13px;color:#22365a}
+.ow-security-head button,.ow-accounts-head button{border:1px solid #dbe6f3;background:#fff;color:#3c5a86;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.ow-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.ow-check{display:grid;justify-items:center;gap:2px;padding:10px;border-radius:13px;border:1px solid #e4ecf7;background:#f8fbff}
+.ow-check b{font-size:17px;color:#0f6a63}
+.ow-check small{font-size:10.5px;color:#6b7f99;text-align:center}
+.ow-check.ok{border-color:#bfe6dc;background:#f2fdf9}
+.ow-check.bad{border-color:#f3c8c3;background:#fff5f4}
+.ow-check.bad b{color:#b23b2e}
+.ow-note{margin:0;font-size:11.5px;line-height:1.8;color:#4c6685;background:#f4f9ff;border:1px solid #e0ecf9;border-radius:11px;padding:8px 10px}
+.ow-accounts-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ow-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ow-filters input{padding:7px 11px;border-radius:999px;border:1.5px solid #dbe6f3;background:#fff;font-size:12px;color:#0b1e3a;font-family:inherit;min-width:130px}
+.ow-filters input:focus{outline:none;border-color:#0f8b83}
+.ow-filters button{background:#fff}
+.ow-filters button.active{background:#0f8b83;border-color:#0f8b83;color:#fff}
+.ow-message{margin:0;padding:8px 10px;border-radius:11px;background:#f2fdf9;border:1px solid #bfe6dc;color:#0f6a63;font-size:12px}
+.ow-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.ow-list li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border-radius:13px;background:#f8fbff;border:1px solid #eef4fc}
+.ow-list li.is-blocked{background:#fff5f4;border-color:#f3c8c3}
+.ow-who{display:grid;gap:2px;min-width:0}
+.ow-who b{font-size:13px;color:#22365a}
+.ow-who small{font-size:11px;color:#7b8ea6}
+.ow-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ow-actions select{padding:5px 8px;border-radius:9px;border:1px solid #dbe6f3;background:#fff;font-size:11.5px;color:#22365a;font-family:inherit}
+.ow-actions button{border:1px solid #dbe6f3;background:#fff;color:#0f6a63;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
+.ow-actions button.danger{color:#b23b2e;border-color:#f0cfc9}
+.ow-actions button:disabled,.ow-actions select:disabled{opacity:.5;cursor:not-allowed}
+.ow-empty{margin:0;font-size:12px;color:#7b8ea6}
+.ow-audit ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.ow-audit li{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:#4c6685;padding:6px 10px;border-radius:9px;background:#f8fbff;border:1px solid #eef4fc}
+.ow-audit li span{font-weight:700;color:#22365a}
+
+html body[data-theme="dark"] .academy-owner{color:#e4efed}
+html body[data-theme="dark"] .ow-security,html body[data-theme="dark"] .ow-accounts,html body[data-theme="dark"] .ow-audit{background:#101f34;border-color:#243a56}
+html body[data-theme="dark"] .ow-security-head b,html body[data-theme="dark"] .ow-accounts-head>b,html body[data-theme="dark"] .ow-audit>b,html body[data-theme="dark"] .ow-who b,html body[data-theme="dark"] .ow-audit li span{color:#eaf4ff}
+html body[data-theme="dark"] .ow-check{background:#12233c;border-color:#243a56}
+html body[data-theme="dark"] .ow-check.ok{background:#0d2a26;border-color:#1e5a54}
+html body[data-theme="dark"] .ow-check.bad{background:#2a1717;border-color:#5c2a26}
+html body[data-theme="dark"] .ow-list li{background:#12233c;border-color:#243a56}
+html body[data-theme="dark"] .ow-list li.is-blocked{background:#2a1717;border-color:#5c2a26}
+html body[data-theme="dark"] .ow-actions select,html body[data-theme="dark"] .ow-actions button,html body[data-theme="dark"] .ow-filters button,html body[data-theme="dark"] .ow-filters input,html body[data-theme="dark"] .ow-security-head button{background:#16294a;border-color:#243a56;color:#dcebf7}
+html body[data-theme="dark"] .ow-filters button.active{background:#0f8b83;border-color:#0f8b83;color:#fff}
+html body[data-theme="dark"] .ow-note{background:#12233c;border-color:#243a56;color:#a9c4dd}
+html body[data-theme="dark"] .ow-message{background:#0d2a26;border-color:#1e5a54;color:#9ff0d8}
+html body[data-theme="dark"] .ow-audit li{background:#12233c;border-color:#243a56;color:#a9c4dd}
+
+@media(max-width:760px){
+  .ow-head{padding:16px}
+  .ow-head h2{font-size:19px}
+  .ow-list li{align-items:flex-start}
+  .ow-actions{width:100%}
+  .ow-actions select{flex:1}
+}
