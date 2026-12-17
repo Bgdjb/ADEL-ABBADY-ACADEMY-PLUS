@@ -4755,3 +4755,13 @@ html body[data-theme="dark"] .dict-import-status span b{color:#eaf4ff}
 html body[data-theme="dark"] .dict-import-status.ok{background:#0d2a26;border-color:#1e5a54}
 html body[data-theme="dark"] .dict-import-status.bad,html body[data-theme="dark"] .dict-import-error,html body[data-theme="dark"] .dict-import-block{background:#2a1414;border-color:#5c2a26;color:#ffd7d2}
 html body[data-theme="dark"] .dict-import-error button{background:#3a1c1a;border-color:#5c2a26;color:#ffd7d2}
+
+/* ===== Bundled academy dictionary ===== */
+.dict-bundled-note{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#0b1e3a,#123f6d 60%,#0f8b83);color:#eaf4ff;border-radius:18px;padding:13px 16px;margin-bottom:14px;box-shadow:0 14px 30px rgba(11,30,58,.2)}
+.dict-bundled-note b{display:block;font-size:14.5px;color:#fff}
+.dict-bundled-note p{margin:4px 0 0;font-size:12.8px;line-height:1.6;color:#c3dcf3;max-width:620px}
+.dict-bundled-note p b{display:inline;font-size:13.5px;color:#7fe3c9}
+.dict-bundled-download{flex:none;display:inline-flex;align-items:center;gap:6px;background:#ffffff;color:#0b1e3a;border-radius:12px;padding:9px 14px;font-weight:800;font-size:12.8px;text-decoration:none;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.dict-bundled-download:hover{background:#e9f8f5}
+.dict-loading{color:#0b6fd8}
+html body[data-theme="dark"] .dict-bundled-download{background:#eaf4ff;color:#0b1e3a}

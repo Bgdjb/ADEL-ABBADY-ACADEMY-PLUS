@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useState} from 'react';
 import {BookOpen,Check,Database,Search,Sparkles,Star,Trash2,UploadCloud,Volume2,X} from 'lucide-react';
 import AcademyDictionaryImport from './AcademyDictionaryImport';
 import {dictionaryStats,searchImportedDictionary} from '../lib/dictionaryStore';
+import {bundledDictionaryFileUrl,loadBundledIndex,searchBundledDictionary,warmBundledLetter} from '../lib/bundledDictionary';
 import {dictionaryWords,dictionaryLevels,dictionaryThemes,searchDictionary,themeLabel,themeLabelEmoji,wordOfTheDay,type DictWord,type WordLevel} from '../data/academyDictionary';
 import {speak} from '../lib/speech';
 
@@ -23,23 +24,36 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
  const [importOpen,setImportOpen]=useState(false);
  const [remote,setRemote]=useState<DictWord[]>([]);
  const [remoteTotal,setRemoteTotal]=useState(0);
+ const [bundled,setBundled]=useState<DictWord[]>([]);
+ const [bundledTotal,setBundledTotal]=useState(0);
+ const [bundledLoading,setBundledLoading]=useState(false);
  const staff=role==='admin'||role==='teacher';
 
  const loadStats=useCallback(async()=>{
-  const stats=await dictionaryStats();
+  const [stats,index]=await Promise.all([dictionaryStats(),loadBundledIndex()]);
   setRemoteTotal(stats?.total||0);
+  setBundledTotal(index?.total||0);
  },[]);
 
  useEffect(()=>{void loadStats()},[loadStats]);
 
  useEffect(()=>{
   const term=query.trim();
-  if(term.length<1){setRemote([]);return}
+  if(term.length<1){setRemote([]);setBundled([]);return}
   let alive=true;
   const timer=window.setTimeout(()=>{
+   if(term.length>=2){
+    setBundledLoading(true);
+    void searchBundledDictionary(term,36).then(rows=>{if(!alive)return;setBundled(rows);setBundledLoading(false)}).catch(()=>{if(alive){setBundled([]);setBundledLoading(false)}});
+   }else setBundled([]);
    void searchImportedDictionary(term,24).then(rows=>{if(alive)setRemote(rows)}).catch(()=>{if(alive)setRemote([])});
-  },220);
+  },200);
   return ()=>{alive=false;window.clearTimeout(timer)};
+ },[query]);
+
+ useEffect(()=>{
+  const term=query.trim();
+  if(term.length>=2)warmBundledLetter(term);
  },[query]);
 
  useEffect(()=>{setSaved(loadSaved())},[]);
@@ -55,8 +69,15 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
   const local=searchDictionary(query,pool).slice(0,60);
   if(!query.trim()||onlySaved||theme!=='all'||level!=='all')return local;
   const seen=new Set(local.map(w=>w.en.toLowerCase()));
-  return [...local,...remote.filter(w=>!seen.has(w.en.toLowerCase()))].slice(0,80);
- },[query,theme,level,onlySaved,saved,remote]);
+  const merged:DictWord[]=[...local];
+  for(const extra of [remote,bundled]){
+   for(const word of extra){
+    const key=word.en.toLowerCase();
+    if(!seen.has(key)){seen.add(key);merged.push(word)}
+   }
+  }
+  return merged.slice(0,100);
+ },[query,theme,level,onlySaved,saved,remote,bundled]);
 
  const toggleSave=(word:string)=>setSaved(current=>current.includes(word)?current.filter(w=>w!==word):[...current,word]);
  const isSaved=(word:string)=>saved.includes(word);
@@ -70,7 +91,7 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
     <div className="dict-hero-actions">
      <button type="button" onClick={()=>onNavigate?.('practice')}><Sparkles size={16}/> امتحن نفسك في المفردات</button>
      <button type="button" onClick={()=>onNavigate?.('funny')}><BookOpen size={16}/> العب بالكلمات</button>
-     <span className="dict-count">{(dictionaryWords.length+remoteTotal).toLocaleString('ar-EG')} كلمة في القاموس · {saved.length} محفوظة</span>
+     <span className="dict-count">{(bundledTotal+dictionaryWords.length+remoteTotal).toLocaleString('ar-EG')} كلمة في القاموس · {saved.length} محفوظة</span>
      <button type="button" className="dict-import-open" onClick={()=>setImportOpen(v=>!v)}><UploadCloud size={16}/> {importOpen?'إغلاق مركز الرفع':staff?'ارفع قاموسك (٨٥٠٠٠ كلمة+)':'ارفع قاموسك (للمدرس)'}</button>
     </div>
    </div>
@@ -81,6 +102,12 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
     <div><button type="button" onClick={()=>speak(daily.en)}><Volume2 size={15}/> اسمع</button><button type="button" onClick={()=>toggleSave(daily.en)}>{isSaved(daily.en)?<Check size={15}/>:<Star size={15}/>} {isSaved(daily.en)?'محفوظة':'احفظها'}</button></div>
    </article>
   </header>
+
+  <div className="dict-bundled-note">
+   <div><b>📚 القاموس مرفق مع المنصة من البداية</b>
+    <p><b>{bundledTotal?bundledTotal.toLocaleString('ar-EG'):'87,423'}</b> كلمة إنجليزي ↔ عربي جوه المنصة، بتتفتح مع البحث على طول وبدون تسجيل. تقدر تنزّلها كملف كمان وتحتفظ بيها.</p></div>
+   <a className="dict-bundled-download" href={bundledDictionaryFileUrl()} download="adel-academy-dictionary.csv">⬇️ نزّل القاموس كامل (CSV)</a>
+  </div>
 
   {importOpen&&<AcademyDictionaryImport role={role} onMessage={onMessage} onError={onError} onImported={()=>void loadStats()}/>}
 
@@ -105,7 +132,9 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
 
   <div className="dict-layout">
    <div className="dict-list">
-    {results.length===0&&<p className="dict-empty">مفيش نتيجة للبحث ده. جرّب كلمة أقصر أو ابحث بالعربي.</p>}
+    {query.trim().length===1&&<p className="dict-empty">اكتب حرفين على الأقل عشان نبحث في الـ87 ألف كلمة المدمجة.</p>}
+    {bundledLoading&&<p className="dict-empty dict-loading">بنفتح القاموس المدمج…</p>}
+    {results.length===0&&query.trim().length>1&&<p className="dict-empty">مفيش نتيجة للبحث ده. جرّب كلمة أقصر أو ابحث بالعربي.</p>}
     {results.map(word=><article key={word.en+word.level+word.theme} className={'dict-row '+(active?.en===word.en?'active':'')}>
      <button type="button" className="dict-row-main" onClick={()=>setActive(active?.en===word.en?null:word)}>
       <span><b>{word.en}</b><small>{word.ar}</small></span>

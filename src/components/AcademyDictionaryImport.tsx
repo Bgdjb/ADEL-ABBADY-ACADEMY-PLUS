@@ -218,6 +218,8 @@ export default function AcademyDictionaryImport({role,onMessage,onError,onImport
   </>}
 
   <div className="dict-import-tips">
+   <b>ملحوظة: القاموس المدمج فيه ٨٧٬٤٢٣ كلمة بالفعل</b>
+   <ul><li>الرفع هنا اختياري — بيفيدك لو عندك كلمات خاصة بالمنهج أو معاني أدق عايزها تظهر الأول للطلبة.</li></ul>
    <b>إزاي تجهز الملف في دقيقة؟</b>
    <ul>
     <li>الأسهل: ملف CSV بعمودين — الأول الكلمة الإنجليزية والتاني المعنى بالعربي، وسطر عنوان: <code dir="ltr">word,meaning</code> (فيه زرار «نزّل نموذج CSV» جاهز).</li>
