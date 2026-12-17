@@ -1,5 +1,5 @@
 // Cache rotation: previous shell was adel-academy-shell-v48.
-const CACHE_NAME = 'adel-academy-shell-v49';
+const CACHE_NAME = 'adel-academy-shell-v50';
 const scopeUrl = new URL(self.registration.scope);
 const appEntry = new URL('./index.html', scopeUrl).toString();
 const coreFiles = [
@@ -15,7 +15,7 @@ const coreFiles = [
   ...Array.from({ length: 35 }, (_, index) => new URL(`./heroes/hero-${index}.webp`, scopeUrl).toString()),
   new URL('./academy-social.svg', scopeUrl).toString(),
   // Hero artwork (refreshed with cache-busting query in the app).
-  ...['superman-hero.jpg','ironman-hero.jpg','batman-hero.jpg','deadpool-hero.jpg','hero-team.jpg']
+  ...['superman-classic.jpg','ironman-hero.jpg','batman-hero.jpg','deadpool-hero.jpg','hero-team.jpg']
     .map((file) => new URL(`./heroes/${file}?v=3`, scopeUrl).toString()),
   new URL('./manifest.webmanifest', scopeUrl).toString(),
   new URL('./share-system.js', scopeUrl).toString(),
