@@ -5876,3 +5876,41 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .app[data-theme="dark"] .cc-enroll{background:#12233c;border-color:#2a4a68}
 .app[data-theme="dark"] .cc-enroll b{color:#eaf4ff}
 .app[data-theme="dark"] .cc-enroll p{color:#a9c4dd}
+
+/* ===== Pass 29: تعديل الكورس من جوّه الكورس ===== */
+.cce{display:grid;gap:0;border-radius:16px;border:1.5px dashed #bcd4ea;background:#f8fcff;overflow:hidden}
+.cce.open{border-style:solid;border-color:#9fd8d0;background:#fff}
+.cce-toggle{width:100%;display:flex;align-items:center;gap:8px;padding:12px 15px;border:0;background:linear-gradient(120deg,#0f8b831a,#7c3aed14);color:#0c4f5c;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;text-align:start}
+.cce-toggle:hover{background:linear-gradient(120deg,#0f8b8333,#7c3aed22)}
+.cce-body{display:grid;gap:12px;padding:13px 15px 16px}
+.cce-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.cce-tabs button{border:1px solid #dbe6f3;background:#fff;color:#3c5a86;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.cce-tabs button.active{background:#0f8b83;border-color:#0f8b83;color:#fff;transform:translateY(-1px)}
+.cce-panel{display:grid;gap:9px}
+.cce-panel label{display:grid;gap:5px;font-size:11.5px;font-weight:800;color:#4c6685}
+.cce-panel input,.cce-panel textarea{padding:9px 11px;border-radius:11px;border:1.5px solid #dbe6f3;background:#fff;font-size:12.5px;color:#0b1e3a;font-family:inherit;resize:vertical}
+.cce-panel input:focus,.cce-panel textarea:focus{outline:none;border-color:#0f8b83;box-shadow:0 0 0 3px rgba(15,139,131,.13)}
+.cce-grid{display:grid;gap:8px}
+.cce-row{display:flex;gap:7px;flex-wrap:wrap}
+.cce-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cce-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:#f7fbff;border:1px solid #e6eef8;font-size:11.5px;color:#26405f}
+.cce-list li input{flex:1;min-width:60px;padding:6px 9px;font-size:11.5px}
+.cce-list li input.cce-link{color:#5a6b86;font-size:10.5px}
+.cce-list li em{font-size:10px;color:#7b8ea6;font-style:normal;white-space:nowrap}
+.cce-list li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cce-list li.cce-empty{display:block;background:transparent;border:0;color:#7b8ea6;font-size:11px;padding:4px 2px}
+.cce .mini{border:1px solid #dbe6f3;background:#fff;color:#3c5a86;border-radius:9px;padding:5px 9px;font-size:10.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cce .mini.danger{border-color:#f6d5cf;color:#b23b2e;background:#fff7f5}
+.cce .mini:hover{transform:translateY(-1px)}
+.cce-note{margin:0;font-size:11.5px;color:#5a6b86;line-height:1.8}
+.cce-help{border:1px solid #e3ecf7;border-radius:11px;padding:9px 12px;background:#f9fcff}
+.cce-help summary{cursor:pointer;font-size:11.5px;font-weight:800;color:#3c5a86}
+.cce-help p{margin:7px 0 0;font-size:11.5px;color:#4c6685;line-height:1.85}
+.app[data-theme="dark"] .cce{background:#101f34;border-color:#2a4a68}
+.app[data-theme="dark"] .cce.open{background:#0f1e32;border-color:#1f5e57}
+.app[data-theme="dark"] .cce-toggle{background:linear-gradient(120deg,#0f8b8333,#7c3aed33);color:#bceae2}
+.app[data-theme="dark"] .cce-panel input,.app[data-theme="dark"] .cce-panel textarea{background:#16294a;border-color:#243a56;color:#e4f0fb}
+.app[data-theme="dark"] .cce-list li{background:#12233c;border-color:#243a56;color:#d7e8fb}
+.app[data-theme="dark"] .cce .mini{background:#16294a;border-color:#243a56;color:#cbe1f7}
+.app[data-theme="dark"] .cce-tabs button{background:#16294a;border-color:#243a56;color:#cbe1f7}
+.app[data-theme="dark"] .cce-tabs button.active{background:#0f8b83;border-color:#0f8b83;color:#fff}
