@@ -19,7 +19,7 @@ const heroes:Hero[]=[
 {id:'mizan',name:'ميزان',title:'مراجع الدقة',line:'راجع إجاباتك وافهم سبب الاختيار الصحيح.',target:'practice',label:'الاختبارات',colors:['#b79a59','#2b3b46','#e6c6a8'],symbol:'⚖'},
 {id:'naghma',name:'نَغمة',title:'صديقة النطق',line:'استمع جيدًا وجرّب نطق الكلمات بثقة.',target:'pronunciation',label:'النطق',colors:['#d5ae52','#3b314b','#ecc7a8'],symbol:'♪'},
 {id:'fajr',name:'فَجر',title:'بداية جديدة',line:'ابدأ اليوم بخطوة واحدة قابلة للتحقيق.',target:'daily-life',label:'مهامي اليومية',colors:['#e0b54e','#38445b','#efc9a8'],symbol:'☼'},
-{id:'sind',name:'سِند',title:'رفيق الفريق',line:'تعاون مع زملائك وتبادلوا المعرفة.',target:'community',label:'المجتمع',colors:['#b58d42','#244c49','#e9c7a8'],symbol:'س'},
+{id:'sind',name:'سِند',title:'رفيق الفريق',line:'تعاون مع زملائك وتبادلوا المعرفة.',target:'practice',label:'التدريب',colors:['#b58d42','#244c49','#e9c7a8'],symbol:'س'},
 {id:'jawhar',name:'جَوهَر',title:'باحث المعاني',line:'اكتشف الفروق بين الكلمات المتشابهة.',target:'funny',label:'القاموس',colors:['#c49c48','#292c43','#e9c7a9'],symbol:'◇'},
 {id:'saree',name:'سَريع',title:'متحدي الوقت',line:'جرّب تدريبًا قصيرًا بتركيز كامل.',target:'practice',label:'تحدي السرعة',colors:['#d9a333','#4a2926','#edc7a7'],symbol:'⚡'},
 {id:'bayan',name:'بَيان',title:'صديقة الكتابة',line:'اكتب جملة جديدة وراجع تركيبها.',target:'writing',label:'الكتابة',colors:['#c9a35a','#2d3548','#e9c9a8'],symbol:'ب'},

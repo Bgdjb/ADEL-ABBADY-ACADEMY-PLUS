@@ -3245,4 +3245,21 @@ img,video,canvas,svg{max-width:100%}
 .splash-comic-art img{object-fit:contain}
 @media(max-width:900px){.auth-academy-art{width:min(55vw,230px)}}
 @media(max-width:600px){.auth-academy-art{width:min(65vw,210px);margin-bottom:14px;border-radius:18px}}
+
+/* Compact role-aware shortcuts and hand-drawn comic navigation */
+.home-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:10px;border:1px dashed #c9a85d;border-radius:16px;background:linear-gradient(135deg,#fff9e8,#eef5ff)}
+.home-shortcuts button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #d7c28a;border-radius:11px 9px 13px 8px;background:#fff;color:#20354d;box-shadow:2px 2px 0 #20354d18;font-size:11px;font-weight:900;transition:transform .18s,box-shadow .18s}
+.home-shortcuts button:hover{transform:translateY(-2px) rotate(-1deg);box-shadow:3px 4px 0 #20354d25}
+.home-shortcuts button span{font-size:17px;line-height:1}
+.home-shortcuts button b{font-size:10px}
+html[data-visual-style="comic"] .home-shortcuts{background:linear-gradient(135deg,#14243a,#1b304b);border-color:#9c793b}
+html[data-visual-style="comic"] .home-shortcuts button{background:#1b304b;border-color:#53627a;color:#f1d28a;box-shadow:2px 2px 0 #07101f}
+html[data-visual-style="comic"] .sidebar .nav-item{border:2px solid #2f405a;border-radius:14px 11px 16px 10px;box-shadow:3px 3px 0 #07101f;transform:rotate(-.15deg)}
+html[data-visual-style="comic"] .sidebar .nav-item:nth-child(even){transform:rotate(.2deg)}
+html[data-visual-style="comic"] .sidebar .nav-item.active{border-color:#e0b957;box-shadow:4px 4px 0 #8a6424}
+html[data-visual-style="comic"] .course-card,html[data-visual-style="comic"] .ws-card,html[data-visual-style="comic"] .stat-card{border-width:2px;border-radius:18px 14px 20px 12px;box-shadow:5px 5px 0 #02081455}
+.english-man-forward{animation:englishManForward 6s ease-in-out infinite alternate}
+@keyframes englishManForward{0%{transform:translateX(-2%) scale(1.02)}100%{transform:translateX(2.5%) scale(1.06)}}
+@media(max-width:600px){.home-shortcuts{gap:6px;padding:8px}.home-shortcuts button{padding:6px 8px}.home-shortcuts button b{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.english-man-forward,.home-shortcuts button{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.public-feature-card{animation:none!important}.public-feature-art,.public-feature-art i{animation:none!important}.public-feature-card{transition:none}}

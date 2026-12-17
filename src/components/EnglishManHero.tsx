@@ -4,7 +4,7 @@ import {ArrowLeft,BookOpen,Brain,GraduationCap,Sparkles,Trophy} from 'lucide-rea
 const HERO='https://v3b.fal.media/files/b/0ab63368/3Hv_YD5R1_j1JGxQTE7dx_english-man-mister.webp';
 export default function EnglishManHero({name,onStart,onExplore}:{name?:string;onStart:()=>void;onExplore:()=>void}){
  return <section className="english-man-hero" dir="rtl">
-  <img className="english-man-art" src={HERO} alt="English Man and The Mister masked mentors in an original noir comic-book world" fetchPriority="high"/>
+  <img className="english-man-art english-man-forward" src={HERO} alt="English Man and The Mister masked mentors in an original noir comic-book world" fetchPriority="high"/>
   <div className="english-man-shade"/>
   <div className="english-man-copy">
    <span className="english-man-kicker"><Sparkles size={14}/> ADEL ACADEMY · THE HERO UNIVERSE</span><span className="english-man-mister-tag">THE MISTER · THE MASKED MENTOR</span>
