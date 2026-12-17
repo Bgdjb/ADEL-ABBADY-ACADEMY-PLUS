@@ -11,7 +11,7 @@ test('teachers and admins get the account control entry point', () => {
   assert.match(app, /\['account-manager','حسابات الطلاب',Users\]/);
   assert.match(app, /\{tab:'account-manager',label:'إدارة الحسابات',emoji:'🔐'\}/);
   // the tab belongs to a visible teacher group
-  assert.match(app, /ids:\['account-manager','students','attendance','groups'\]/);
+  assert.match(app, /ids:\['students','attendance','groups','account-manager'/);
 });
 
 test('the account tab never renders as a blank page', () => {
