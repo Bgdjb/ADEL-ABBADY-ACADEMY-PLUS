@@ -46,6 +46,14 @@ test('install action is available before signup and Spider-Man hangs from the lo
   assert.match(styles, /\.spider-drop-art:before\{display:block!important/);
 });
 
+test('public top navigation is organized with EL ABBADY branding and direct sections', () => {
+  assert.match(app, /className="public-top-links"/);
+  assert.match(app, /<b>EL ABBADY<\/b><small>ACADEMY<\/small>/);
+  assert.match(app, /setGuestMode\(true\);setTab\('courses'\)/);
+  assert.match(app, /setGuestMode\(true\);setTab\('practice'\)/);
+  assert.match(styles, /\.public-top-links/);
+});
+
 test('teacher file tools generate MCQ and written answers locally with optional answer key', () => {
   assert.match(teacherTools, /generateQuestionDrafts\(text,answerKey,generationMode\)/);
   assert.match(teacherTools, /question_type:x\.question_type/);
