@@ -6254,3 +6254,113 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .ex-size-picker{display:inline-flex;align-items:center;gap:6px;margin-inline-start:6px}
 .ex-size-picker small{font-size:10.5px;font-weight:800;color:#5a7793}
 .ex-size-picker button{min-width:38px;padding:7px 10px;font-size:11.5px}
+/* Pass 40: تنبيه سبب تعطّل المساعد الذكي */
+.abbady-bot-notice{margin:10px 0;padding:10px 13px;border-radius:12px;font-size:11.5px;font-weight:800;line-height:1.8;background:#fff7e6;border:1px solid #efd7a2;color:#7a5300}
+.app[data-theme="dark"] .abbady-bot-notice{background:#2b2110;border-color:#5c4a1d;color:#ffd98a}
+/* ===== Pass 40: ضمان قراءة النص في الوضعين ===== */
+.app[data-theme="light"]{color:#0b1e3a}
+.app[data-theme="dark"]{color:#e9f2fb}
+/* لو الوضع داكن وفيه كارت خلفيته فاتحة، النص يبقى غامق تلقائيًا */
+.app[data-theme="dark"] [style*="background:#fff"],
+.app[data-theme="dark"] [style*="background: #fff"],
+.app[data-theme="dark"] [style*="background:white"],
+.app[data-theme="dark"] [style*="background: white"],
+.app[data-theme="dark"] [style*="background-color:#fff"],
+.app[data-theme="dark"] [style*="background-color:white"],
+.app[data-theme="dark"] [style*="background:#f5"],
+.app[data-theme="dark"] [style*="background:#f7"],
+.app[data-theme="dark"] [style*="background:#f9"],
+.app[data-theme="dark"] [style*="background:#fa"],
+.app[data-theme="dark"] [style*="background:#fb"],
+.app[data-theme="dark"] [style*="background:#fc"],
+.app[data-theme="dark"] [style*="background:#fd"],
+.app[data-theme="dark"] [style*="background:#fe"],
+.app[data-theme="dark"] [style*="background:#e8"],
+.app[data-theme="dark"] [style*="background:#ee"],
+.app[data-theme="dark"] [style*="background:#ef"],
+.app[data-theme="dark"] [style*="background:#f0"],
+.app[data-theme="dark"] [style*="background:#f2"],
+.app[data-theme="dark"] [style*="background:#f4"],
+.app[data-theme="dark"] [style*="background:#f6"],
+.app[data-theme="dark"] [style*="background:#f8"],
+.app[data-theme="dark"] [style*="background:#ff"],
+.app[data-theme="dark"] [style*="rgba(255,255,255"],
+.app[data-theme="dark"] [style*="linear-gradient(135deg,#fff"],
+.app[data-theme="dark"] [style*="linear-gradient(160deg,#fff"],
+.app[data-theme="dark"] [style*="linear-gradient(125deg,#fff"]{color:#0b1e3a}
+.app[data-theme="dark"] [style*="background:#fff"] *,
+.app[data-theme="dark"] [style*="background: #fff"] *,
+.app[data-theme="dark"] [style*="background:white"] *,
+.app[data-theme="dark"] [style*="rgba(255,255,255"] *{color:#0b1e3a}
+/* ولو الوضع فاتح وفيه سطح غامق، النص يبقى فاتح تلقائيًا */
+.app[data-theme="light"] [style*="background:#0b1e3a"],
+.app[data-theme="light"] [style*="background:#071426"],
+.app[data-theme="light"] [style*="background:#172554"],
+.app[data-theme="light"] [style*="background:#312e81"],
+.app[data-theme="light"] [style*="background:#1f2937"],
+.app[data-theme="light"] [style*="background:#111827"],
+.app[data-theme="light"] [style*="rgba(0,0,0"],
+.app[data-theme="light"] [style*="linear-gradient(125deg,#172554"]{color:#ffffff}
+.app[data-theme="light"] [style*="background:#0b1e3a"] *,
+.app[data-theme="light"] [style*="background:#071426"] *,
+.app[data-theme="light"] [style*="background:#172554"] *,
+.app[data-theme="light"] [style*="linear-gradient(125deg,#172554"] *{color:#ffffff}
+/* خروج أسفل القائمة */
+.sidebar-logout-full{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,120,120,.45);background:rgba(255,90,90,.1);color:#ffd9d9;font-size:12px;font-weight:900;cursor:pointer;transition:background .16s ease,transform .16s ease}
+.sidebar-logout-full:hover{background:rgba(255,90,90,.2);transform:translateY(-1px)}
+.sidebar-logout-full:disabled{opacity:.6;cursor:progress}
+/* ===== Pass 40: شهادات بهوية الأكاديمية — ٣ أشكال ===== */
+.certificate-modal-card{width:min(660px,94vw)}
+.cert-sheet{position:relative;overflow:hidden;border-radius:20px;padding:26px 26px 20px;text-align:center;color:#0b1e3a;background:#fffdf7;border:1px solid #e6dcc2;isolation:isolate}
+.cert-frame{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.cert-frame-line{fill:none;stroke:#c9a24a;stroke-width:2.4;opacity:.85}
+.cert-frame-inner{fill:none;stroke:#0f8b83;stroke-width:1.1;opacity:.5}
+.cert-corner{fill:none;stroke:#c9a24a;stroke-width:2.2;opacity:.6}
+.cert-sheet>*:not(.cert-frame){position:relative;z-index:1}
+.cert-logo{width:52px;height:52px;object-fit:contain;margin:0 auto 6px;display:block}
+.cert-eyebrow{display:block;font-size:9px;letter-spacing:2.6px;font-weight:900;color:#8a6a1d}
+.cert-sheet h3{display:flex;align-items:center;justify-content:center;gap:7px;margin:7px 0 12px;font-size:20px;color:#0b1e3a}
+.cert-name{margin:0 auto 10px;font-size:26px;font-weight:900;color:#0b1e3a;padding-bottom:8px;display:inline-block;border-bottom:2.4px solid #0f8b83;min-width:180px}
+.cert-body{font-size:12.5px;line-height:2.05;color:#31475f;margin:0 auto 12px;max-width:470px}
+.cert-meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:10px;font-weight:800;color:#5c7387}
+.cert-meta span{background:#f4f8fb;border:1px solid #e2ecf3;border-radius:99px;padding:4px 10px}
+.cert-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:1px dashed #d9cba6;flex-wrap:wrap}
+.cert-sign-line{display:grid;gap:1px;text-align:center;min-width:110px}
+.cert-sign-line b{font-size:12px;color:#0b1e3a}
+.cert-sign-line small{font-size:9px;color:#6b8199;font-weight:800}
+.cert-stamp{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;color:#0c6157;background:#e9f8f4;border:1px solid #bfe6dc;border-radius:99px;padding:5px 11px}
+.cert-sign{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font-size:9.5px;font-weight:900;letter-spacing:1.2px;color:#8a6a1d}
+.cert-seal{position:absolute;top:14px;inset-inline-end:16px;z-index:1;width:58px;height:58px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1.05;color:#fff;background:radial-gradient(circle at 30% 25%,#2fbfae,#0f8b83 60%,#0b6157);border:2px solid #ffd166;box-shadow:0 8px 18px rgba(15,139,131,.28)}
+.cert-seal b{font-size:11px;letter-spacing:1px}
+.cert-seal small{font-size:6.5px;letter-spacing:1.4px;opacity:.9}
+.cert-seal-star{font-size:9px;color:#ffe7a0}
+/* ذهبي */
+.cert-sheet.cert-style-gold{background:linear-gradient(160deg,#fffdf3,#fdf3d8 55%,#fffdf3);border-color:#d8b65c}
+.cert-style-gold .cert-frame-line{stroke-width:3.4;stroke:#b8892b}
+.cert-style-gold .cert-frame-inner{stroke:#e6c877;stroke-width:1.6}
+.cert-style-gold .cert-name{border-bottom-color:#b8892b}
+.cert-style-gold .cert-stamp{background:#fdf3d8;border-color:#e0c179;color:#7a5300}
+/* كوميك */
+.cert-sheet.cert-style-comic{background:radial-gradient(600px 260px at 50% -10%,#16305a,#0b1e3a 62%);color:#eaf3ff;border-color:#27476b}
+.cert-style-comic .cert-frame-line{stroke:#ffd166;stroke-width:3}
+.cert-style-comic .cert-frame-inner{stroke:#2fbfae;stroke-width:1.4;opacity:.8}
+.cert-style-comic .cert-corner{stroke:#ffd166;opacity:.85}
+.cert-style-comic h3,.cert-style-comic .cert-name,.cert-style-comic .cert-sign-line b{color:#fff}
+.cert-style-comic .cert-body{color:#c8dcee}
+.cert-style-comic .cert-name{border-bottom-color:#ffd166}
+.cert-style-comic .cert-meta span{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#bcd6ea}
+.cert-style-comic .cert-foot{border-top-color:rgba(255,209,102,.35)}
+.cert-style-comic .cert-sign-line small{color:#9fb8cf}
+.cert-style-comic .cert-sign{color:#ffd166}
+.cert-style-comic .cert-eyebrow{color:#ffd166}
+/* منتقي الشكل */
+.cert-style-picker{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.cert-style-picker button{display:inline-flex;align-items:center;gap:6px;border:1px solid #d7e3ee;background:#fff;color:#3d5673;font-size:11.5px;font-weight:800;padding:8px 13px;border-radius:11px;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.cert-style-picker button.active{border-color:#0f8b83;color:#0c6157;background:#effaf6;transform:translateY(-1px)}
+.app[data-theme="dark"] .cert-style-picker button{background:#0d1c2e;border-color:#23374f;color:#a9c4dd}
+.app[data-theme="dark"] .cert-style-picker button.active{background:#0f2e34;border-color:#2fbfae;color:#9deee2}
+@media print{
+  .cert-sheet{border-radius:0;box-shadow:none}
+  .cert-style-comic{background:#0b1e3a !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cert-style-gold{background:#fdf3d8 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

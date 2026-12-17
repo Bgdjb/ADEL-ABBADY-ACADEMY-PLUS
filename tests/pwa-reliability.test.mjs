@@ -42,12 +42,12 @@ test('the academy exposes browser-native installation instructions without a sto
 test('mobile academy navigation and account access remain reachable on small screens', () => {
   assert.match(app, /className="mobile-app-nav"/);
   assert.match(app, /className="sidebar-account"/);
-  assert.match(app, /className="sidebar-logout" onClick=\{signout\}/);
+  assert.match(app, /className="sidebar-logout-full" onClick=\{signout\}/);
   assert.match(app, /className="sidebar-scrim"/);
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v73/);
+  assert.match(worker, /adel-academy-shell-v74/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });

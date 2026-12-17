@@ -80,6 +80,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
   const [result, setResult] = useState<{ title: string; output: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveNote, setSaveNote] = useState('');
+  const [aiNotice, setAiNotice] = useState('');
   const [queue, setQueue] = useState<any[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -150,7 +151,11 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
           grade,
         },
       });
-      const answer = typeof response.data?.answer === 'string' ? response.data.answer.trim() : '';
+      let payload:any=response.data||null;
+      const context:any=(response.error as any)?.context;
+      if(!payload&&context&&typeof context.json==='function'){try{payload=await context.clone().json()}catch{payload=null}}
+      if(payload?.error) setAiNotice(String(payload.error));
+      const answer = typeof payload?.answer === 'string' ? payload.answer.trim() : '';
       if (!response.error && answer) setChatMessages([...next, { role: 'model', source: 'ai', text: answer }]);
       else useLocalFallback();
     } catch {
@@ -170,6 +175,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
         {chatBusy && <p className="abbady-bot-thinking">جارٍ تجهيز الإجابة…</p>}
       </div>
       <div className="abbady-bot-prompts"><button type="button" onClick={() => setChatInput('بسّط لي الدرس التالي: ')}>تبسيط درس</button><button type="button" onClick={() => setChatInput('اعمل لي خطة لمّ التراكم لهذا الأسبوع')}>لمّ التراكم</button><button type="button" onClick={() => setChatInput('رتب لي مهامي:\nمراجعة القواعد\nواجب الإنجليزي\nحفظ 10 كلمات')}>ترتيب المهام</button></div>
+      {aiNotice && <p className="abbady-bot-notice" role="status">⚠️ {aiNotice}</p>}
       <form onSubmit={askAbbadyBot} className="abbady-bot-form"><label>سؤالك أو محتوى الدرس<textarea rows={4} maxLength={4000} value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="اكتب سؤالك أو الصق الجزء اللي محتاج تفهمه…" required /></label><button className="primary" disabled={chatBusy || !chatInput.trim()}><Send size={16} />{chatBusy ? 'جارٍ الإجابة…' : 'إرسال للعبادي بوت'}</button></form>
       <small className="automation-local-note"><ShieldCheck size={14} /> مفتاح الذكاء الاصطناعي مركزي من إدارة الأكاديمية وليس مطلوبًا من أي طالب. عند عدم إعداده يستخدم البوت أدوات محلية ويوضح ذلك بجوار الإجابة.</small>
     </section>
