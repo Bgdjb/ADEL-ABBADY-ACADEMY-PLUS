@@ -95,7 +95,7 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
      <button type="button" className="dict-import-open" onClick={()=>setImportOpen(v=>!v)}><UploadCloud size={16}/> {importOpen?'إغلاق مركز الرفع':staff?'ارفع قاموسك (٨٥٠٠٠ كلمة+)':'ارفع قاموسك (للمدرس)'}</button>
     </div>
    </div>
-   <article className="dict-daily"><img className="dict-hero-art" src="./heroes/batman-hero.jpg?v=3" alt="باتمان — فارس الكلمات" loading="lazy"/>
+   <article className="dict-daily"><img className="dict-hero-art" src="./heroes/batman-hero.webp?v=5" alt="باتمان — فارس الكلمات" loading="lazy"/>
     <span><Star size={14}/> كلمة اليوم</span>
     <b>{daily.en}</b><small>{daily.ar}</small>
     <em>{daily.example}</em>

@@ -12,7 +12,8 @@ test('a failing section cannot blank the whole academy', () => {
   assert.match(lazy, /إعادة المحاولة/);
   // retry has to rebuild the lazy component, a rejected import stays rejected
   assert.match(lazy, /useMemo\(\(\) => lazy\(loader\), \[attempt\]\)/);
-  assert.match(lazy, /جارٍ تحميل القسم/);
+  assert.match(lazy, /academy-section-skeleton/);
+  assert.match(lazy, /بنحمّل القسم/);
 });
 
 test('El Abbady Funny is reachable from the sidebar and the home shortcuts', () => {

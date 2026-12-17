@@ -67,7 +67,7 @@ test('mobile artwork is smaller and advanced admin sections remain registered', 
 test('menu shows the rotating hero roster and course creation continues into content studio', () => {
   assert.match(app, /className="hero-menu-hero"/);
   assert.match(app, /className="hero-menu-name"/);
-  for (const hero of ['hero-team.jpg', 'ironman-hero.jpg', 'batman-hero.jpg', 'deadpool-hero.jpg']) {
+  for (const hero of ['hero-team.webp', 'ironman-hero.webp', 'batman-hero.webp', 'deadpool-hero.webp']) {
     assert.ok(app.includes(hero), 'menu hero artwork missing: ' + hero);
   }
   assert.match(app, /setTab\('studio'\);setMessage\('✅ الكورس اتنشر والوصف والملفات اتكتبوا تلقائيًا\./);

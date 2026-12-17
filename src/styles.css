@@ -6115,3 +6115,97 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .app[data-theme="dark"] .cc-watch{background:#12233c;border-color:#243a56}
 .app[data-theme="dark"] .cc-watch small{color:#9deee2}
 .app[data-theme="dark"] .course-progress small{color:#a9c4dd}
+/* ===== Pass 37: لوحة نقاط الطالب (مستويات + شارات) ===== */
+.xp-card{position:relative;background:linear-gradient(155deg,#ffffff,#f4fbfa 62%,#eef6ff);border:1px solid #dbe9ee;border-radius:24px;padding:22px;margin:0 0 22px;color:#0b1e3a;box-shadow:0 14px 34px rgba(11,30,58,.07);overflow:hidden}
+.xp-card::after{content:"";position:absolute;inset-inline-start:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(224,185,87,.28),transparent 70%);pointer-events:none}
+.xp-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.xp-ring{position:relative;width:92px;height:92px;flex:0 0 92px}
+.xp-ring svg{width:92px;height:92px;transform:rotate(0deg)}
+.xp-ring-track{fill:none;stroke:#dfeef3;stroke-width:8}
+.xp-ring-fill{fill:none;stroke:url(#xp-grad);stroke:#0f8b83;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .7s ease}
+.xp-ring-copy{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.xp-ring-copy b{font-size:26px;font-weight:900;color:#0b1e3a}
+.xp-ring-copy small{font-size:10px;font-weight:800;color:#5a7793;letter-spacing:.5px}
+.xp-head-copy{flex:1 1 260px;min-width:220px}
+.xp-head-copy h3{margin:3px 0 6px;font-size:19px;color:#0b1e3a}
+.xp-head-copy p{margin:0 0 10px;font-size:12.5px;line-height:1.9;color:#33475f}
+.xp-head-copy p b{color:#0c6157}
+.xp-stats{display:flex;gap:8px;flex-wrap:wrap}
+.xp-stats span{background:#fff;border:1px solid #e3eef4;border-radius:12px;padding:6px 11px;display:grid;gap:1px;min-width:74px;text-align:center}
+.xp-stats b{font-size:15px;color:#0b1e3a;font-weight:900}
+.xp-stats small{font-size:9.5px;color:#64798f;font-weight:800}
+.xp-bar{position:relative;height:12px;border-radius:99px;background:#e4eef5;margin:16px 0 14px;overflow:hidden}
+.xp-bar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;background:linear-gradient(90deg,#0f8b83,#2fbfae 60%,#ffd166);transition:width .7s ease}
+.xp-bar span{position:absolute;inset-inline-end:9px;top:-2px;font-size:9.5px;font-weight:900;color:#0b1e3a}
+.xp-next{display:flex;align-items:center;gap:10px;background:#fffbf0;border:1px dashed #f0d79a;border-radius:14px;padding:10px 13px;margin-bottom:14px}
+.xp-next b{display:block;font-size:12.5px;color:#6b4b06}
+.xp-next small{font-size:11px;color:#8a6a1d;font-weight:700}
+.xp-next-flame{margin-inline-start:auto;color:#e0932f}
+.xp-next.done{background:#eefaf5;border-color:#b6e7d5}
+.xp-next.done b{color:#0c6157}
+.xp-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px}
+.xp-badge{background:#fff;border:1px solid #e6eef3;border-radius:16px;padding:11px 9px;text-align:center;display:grid;gap:3px;opacity:.72;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease}
+.xp-badge.unlocked{opacity:1;border-color:#bfe6dc;background:linear-gradient(160deg,#ffffff,#effaf6);box-shadow:0 8px 18px rgba(15,139,131,.12)}
+.xp-badge.unlocked:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,139,131,.18)}
+.xp-badge-emoji{font-size:22px;line-height:1.2;display:grid;place-items:center;height:26px;color:#8fa5b8}
+.xp-badge b{font-size:11.5px;color:#0b1e3a;font-weight:900}
+.xp-badge small{font-size:9.5px;color:#6a7f93;font-weight:700;line-height:1.5}
+.xp-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.xp-note{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:#5a7793;font-weight:800}
+.xp-toast{position:fixed;inset-inline-end:18px;bottom:18px;z-index:90;background:linear-gradient(135deg,#0b1e3a,#123a5e);color:#fff;border:1px solid rgba(255,209,102,.5);border-radius:14px;padding:11px 16px;font-size:12px;font-weight:800;box-shadow:0 18px 40px rgba(7,20,38,.42);animation:xp-pop .35s ease}
+@keyframes xp-pop{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.xp-compact{display:flex;align-items:center;gap:8px;background:#0f2b47;border:1px solid #1d4568;border-radius:99px;padding:5px 10px;color:#fff}
+.xp-compact-rank{font-size:10.5px;font-weight:900;color:#ffd166}
+.xp-compact-bar{width:64px;height:6px;border-radius:99px;background:#1d4568;overflow:hidden}
+.xp-compact-bar i{display:block;height:100%;background:linear-gradient(90deg,#2fbfae,#ffd166)}
+.xp-compact-streak{font-size:10.5px;font-weight:800;color:#9deee2}
+.app[data-theme="dark"] .xp-card{background:linear-gradient(155deg,#12233c,#0f1e33 60%,#122a3c);border-color:#243a56;color:#eaf3ff;box-shadow:none}
+.app[data-theme="dark"] .xp-head-copy h3,.app[data-theme="dark"] .xp-ring-copy b,.app[data-theme="dark"] .xp-stats b{color:#fff}
+.app[data-theme="dark"] .xp-head-copy p{color:#b6cde3}
+.app[data-theme="dark"] .xp-stats span{background:#0d1c2e;border-color:#23374f}
+.app[data-theme="dark"] .xp-badge{background:#0d1c2e;border-color:#23374f}
+.app[data-theme="dark"] .xp-badge b{color:#eaf3ff}
+.app[data-theme="dark"] .xp-badge small{color:#9cb4cc}
+.app[data-theme="dark"] .xp-next{background:#20180a;border-color:#5d4a1d}
+.app[data-theme="dark"] .xp-next b{color:#ffd166}
+.app[data-theme="dark"] .xp-next small{color:#d8b263}
+.app[data-theme="dark"] .xp-bar{background:#1c3149}
+@media (max-width:700px){
+  .xp-card{padding:16px;border-radius:18px}
+  .xp-ring{width:74px;height:74px;flex-basis:74px}
+  .xp-ring svg{width:74px;height:74px}
+  .xp-badges{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .xp-toast{inset-inline:12px;bottom:12px;font-size:11px}
+}
+/* Pass 37: حالة فاضية لطيفة للطالب */
+.student-empty-art{display:flex;gap:16px;align-items:center;margin-top:14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#fffdf5,#f2fbf9);border:1px dashed #e3d4a8;flex-wrap:wrap}
+.student-empty-art img{width:132px;height:auto;border-radius:14px;flex:0 0 auto}
+.student-empty-art b{display:block;font-size:14px;color:#0b1e3a;margin-bottom:4px}
+.student-empty-art small{display:block;font-size:12px;line-height:1.9;color:#3c5470}
+.student-empty-art>div{flex:1 1 200px}
+.student-empty-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.student-empty-actions button{border:1px solid #0f8b8380;background:#fff;color:#0b5c55;font-weight:800;font-size:11.5px;padding:8px 12px;border-radius:11px;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.student-empty-actions button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,139,131,.18)}
+.app[data-theme="dark"] .student-empty-art{background:linear-gradient(135deg,#141d2e,#10262c);border-color:#3b4a2a}
+.app[data-theme="dark"] .student-empty-art b{color:#fff}
+.app[data-theme="dark"] .student-empty-art small{color:#a9c4dd}
+.app[data-theme="dark"] .student-empty-actions button{background:#0d1c2e;color:#9deee2;border-color:#2a4b4a}
+/* Pass 37: سكيليتون تحميل أنيق + احترام تقليل الحركة + تركيز واضح */
+.academy-section-skeleton{padding:18px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid rgba(11,30,58,.08)}
+.academy-section-skeleton .sk-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.academy-section-skeleton .sk-dot{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#dbe9f3,#eef6fb)}
+.academy-section-skeleton .sk-line{height:11px;border-radius:99px;background:linear-gradient(135deg,#dbe9f3,#eef6fb)}
+.academy-section-skeleton .w40{width:40%}
+.academy-section-skeleton .w20{width:18%}
+.academy-section-skeleton .sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.academy-section-skeleton .sk-card{height:88px;border-radius:16px;background:linear-gradient(100deg,#e8f1f8 30%,#f6fbff 50%,#e8f1f8 70%);background-size:280% 100%;animation:sk-sheen 1.5s linear infinite}
+.academy-section-skeleton small{display:block;margin-top:12px;font-size:11.5px;font-weight:800;color:#5a7793}
+@keyframes sk-sheen{from{background-position:120% 0}to{background-position:-20% 0}}
+.app[data-theme="dark"] .academy-section-skeleton{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.app[data-theme="dark"] .academy-section-skeleton .sk-card{background:linear-gradient(100deg,#16283f 30%,#22364f 50%,#16283f 70%)}
+::selection{background:#0f8b83;color:#fff}
+:focus-visible{outline:3px solid #e0b957;outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .academy-section-skeleton .sk-card{animation:none;background:#e8f1f8}
+}

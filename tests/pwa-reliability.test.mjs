@@ -47,7 +47,7 @@ test('mobile academy navigation and account access remain reachable on small scr
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v70/);
+  assert.match(worker, /adel-academy-shell-v71/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });
@@ -152,9 +152,10 @@ test('shared inbox links allow only HTTP(S) URLs and never assign raw shared URL
   assert.doesNotMatch(shareSystem, /a\.href=item\.url/);
 });
 
-test('offline cache preloads games and dictionary as separate navigation documents', () => {
-  assert.match(worker, /new URL\('\.\/funny\/index\.html', scopeUrl\)/);
+test('offline cache preloads the dictionary page and saves the games page on first visit', () => {
+  // صفحة القاموس بتتحمّل مسبقًا، وصفحة الألعاب بتتكاش أول زيارة (تخفيف أول تحميل)
   assert.match(worker, /new URL\('\.\/dictionary\/index\.html', scopeUrl\)/);
+  assert.equal(/new URL\('\.\/funny\/index\.html', scopeUrl\)/.test(worker), false);
   assert.match(worker, /await cache\.put\(request, response\.clone\(\)\)/);
   assert.match(worker, /const normalizedUrl = new URL\(url\.pathname, url\.origin\)\.toString\(\)/);
 });

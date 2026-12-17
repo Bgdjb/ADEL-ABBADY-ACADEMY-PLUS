@@ -42,7 +42,7 @@ test('pass24: home drops the CTA row and shows comic study art instead of photos
   assert.ok(!app.includes('امتحن نفسك</button>'), 'self-test CTA deleted');
   assert.ok(!app.includes('home-word-actions'), 'the whole prompt row is deleted');
   assert.match(app, /className="home-study-comic"/);
-  for (const art of ['study-hero-a.jpg', 'study-hero-b.jpg', 'study-hero-c.jpg']) {
+  for (const art of ['study-hero-a.webp', 'study-hero-b.webp', 'study-hero-c.webp']) {
     assert.ok(app.includes(art), `${art} tile missing from home`);
     assert.ok(existsSync(new URL(`../public/heroes/${art}`, import.meta.url)), `${art} file missing`);
   }
@@ -69,7 +69,7 @@ test('pass24: a stale release cannot leave a section stuck', () => {
   assert.match(main, /vite:preloadError/);
   assert.match(main, /adel-chunk-recovery/);
   assert.match(lazyAcademy, /window\.location\.reload\(\)/);
-  assert.match(sw, /adel-academy-shell-v70/);
+  assert.match(sw, /adel-academy-shell-v71/);
   assert.ok(!sw.includes('adel-academy-shell-v58'));
 });
 

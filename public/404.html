@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>الصفحة غير موجودة — أكاديمية عادل العبادي</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 50% -10%,#16305a,#071426 60%);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#eaf3ff}
+    .card{max-width:520px;width:100%;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:34px 26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+    .code{font-size:64px;font-weight:900;letter-spacing:4px;color:#ffd166;margin:0 0 6px}
+    h1{margin:0 0 10px;font-size:22px}
+    p{margin:0 0 20px;color:#bcd2ea;line-height:1.9}
+    .btn{display:inline-block;text-decoration:none;background:linear-gradient(135deg,#0f8b83,#27b5a8);color:#fff;font-weight:800;padding:13px 26px;border-radius:14px}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.28);margin-inline-start:8px}
+    small{display:block;margin-top:18px;color:#8fa9c4}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="code">404</p>
+    <h1>الصفحة مش موجودة</h1>
+    <p>يمكن اللينك قديم أو اتكتب غلط. من هنا ترجع للأكاديمية على طول.</p>
+    <a class="btn" id="home" href="./">🏠 رجّعني للأكاديمية</a>
+    <a class="btn ghost" href="./learn/">📚 دليل المذاكرة</a>
+    <small>ADEL ABBADY ENGLISH ACADEMY</small>
+  </div>
+  <script>
+    (function () {
+      var base = location.origin + location.pathname.split('/').slice(0, 2).join('/') + '/';
+      if (!/\/[^/]+\/?$/.test(location.pathname) || location.pathname.indexOf('ADEL-ABBADY-ACADEMY-PLUS') === -1) return;
+      var home = document.getElementById('home');
+      if (home) home.href = base;
+    })();
+  </script>
+</body>
+</html>
