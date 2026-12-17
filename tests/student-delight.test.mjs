@@ -18,7 +18,7 @@ test('the three delight tools are wired into the platform menu for every role', 
   assert.match(app, /\{tab==='spelling-bee'&&<AcademySpellingBee\/>\}/);
   assert.match(app, /\{tab==='phrasebook'&&<AcademyPhrasebook\/>\}/);
   // guests can open them too — they run fully on the device
-  assert.match(app, /'funny','flashcards','spelling-bee','phrasebook','sentences','brand-profile','speak-lab','exam-bank'\]\)/);
+  assert.match(app, /'funny','flashcards','spelling-bee','phrasebook','sentences','brand-profile','speak-lab','exam-bank','course-contents'\]\)/);
   for (const emoji of ['🃏', '🐝', '💬']) assert.ok(app.includes(emoji), emoji);
 });
 

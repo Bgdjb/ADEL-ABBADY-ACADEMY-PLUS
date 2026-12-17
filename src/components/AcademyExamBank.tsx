@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { speak } from '../lib/speech';
+import { addCertificate } from '../lib/localCertificates';
 
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
@@ -207,12 +208,26 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
       setResult({ correct: score, total: exam.length });
       setSubmitted(true);
       saveAttempt(score, exam.length);
+      void addCertificate({
+        student: name || studentName,
+        kind: 'اجتياز امتحان',
+        title: `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
+        score,
+        total: exam.length,
+      });
       return;
     }
     const score = exam.reduce((total, question, position) => total + (answers[position] === question.a ? 1 : 0), 0);
     setResult({ correct: score, total: exam.length });
     setSubmitted(true);
     saveAttempt(score, exam.length);
+    void addCertificate({
+      student: name || studentName,
+      kind: 'اجتياز امتحان',
+      title: `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
+      score,
+      total: exam.length,
+    });
   }
 
   function restart(nextSkill: 'الكل' | Skill = skill) {
@@ -321,15 +336,21 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
             <button type="button" onClick={() => speak(exam[0]?.q || 'Good job')}>🔊 اسمع سؤال</button>
           </div>
 
-          {passed && (
-            <div className="ex-certificate-wrap">
-              <label className="ex-name">
-                <span>الاسم اللي يظهر في الشهادة</span>
-                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="اكتب اسمك بالكامل" />
-              </label>
-              <button type="button" className="primary" onClick={printCertificate}>🖨️ اطبع الشهادة / حفظ PDF</button>
-            </div>
-          )}
+          <button
+            type="button"
+            className="primary"
+            onClick={() =>
+              void addCertificate({
+                student: name || studentName,
+                kind: 'اجتياز امتحان',
+                title: `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
+                score: correct,
+                total: exam.length,
+              })
+            }
+          >
+            🎓 اعرض شهادتي / اطبعها
+          </button>
         </section>
       )}
 
@@ -348,25 +369,6 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
         </section>
       )}
 
-      {passed && submitted && (
-        <div className="exam-certificate" aria-hidden="true">
-          <div className="exam-certificate-card">
-            <img src="./academy-icon.webp?v=3" alt="" />
-            <span className="cert-eyebrow">ADEL ABBADY ENGLISH ACADEMY</span>
-            <h3>شهادة اجتياز</h3>
-            <p className="cert-name">{name.trim() || 'طالب الأكاديمية'}</p>
-            <p className="cert-body">
-              أتمّ بنجاح امتحان <b>{skill === 'الكل' ? 'شامل' : skill}</b> في اللغة الإنجليزية
-              بدرجة <b>{correct} من {exam.length}</b> ونسبة <b>{percent}%</b>.
-            </p>
-            <div className="cert-meta">
-              <span>التاريخ: {new Date().toLocaleDateString('ar-EG')}</span>
-              <span>رقم الشهادة: {serial}</span>
-            </div>
-            <p className="cert-sign">أكاديمية عادل العبادي · تعلم، تفهم، تتفوق</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
