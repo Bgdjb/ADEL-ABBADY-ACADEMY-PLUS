@@ -10,16 +10,16 @@ const worker = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8
 
 test('registration and splash screens use the supplied academy artwork', () => {
   assert.match(app, /className="auth-academy-art"/);
-  assert.match(app, /className="public-brain-visual"><img src="\.\/academy-icon\.webp"/);
-  assert.match(app, /src="\.\/academy-icon\.webp"/);
-  assert.match(splash, /const HERO='\.\/academy-icon\.webp'/);
+  assert.match(app, /className="public-brain-visual"><img src="\.\/academy-icon\.webp(\?v=\d+)?"/);
+  assert.match(app, /src="\.\/academy-icon\.webp\?v=\d+"/);
+  assert.match(splash, /const HERO='\.\/academy-icon\.webp(\?v=\d+)?'/);
 });
 
 test('PWA and browser icons use generated PNG assets with a dedicated maskable icon', () => {
   const sources = manifest.icons.map((icon) => icon.src);
-  assert.ok(sources.some((src) => src.endsWith('/academy-icon-192.png')));
-  assert.ok(sources.some((src) => src.endsWith('/academy-icon-512.png')));
-  assert.ok(manifest.icons.some((icon) => icon.purpose === 'maskable' && icon.src.endsWith('/academy-icon-maskable-512.png')));
+  assert.ok(sources.some((src) => src.includes('academy-icon-192.png')));
+  assert.ok(sources.some((src) => src.includes('academy-icon-512.png')));
+  assert.ok(manifest.icons.some((icon) => icon.purpose === 'maskable' && icon.src.includes('academy-icon-maskable-512.png')));
   assert.match(index, /academy-icon-180\.png/);
   assert.match(index, /favicon-96\.png/);
   assert.match(worker, /academy-icon-maskable-512\.png/);

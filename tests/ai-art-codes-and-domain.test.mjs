@@ -80,7 +80,7 @@ test('the teacher signature habits give one-click classroom routines', () => {
 test('the academy is ready for its own domain and a Google-friendly icon', () => {
   assert.match(viteConfig, /process\.env\.ACADEMY_BASE/);
   assert.equal(JSON.stringify(manifest).includes('/ADEL-ABBADY-ACADEMY-PLUS/'), false);
-  assert.match(indexHtml, /"logo": "https:\/\/bgdjb\.github\.io\/ADEL-ABBADY-ACADEMY-PLUS\/academy-icon-512\.png"/);
-  assert.match(indexHtml, /sizes="512x512" href="\.\/academy-icon-512\.png"/);
+  assert.match(indexHtml, /"logo": "https:\/\/bgdjb\.github\.io\/ADEL-ABBADY-ACADEMY-PLUS\/academy-icon-512\.png(\?v=\d+)?"/);
+  assert.match(indexHtml, /sizes="512x512" href="\.\/academy-icon-512\.png(\?v=\d+)?"/);
   assert.match(indexHtml, /google-site-verification/);
 });

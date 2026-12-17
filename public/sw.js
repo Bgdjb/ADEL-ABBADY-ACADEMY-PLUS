@@ -1,16 +1,17 @@
-// Cache rotation: previous shell was adel-academy-shell-v54.
-const CACHE_NAME = 'adel-academy-shell-v55';
+// Cache rotation: previous shell was adel-academy-shell-v55.
+const CACHE_NAME = 'adel-academy-shell-v56';
 const scopeUrl = new URL(self.registration.scope);
 const appEntry = new URL('./index.html', scopeUrl).toString();
 const coreFiles = [
   appEntry,
-  new URL('./academy-icon.webp', scopeUrl).toString(),
-  new URL('./academy-icon-192.png', scopeUrl).toString(),
-  new URL('./academy-icon-512.png', scopeUrl).toString(),
-  new URL('./academy-icon-maskable-512.png', scopeUrl).toString(),
-  new URL('./academy-icon-180.png', scopeUrl).toString(),
-  new URL('./favicon.svg', scopeUrl).toString(),
-  new URL('./favicon-96.png', scopeUrl).toString(),
+  new URL('./academy-icon.webp?v=2', scopeUrl).toString(),
+  new URL('./academy-icon-192.png?v=2', scopeUrl).toString(),
+  new URL('./academy-icon-512.png?v=2', scopeUrl).toString(),
+  new URL('./academy-icon-maskable-512.png?v=2', scopeUrl).toString(),
+  new URL('./academy-icon-180.png?v=2', scopeUrl).toString(),
+  new URL('./favicon.svg?v=2', scopeUrl).toString(),
+  new URL('./favicon-96.png?v=2', scopeUrl).toString(),
+  new URL('./favicon-48.png?v=2', scopeUrl).toString(),
   new URL('./academy-splash.svg', scopeUrl).toString(),
   ...Array.from({ length: 35 }, (_, index) => new URL(`./heroes/hero-${index}.webp`, scopeUrl).toString()),
   new URL('./academy-social.svg', scopeUrl).toString(),
