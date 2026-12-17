@@ -5680,3 +5680,36 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 @media (prefers-reduced-motion:reduce){
   .nav-item,.prog-tab,.course-card,.home-shortcuts button,.ws-card,.ws-metric,.prog-blob,.wod-glow{transition:none;animation:none}
 }
+
+/* ===== Pass 26: الكورس بقى سهل + قفل الكورسات المتسلسل ===== */
+.smart-course-note{padding:11px 13px;border-radius:13px;background:linear-gradient(120deg,#0f8b831a,#7c3aed1a);border:1px dashed #9fd8d0;color:#0f5561;font-size:12px;line-height:1.8;margin-bottom:6px}
+.smart-fill{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;padding:10px 16px;font-family:inherit;font-weight:800;font-size:12.5px;color:#08221f;cursor:pointer;background:linear-gradient(120deg,#7fe3c9,#ffe7a0);box-shadow:0 10px 22px rgba(15,139,131,.24);transition:transform .2s ease,box-shadow .2s ease}
+.smart-fill:hover{transform:translateY(-2px);box-shadow:0 16px 28px rgba(15,139,131,.3)}
+.smart-fill:active{transform:translateY(0) scale(.99)}
+
+.course-card .course-lock-note{display:block;margin-top:7px;padding:7px 10px;border-radius:10px;background:#fff4e6;border:1px solid #ffd8a8;color:#9a5b00;font-size:10.5px;font-weight:700;line-height:1.7}
+.course-card .course-pass-note{display:block;margin-top:7px;padding:7px 10px;border-radius:10px;background:#e7f9f0;border:1px solid #a8e6c7;color:#0f6a45;font-size:10.5px;font-weight:800}
+.text-btn.locked{background:#eef2f7;color:#8896ab;border:1px solid #dde5ef;cursor:not-allowed}
+.course-card:has(.text-btn.locked){opacity:.94}
+.course-card:has(.text-btn.locked)::after{background:radial-gradient(circle,rgba(148,163,184,.22),transparent 70%)}
+.app[data-theme="dark"] .smart-course-note{background:linear-gradient(120deg,#0f8b8333,#7c3aed33);border-color:#2a6f6a;color:#bceae2}
+.app[data-theme="dark"] .course-card .course-lock-note{background:#3a2a12;border-color:#6b4a17;color:#ffd79a}
+.app[data-theme="dark"] .course-card .course-pass-note{background:#123327;border-color:#1f6b4c;color:#a7f3d0}
+.app[data-theme="dark"] .text-btn.locked{background:#1b2c3d;border-color:#2a3f56;color:#8fa4bb}
+@media (prefers-reduced-motion:reduce){.smart-fill{transition:none}}
+
+/* قفل الكورس جوه صفحة المحتوى */
+.cc-gate{display:grid;gap:10px;padding:20px;border-radius:18px;background:linear-gradient(125deg,#fff7ed,#fff);border:1.5px dashed #f0b46b;color:#8a5200}
+.cc-gate b{font-size:15px}
+.cc-gate p{margin:0;font-size:12.5px;line-height:1.9;color:#96591c}
+.cc-gate-actions{display:flex;gap:9px;flex-wrap:wrap}
+.app[data-theme="dark"] .cc-gate{background:linear-gradient(125deg,#33260f,#1a2233);border-color:#7a5a22;color:#ffd79a}
+.app[data-theme="dark"] .cc-gate p{color:#f0c68a}
+
+/* الإعدادات المتقدمة مطوية عشان إنشاء الكورس يبقى سهل */
+.smart-advanced{border:1px solid #e3ecf7;border-radius:14px;padding:10px 13px;background:#f9fcff}
+.smart-advanced summary{cursor:pointer;font-size:12px;font-weight:800;color:#3c5a86;list-style:none}
+.smart-advanced summary::-webkit-details-marker{display:none}
+.smart-advanced[open] summary{margin-bottom:10px;color:#0f8b83}
+.app[data-theme="dark"] .smart-advanced{background:#12233c;border-color:#243a56}
+.app[data-theme="dark"] .smart-advanced summary{color:#a9c8e8}
