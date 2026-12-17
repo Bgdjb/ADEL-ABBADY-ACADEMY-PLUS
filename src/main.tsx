@@ -35,7 +35,27 @@ class AcademyErrorBoundary extends React.Component<React.PropsWithChildren, Boun
 // Register the project-scoped worker only in production. Using Vite's BASE_URL
 // keeps the worker and its scope correct on GitHub Pages project sites.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
+  window.addEventListener('load', async () => {
+    // Reset stale academy workers once so installed clients do not stay on an old shell.
+    try {
+      const resetKey = 'adel-sw-reset-v39';
+      if (localStorage.getItem(resetKey) !== '1') {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        const oldRegistrations = registrations.filter((registration) => registration.scope.includes('adel-abbady'));
+        if (oldRegistrations.length) {
+          await Promise.all(oldRegistrations.map((registration) => registration.unregister()));
+          const cacheKeys = await caches.keys();
+          await Promise.all(cacheKeys.filter((key) => key.startsWith('adel-academy-')).map((key) => caches.delete(key)));
+          localStorage.setItem(resetKey, '1');
+          window.location.reload();
+          return;
+        }
+        localStorage.setItem(resetKey, '1');
+      }
+    } catch {
+      // Continue with normal registration when storage is unavailable.
+    }
+
     const baseUrl = import.meta.env.BASE_URL;
     const serviceWorkerUrl = new URL('sw.js', new URL(baseUrl, window.location.origin)).toString();
 

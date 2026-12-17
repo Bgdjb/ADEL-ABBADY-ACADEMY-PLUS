@@ -7,6 +7,7 @@ const manifest = JSON.parse(await readFile(new URL('../public/manifest.webmanife
 const worker = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
 const installUi = await readFile(new URL('../src/components/PwaInstall.tsx', import.meta.url), 'utf8');
 const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
 test('production app registers the service worker under the configured Vite base path', () => {
   assert.match(main, /'serviceWorker'\s+in\s+navigator/);
@@ -46,7 +47,7 @@ test('mobile academy navigation and account access remain reachable on small scr
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v38/);
+  assert.match(worker, /adel-academy-shell-v39/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });
@@ -75,6 +76,14 @@ test('service worker never handles cross-origin requests or non-GET requests', (
   assert.match(worker, /request\.method\s*!==\s*'GET'/);
   assert.match(worker, /url\.origin\s*!==\s*self\.location\.origin/);
   assert.match(worker, /Auth and database requests are never cached/);
+});
+
+test('stale academy workers are reset once and the old static fallback is removed', () => {
+  assert.match(main, /adel-sw-reset-v39/);
+  assert.match(main, /oldRegistrations\.map\(\(registration\) => registration\.unregister\(\)\)/);
+  assert.match(main, /key\.startsWith\('adel-academy-'\)/);
+  assert.doesNotMatch(indexHtml, /ADEL ABBADY ENGLISH ACADEMY · ENGLISH MAN/);
+  assert.match(indexHtml, /جارٍ تحميل أكاديمية العبادي/);
 });
 
 test('registered clients check for updates on startup and when returning to the app', () => {
