@@ -29,7 +29,8 @@ test('the exam bank grades ten questions, keeps attempts and offers a certificat
   assert.match(examBank, /const PASS = 60/);
   assert.match(examBank, /localStorage\.setItem\(ATTEMPTS_KEY/);
   assert.match(examBank, /window\.print\(\)/);
-  assert.match(examBank, /exam-certificate/);
+  assert.match(examBank, /addCertificate\(/);
+  assert.match(app, /<AcademyCertificateModal data=\{earnedCertificate\}/);
   assert.ok((examBank.match(/\{ q: ['"]/g) || []).length >= 36, 'a real question bank');
   for (const skill of ['قواعد', 'مفردات', 'استخدام']) assert.ok(examBank.includes(`skill: '${skill}'`), skill);
 });
