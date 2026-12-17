@@ -1,10 +1,14 @@
-// Cache rotation: previous shell was adel-academy-shell-v25.
-const CACHE_NAME = 'adel-academy-shell-v26';
+// Cache rotation: previous shell was adel-academy-shell-v26.
+const CACHE_NAME = 'adel-academy-shell-v27';
 const scopeUrl = new URL(self.registration.scope);
 const appEntry = new URL('./index.html', scopeUrl).toString();
 const coreFiles = [
   appEntry,
-  new URL('./academy-icon.svg', scopeUrl).toString(),
+  new URL('./academy-icon.webp', scopeUrl).toString(),
+  new URL('./academy-icon-192.png', scopeUrl).toString(),
+  new URL('./academy-icon-512.png', scopeUrl).toString(),
+  new URL('./academy-icon-maskable-512.png', scopeUrl).toString(),
+  new URL('./academy-icon-180.png', scopeUrl).toString(),
   new URL('./favicon.svg', scopeUrl).toString(),
   new URL('./favicon-96.png', scopeUrl).toString(),
   new URL('./academy-splash.svg', scopeUrl).toString(),
