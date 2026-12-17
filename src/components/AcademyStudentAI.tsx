@@ -4,12 +4,14 @@ import {dictionaryWords,searchDictionary,themeLabel,type DictWord} from '../data
 import {speak} from '../lib/speech';
 
 type Props={onNavigate?:(tab:string)=>void;studentName?:string};
-type ToolId='doctor'|'summary'|'level'|'plan'|'worksheet'|'speech'|'quiz'|'cards'|'lookup';
+type ToolId='doctor'|'summary'|'level'|'plan'|'worksheet'|'speech'|'quiz'|'cards'|'lookup'|'coach'|'fixtext';
 
 const tools:{id:ToolId;title:string;desc:string;icon:typeof PenLine;art:string}[]=[
  {id:'quiz',title:'ولّد أسئلة من نصّك',desc:'حوّل أي نص لأسئلة اختيار من متعدد على طول.',icon:CheckCircle2,art:'batman'},
  {id:'cards',title:'بطاقات كلمات',desc:'بطاقات تقليب مع النطق — مراجعة سريعة قبل الامتحان.',icon:BookOpen,art:'deadpool'},
  {id:'lookup',title:'قاموس لحظي',desc:'اكتب كلمة وتلاقي معناها ونطقها فورًا.',icon:BookOpen,art:'ironman'},
+ {id:'coach',title:'مدرّب المحادثة',desc:'حوار حقيقي مع تصحيح فوري لكل جملة تكتبها.',icon:Speech,art:'deadpool'},
+ {id:'fixtext',title:'مصحح النص الكامل',desc:'الصق فقرة كاملة وخد نسخة مصححة + أهم الأخطاء.',icon:PenLine,art:'superman'},
  {id:'doctor',title:'مُصلح الجمل',desc:'يلقط الأخطاء الشائعة ويشرحها لك بالعربي.',icon:PenLine,art:'superman'},
  {id:'summary',title:'ملخّص النص',desc:'يديك أهم ٣ جمل من أي نص إنجليزي.',icon:FileText,art:'batman'},
  {id:'level',title:'كاشف المستوى',desc:'يقدّر مستوى النص A2 → C1 ويوريك الكلمات الصعبة.',icon:Gauge,art:'ironman'},
@@ -96,6 +98,20 @@ function makeQuiz(raw:string,seed:number){
  });
 }
 
+const scenarios=[
+ {id:'restaurant',label:'🍽️ في المطعم',lines:['Good evening! Welcome. Are you ready to order?','Great choice. Would you like something to drink?','Perfect. Anything for dessert?'],
+  tip:'استخدم I would like… بدل I want…'},
+ {id:'airport',label:'✈️ في المطار',lines:['Good morning. May I see your passport, please?','Do you have any bags to check in?','Your gate is B12. Boarding starts at nine.'],
+  tip:'ردود قصيرة ومهذبة أفضل: Yes, here you are.'},
+ {id:'school',label:'🏫 في المدرسة',lines:['Hi! How was your English lesson today?','What did you find difficult?','Shall we practise it together after class?'],
+  tip:'استخدم الماضي البسيط: I found the listening part hard.'},
+ {id:'interview',label:'💼 مقابلة عمل',lines:['Tell me a little about yourself.','Why do you want to work with us?','Where do you see yourself in five years?'],
+  tip:'ابدأ بـ I am … and I have …'},
+ {id:'doctor',label:'🩺 عند الدكتور',lines:['What seems to be the problem?','How long have you felt like this?','Do you have any allergies?'],
+  tip:'استخدم I have a headache / a sore throat.'},
+ {id:'shopping',label:'🛍️ في المحل',lines:['Hello! Can I help you find something?','What size are you looking for?','Would you like to try it on?'],
+  tip:'استخدم Do you have this in a larger size?'},
+];
 const planGoals=[{id:'exam',label:'امتحان قريب'},{id:'speaking',label:'محادثة وثقة'},{id:'vocab',label:'مفردات أكتر'}];
 
 export default function AcademyStudentAI({onNavigate,studentName}:Props){
@@ -113,6 +129,9 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
  const [lookupWord,setLookupWord]=useState('achieve');
  const [cardIndex,setCardIndex]=useState(0);
  const [cardFlipped,setCardFlipped]=useState(false);
+ const [scenario,setScenario]=useState(0);
+ const [reply,setReply]=useState('');
+ const [turns,setTurns]=useState<{you:string;fix:string;note:string}[]>([]);
 
  const fixed=useMemo(()=>doctor(sentence),[sentence]);
  const summary=useMemo(()=>summarise(text),[text]);
@@ -125,6 +144,8 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
   if(exact.length)return exact.slice(0,4);
   return dictionaryWords.filter(w=>w.en.toLowerCase().startsWith(query.slice(0,3))).slice(0,4);
  },[lookupWord]);
+ const fixedText=useMemo(()=>text.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).filter(Boolean).map(chunk=>doctor(chunk).fixed).join(' '),[text]);
+ const fixCount=useMemo(()=>text.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).filter(Boolean).reduce((n,chunk)=>n+doctor(chunk).issues.filter(issue=>issue.title!=='مفيش أخطاء شائعة').length,0),[text]);
  const cardWords=useMemo(()=>searchDictionary('',dictionaryWords.filter(w=>w.theme===worksheetTheme)).slice(0,12),[worksheetTheme]);
  const worksheet=useMemo<DictWord[]>(()=>searchDictionary('',dictionaryWords.filter(w=>w.theme===worksheetTheme)).slice(0,12),[worksheetTheme]);
  const plan=useMemo(()=>{
@@ -213,6 +234,27 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
    <div className="sai-form"><label>اكتب كلمة إنجليزي<input value={lookupWord} onChange={e=>setLookupWord(e.target.value)} placeholder="achieve" dir="ltr"/></label></div>
    <div className="sai-lookup">{lookup.length?lookup.map(w=><article key={w.en}><b>{w.en}</b><small>{w.ar}</small><em>{themeLabel(w.theme)}</em><button type="button" onClick={()=>speak(w.en)}><Volume2 size={14}/></button></article>):<p className="sai-muted">مفيش نتيجة — جرّب أول ٣ حروف من الكلمة.</p>}</div>
    <button type="button" className="primary" onClick={()=>onNavigate?.('dictionary')}>افتح القاموس الكامل <ArrowLeft size={15}/></button>
+  </section>}
+
+  {tool==='coach'&&<section className="sai-panel">
+   <h3><Speech size={18}/> مدرّب المحادثة</h3>
+   <div className="sai-form"><label>الموقف<select value={scenario} onChange={e=>{setScenario(Number(e.target.value));setTurns([]);setReply('')}}>{scenarios.map((sc,i)=><option key={sc.id} value={i}>{sc.label}</option>)}</select></label></div>
+   <div className="sai-chat">
+    <article className="bot"><b>BOT</b><p>{scenarios[scenario].lines[turns.length%scenarios[scenario].lines.length]}</p><button type="button" onClick={()=>speak(scenarios[scenario].lines[turns.length%scenarios[scenario].lines.length])}><Volume2 size={14}/> اسمع</button></article>
+    {turns.map((turn,i)=><div key={i} className="sai-chat-turn"><article className="me"><b>أنت</b><p>{turn.you}</p></article><article className="fix"><b>نسخة أفضل</b><p>{turn.fix||turn.you}</p><small>{turn.note}</small></article></div>)}
+   </div>
+   <textarea value={reply} onChange={e=>setReply(e.target.value)} rows={2} placeholder="اكتب ردك بالإنجليزي…" dir="ltr"/>
+   <div className="sai-panel-actions">
+    <button type="button" className="primary" disabled={!reply.trim()} onClick={()=>{const result=doctor(reply);setTurns(current=>[...current,{you:reply,fix:result.fixed,note:result.issues[0]?.title||''}]);setReply('')}}>ابعت الرد</button>
+    <button type="button" onClick={()=>speak(reply||scenarios[scenario].lines[0])}><Volume2 size={15}/> اسمع ردّك</button>
+    <small>{scenarios[scenario].tip}</small>
+   </div>
+  </section>}
+
+  {tool==='fixtext'&&<section className="sai-panel">
+   <h3><PenLine size={18}/> مصحح النص الكامل</h3>
+   <textarea value={text} onChange={e=>setText(e.target.value)} rows={6} placeholder="الصق الفقرة الإنجليزية هنا…"/>
+   <div className="sai-output"><span className="eyebrow">النسخة المصححة كاملة</span><p className="sai-fixed">{fixedText||'—'}</p><div className="sai-panel-actions"><button type="button" onClick={()=>speak(fixedText)}><Volume2 size={15}/> اسمع</button><small>{fixCount} ملاحظة على النص</small></div></div>
   </section>}
 
   <div className="sai-links">

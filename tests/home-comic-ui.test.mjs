@@ -91,14 +91,13 @@ test('students can choose and persist a custom font color', () => {
   assert.match(styles, /html\[data-font-color-custom="on"\]/);
 });
 
-test('four learning shortcuts use the platform chibi identity and distinct card styles', () => {
-  assert.match(app, /className="quick-skill-reading"/);
-  assert.match(app, /className="quick-skill-grammar"/);
-  assert.match(app, /className="quick-skill-speaking"/);
-  assert.match(app, /className="quick-skill-funny"/);
-  assert.match(app, /className="quick-skill-hero"/);
-  assert.match(styles, /\.quick-skill-reading/);
-  assert.match(styles, /\.quick-skill-grammar/);
-  assert.match(styles, /\.quick-skill-speaking/);
-  assert.match(styles, /\.quick-skill-funny/);
+test('the home page uses the four hero artwork cards with motion instead of the old skill list', () => {
+  assert.match(app, /className=\"home-heroes\"/);
+  assert.match(app, /home-heroes-grid/);
+  assert.match(app, /heroes\/superman-classic\.jpg\?v=4/);
+  assert.equal(/className="quick-skill-funny"/.test(app), false);
+  assert.match(styles, /\.home-heroes-grid \.home-hero-card\{animation:cardRise/);
+  assert.match(styles, /@keyframes heroFloat/);
+  assert.match(styles, /prefers-reduced-motion[\s\S]{0,200}home-hero-card/);
 });
+

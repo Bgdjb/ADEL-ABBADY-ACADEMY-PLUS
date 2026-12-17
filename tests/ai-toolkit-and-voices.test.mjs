@@ -9,8 +9,8 @@ const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8'
 const practice = await readFile(new URL('../src/components/PracticeLab.tsx', import.meta.url), 'utf8');
 const dict = await readFile(new URL('../src/components/AcademyDictionary.tsx', import.meta.url), 'utf8');
 
-test('AI toolkit ships nine working tools including quiz, cards and lookup', () => {
-  for (const id of ['quiz', 'cards', 'lookup', 'doctor', 'summary', 'level', 'plan', 'worksheet', 'speech']) {
+test('AI toolkit ships eleven working tools including quiz, coach and text fixer', () => {
+  for (const id of ['quiz', 'cards', 'lookup', 'coach', 'fixtext', 'doctor', 'summary', 'level', 'plan', 'worksheet', 'speech']) {
     assert.match(ai, new RegExp("id:'" + id + "'"));
   }
   assert.match(ai, /function makeQuiz\(/);
