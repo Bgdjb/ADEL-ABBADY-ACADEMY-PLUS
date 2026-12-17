@@ -4216,3 +4216,13 @@ html[data-visual-style="comic"] .home-hero-card{border-color:#2b4257}
 img.quick-skill-hero{object-fit:cover;object-position:center 26%;border-radius:14px;border:1px solid #ffffff33;background:#0b1728}
 .hero-squad-art{width:22px;height:22px;object-fit:cover;object-position:center 24%;border-radius:7px;border:1px solid #ffffff55}
 .hero-squad-launcher img{vertical-align:middle}
+
+/* ---- section error boundary: a failing section must never blank the academy ---- */
+.academy-section-error{display:grid;gap:10px;justify-items:start;padding:18px;border:1px dashed #e2b23c;border-radius:16px;background:#fffaf0;color:#4a3a12;max-width:640px;margin:14px auto}
+.academy-section-error b{font-size:15px;font-weight:900}
+.academy-section-error p{margin:0;font-size:12.5px;line-height:1.85}
+.academy-section-error-actions{display:flex;gap:8px;flex-wrap:wrap}
+.academy-section-error-actions button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:12px;cursor:pointer;background:#0f8b83;color:#fff;font-family:inherit}
+.academy-section-error-actions button+button{background:#eef3fb;color:#0f2b3a;border:1px solid #cfdcef}
+html[data-visual-style="comic"] .academy-section-error{background:#12212f;border-color:#d8b45c;color:#f2e6c8}
+html[data-visual-style="comic"] .academy-section-error-actions button+button{background:#1b2f40;color:#e7f1fa;border-color:#2b4257}
