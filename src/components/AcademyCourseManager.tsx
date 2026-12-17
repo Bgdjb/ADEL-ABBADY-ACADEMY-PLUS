@@ -25,6 +25,7 @@ type Props = {
   onMessage: (message: string) => void;
   onError: (message: string) => void;
   onNavigate: (tab: string) => void;
+  onOpenCourse?: (courseId: string) => void;
 };
 
 const YEARS: Array<[string, string]> = [
@@ -43,7 +44,7 @@ const TERMS: Array<[string, string]> = [
 ];
 
 /** إدارة الكورسات 🛠️ — المدرس يعدّل أي حاجة في أي كورس، يحذف، يغيّر الهوية، ويضيف محتوى. */
-export default function AcademyCourseManager({ supabase, profileId, role, onMessage, onError, onNavigate }: Props) {
+export default function AcademyCourseManager({ supabase, profileId, role, onMessage, onError, onNavigate, onOpenCourse }: Props) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Course | null>(null);
@@ -190,6 +191,7 @@ export default function AcademyCourseManager({ supabase, profileId, role, onMess
                     <span>{Number(course.price_egp || 0) === 0 ? 'مجاني' : `${Number(course.price_egp).toLocaleString('ar-EG')} ج.م`}</span>
                   </div>
                   <div className="cm-buttons">
+                    <button type="button" onClick={() => onOpenCourse?.(course.id)}><Pencil size={14} /> فيديوهات وملفات الكورس</button>
                     <button type="button" onClick={() => startEdit(course)}><Pencil size={14} /> تعديل كل حاجة</button>
                     <button type="button" onClick={() => { cycleIdentity(course.id); onMessage('🎨 هوية وغلاف جديد للكورس.'); }}><Wand2 size={14} /> هوية جديدة</button>
                     <button type="button" onClick={() => { void togglePublish(course); }}><Rocket size={14} /> {course.published ? 'إخفاء' : 'نشر'}</button>

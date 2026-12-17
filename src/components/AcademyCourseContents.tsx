@@ -9,6 +9,7 @@ import { identityFor } from '../lib/courseIdentity';
 import CourseCoverArt from './CourseCoverArt';
 import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTubePlayer';
 import type { Chapter } from './AcademyYouTubePlayer';
+import AcademyCourseEditor from './AcademyCourseEditor';
 
 type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null };
 type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean };
@@ -18,7 +19,7 @@ type Resource = { id: string; course_id: string; title: string; resource_type?: 
 
 const KIND_LABEL: Record<string, string> = { video: 'فيديو', pdf: 'PDF', audio: 'صوت', image: 'صورة', document: 'مستند', link: 'رابط' };
 
-export default function AcademyCourseContents({ supabase, studentGrade, onNavigate, focusCourseId, studentId, onEnroll }: { supabase: SupabaseClient | null; studentGrade?: string | null; onNavigate?: (tab: string) => void; focusCourseId?: string | null; studentId?: string; onEnroll?: (courseId: string) => void }) {
+export default function AcademyCourseContents({ supabase, studentGrade, onNavigate, focusCourseId, studentId, onEnroll, canEdit, profileId, onMessage, onError }: { supabase: SupabaseClient | null; studentGrade?: string | null; onNavigate?: (tab: string) => void; focusCourseId?: string | null; studentId?: string; onEnroll?: (courseId: string) => void; canEdit?: boolean; profileId?: string; onMessage?: (message: string) => void; onError?: (message: string) => void }) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -26,6 +27,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const [resources, setResources] = useState<Resource[]>([]);
   const [courseId, setCourseId] = useState('');
   const [loading, setLoading] = useState(true);
+  const [reloadToken, setReloadToken] = useState(0);
   const [note, setNote] = useState('');
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     return () => {
       alive = false;
     };
-  }, [supabase, studentGrade]);
+  }, [supabase, studentGrade, reloadToken]);
 
   const course = useMemo(() => courses.find((item) => item.id === courseId) || null, [courses, courseId]);
   const identity = useMemo(() => identityFor(course || { title: 'كورس الأكاديمية' }), [course?.id, course?.title, (course as { subject?: string } | null)?.subject]);
@@ -206,6 +208,18 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   </ul>
                 </div>
               </section>
+
+              {canEdit && (
+                <AcademyCourseEditor
+                  supabase={supabase}
+                  courseId={course.id}
+                  profileId={profileId}
+                  onMessage={onMessage || (() => {})}
+                  onError={onError || (() => {})}
+                  onChanged={() => setReloadToken((value) => value + 1)}
+                  onDeleted={() => onNavigate?.('courses')}
+                />
+              )}
 
               <section className="cc-summary">
                 <div><b>تفاصيل سريعة</b><small>{course.description || 'كورس إنجليزي من أكاديمية العادل'}</small></div>
