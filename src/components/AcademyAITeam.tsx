@@ -1,54 +1,107 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Activity, Award, BookOpen, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, Headphones, Languages, Lightbulb, MessageCircle, Mic2, PenLine, Play, ShieldCheck, Sparkles, Target, Users, WandSparkles, Code2, Bug, Gauge, Database, LockKeyhole, Search, Palette, Workflow, FileCheck, Rocket } from 'lucide-react';
+import { Activity, Award, BookOpen, Bot, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, GraduationCap, Lightbulb, Play, Rocket, ShieldCheck, Sparkles, Target, Trophy, Users, WandSparkles, Zap } from 'lucide-react';
+import { ChibiHeroIcon, chibiHeroIndexes } from './ChibiHero';
+import { cumulativePlan, dailyImprovement, essayFeedback, extractKeyPoints, generatePractice, gradeAnswer, prioritizeTasks, simplifyText } from '../lib/academyAutomation';
 
 type Props = { supabase: SupabaseClient; userId: string; role?: 'admin'|'teacher'|'student'; onError: (message:string)=>void; onMessage: (message:string)=>void };
-type Agent = { id:string; name:string; role:string; detail:string; icon:any; color:string; department:'learning'|'engineering'; tasks:string[] };
-const agents:Agent[] = [
- {id:'manager',department:'learning',name:'مدير الأكاديمية',role:'Academic Manager',detail:'يرتب خطة العمل اليومية ويتابع جودة المحتوى والمهام.',icon:Activity,color:'teal',tasks:['مراجعة خطة اليوم','تلخيص المهام المتأخرة','اقتراح أولويات الأسبوع']},
- {id:'grammar',department:'learning',name:'مدرس القواعد',role:'Grammar Coach',detail:'يشرح القواعد بأمثلة متدرجة ويكشف أنماط الأخطاء.',icon:Languages,color:'blue',tasks:['شرح قاعدة مع أمثلة','إنشاء تدريب متدرج','تحليل أخطاء القواعد']},
- {id:'vocabulary',department:'learning',name:'مدرب المفردات',role:'Vocabulary Coach',detail:'يبني قوائم كلمات حسب المستوى والسياق مع مراجعة ذكية.',icon:BookOpen,color:'amber',tasks:['كلمات حسب المستوى','اختبار استرجاع سريع','مراجعة الكلمات الصعبة']},
- {id:'reading',department:'learning',name:'مدرب القراءة',role:'Reading Coach',detail:'ينشئ نصوص فهم مقروء وأسئلة استنتاج ومفردات.',icon:FileText,color:'violet',tasks:['قطعة فهم مقروء','أسئلة الفكرة الرئيسية','تدريب الاستنتاج']},
- {id:'listening',department:'learning',name:'مدرب الاستماع',role:'Listening Coach',detail:'يجهز تدريبات استماع ونصوصًا وأسئلة فهم.',icon:Headphones,color:'cyan',tasks:['سيناريو استماع','أسئلة فهم','مفردات من السياق']},
- {id:'writing',department:'learning',name:'مدرب الكتابة',role:'Writing Coach',detail:'يراجع الكتابة وفق Rubric واضح ويقترح تحسينات تعليمية.',icon:PenLine,color:'rose',tasks:['موضوع كتابة','Rubric للتقييم','ملاحظات تحسين']},
- {id:'speaking',department:'learning',name:'مدرب المحادثة',role:'Speaking Coach',detail:'يصمم مواقف محادثة وأسئلة متابعة وتدريب نطق.',icon:Mic2,color:'green',tasks:['موقف محادثة','أسئلة متابعة','تدريب نطق']},
- {id:'exam',department:'learning',name:'خبير الامتحانات',role:'Exam Designer',detail:'يبني نماذج امتحانات متوازنة حسب المهارة والمستوى.',icon:ClipboardCheck,color:'indigo',tasks:['نموذج امتحان','توزيع الدرجات','مراجعة مستوى الصعوبة']},
- {id:'grader',department:'learning',name:'مصحح الواجبات',role:'Assessment Assistant',detail:'يساعد في تصحيح الإجابات وتفسير سبب الخطأ وفق نموذج إجابة.',icon:CheckCircle2,color:'orange',tasks:['تصحيح اختيار من متعدد','تفسير الإجابة','تقرير نقاط الضعف']},
- {id:'student',department:'learning',name:'مسؤول شؤون الطلاب',role:'Student Success',detail:'يتابع التقدم والغياب والتنبيهات ويقترح تدخلًا للمدرس.',icon:Users,color:'slate',tasks:['ملخص تقدم طالب','قائمة متابعة','رسالة تذكير مقترحة']},
- {id:'architect',department:'engineering',name:'مهندس معمارية المنصة',role:'Platform Architect',detail:'يراجع بنية النظام ويقترح تحسينات قابلة للتنفيذ دون كسر الوظائف الحالية.',icon:Code2,color:'blue',tasks:["مراجعة بنية المشروع","خطة تحسين تقنية","توثيق مكونات النظام"]},
- {id:'qa',department:'engineering',name:'مهندس اختبار الجودة',role:'QA Engineer',detail:'ينظم سيناريوهات الاختبار ويتابع الأخطاء قبل نشر التحديثات.',icon:Bug,color:'rose',tasks:["خطة اختبار الإصدار","تقرير أخطاء الواجهة","اختبار مسارات المستخدم"]},
- {id:'performance',department:'engineering',name:'مهندس الأداء',role:'Performance Engineer',detail:'يراقب سرعة التحميل وحجم الملفات وتجربة الهواتف الضعيفة.',icon:Gauge,color:'green',tasks:["مراجعة سرعة التحميل","اقتراح تقليل حجم الحزمة","تقرير أداء الهاتف"]},
- {id:'database',department:'engineering',name:'مهندس قواعد البيانات',role:'Database Engineer',detail:'يراجع الجداول والعلاقات والفهارس وسياسات الوصول.',icon:Database,color:'cyan',tasks:["مراجعة تصميم الجداول","اقتراح فهارس آمنة","مراجعة استعلامات بطيئة"]},
- {id:'security',department:'engineering',name:'مهندس الأمان',role:'Security Engineer',detail:'يراجع الصلاحيات وحماية بيانات الطلاب وسلامة تدفق الدخول.',icon:LockKeyhole,color:'indigo',tasks:["مراجعة صلاحيات الأدوار","قائمة فحص الخصوصية","مراجعة سياسات RLS"]},
- {id:'ux',department:'engineering',name:'مصمم تجربة المستخدم',role:'UX Designer',detail:'يحسن وضوح القوائم والنماذج وسهولة الاستخدام على الهاتف.',icon:Palette,color:'violet',tasks:["مراجعة تجربة الطالب","تحسين تدفق التسجيل","اقتراح تحسينات الوصول"]},
- {id:'research',department:'engineering',name:'باحث المنتج',role:'Product Researcher',detail:'يجمع احتياجات المستخدمين ويحولها إلى أولويات تطوير واضحة.',icon:Search,color:'amber',tasks:["تحليل طلبات المستخدمين","ترتيب أولويات التطوير","مقارنة حلول تعليمية"]},
- {id:'automation',department:'engineering',name:'مهندس الأتمتة',role:'Automation Engineer',detail:'يحدد الأعمال المتكررة التي يمكن أتمتتها مع سجل تدقيق وموافقة.',icon:Workflow,color:'teal',tasks:["خريطة أتمتة المهام","تصميم سير موافقات","مراجعة التنبيهات الآلية"]},
- {id:'documentation',department:'engineering',name:'كاتب التوثيق التقني',role:'Technical Writer',detail:'يوثق الإصدارات والإعدادات ودليل تشغيل وصيانة المنصة.',icon:FileCheck,color:'orange',tasks:["توثيق إصدار جديد","تحديث دليل الإدارة","كتابة سجل تغييرات"]},
- {id:'release',department:'engineering',name:'مدير الإصدارات',role:'Release Manager',detail:'يتابع جاهزية التحديثات وفحوص البناء وخطة الرجوع عند الفشل.',icon:Rocket,color:'slate',tasks:["قائمة تحقق قبل النشر","ملخص حالة البناء","خطة رجوع للإصدار السابق"]}
+type Agent = { id: string; name: string; detail: string; action: 'simplify-teacher'|'simplify-student'|'questions'|'grade'|'essay'|'extract'|'prioritize'|'cumulative' };
+
+const agents: Agent[] = [
+  { id:'teacher-simplify', name:'مبسّط المدرس', detail:'يبسّط المعلومة للمدرس مع مثال وتطبيق.', action:'simplify-teacher' },
+  { id:'student-simplify', name:'مبسّط الطالب', detail:'يبسّط المعلومة للطالب بخطوات واضحة.', action:'simplify-student' },
+  { id:'question-generator', name:'مولّد الأسئلة', detail:'أسئلة من المحتوى حسب الصف الدراسي.', action:'questions' },
+  { id:'answer-grader', name:'مصحح الإجابات', detail:'يقارن الإجابة بمفتاح التصحيح ويعطي تغذية راجعة.', action:'grade' },
+  { id:'essay-reviewer', name:'مراجع المقال', detail:'يحلل طول المقال والتكرار والوضوح.', action:'essay' },
+  { id:'keypoint-extractor', name:'مستخرج النقاط', detail:'يستخرج أهم الجمل والمفاهيم.', action:'extract' },
+  { id:'priority-coach', name:'منسق الأولويات', detail:'يرتب مهام الطالب حسب الأهمية.', action:'prioritize' },
+  { id:'cumulative-planner', name:'لمّ التراكم', detail:'خطة أسبوعية للمراجعة والتطبيق.', action:'cumulative' },
+  { id:'grammar-coach', name:'مدرس القواعد', detail:'شرح القاعدة بمثال بسيط.', action:'simplify-student' },
+  { id:'vocabulary-coach', name:'مدرب المفردات', detail:'كلمات ومعاني واستخدام.', action:'extract' },
+  { id:'reading-coach', name:'مدرب القراءة', detail:'فكرة رئيسية وتفاصيل.', action:'extract' },
+  { id:'listening-coach', name:'مدرب الاستماع', detail:'تحويل النص لتدريب استماع.', action:'simplify-student' },
+  { id:'writing-coach', name:'مدرب الكتابة', detail:'ملاحظات على المقال والجمل.', action:'essay' },
+  { id:'speaking-coach', name:'مدرب المحادثة', detail:'مثال محادثة وتطبيق.', action:'simplify-student' },
+  { id:'exam-designer', name:'مصمم الامتحان', detail:'تنويع الأسئلة والمستوى.', action:'questions' },
+  { id:'remedial-coach', name:'علاج الأخطاء', detail:'تحويل الخطأ لتدريب جديد.', action:'questions' },
+  { id:'student-success', name:'نجاح الطالب', detail:'أولويات وخطة أسبوعية.', action:'cumulative' },
+  { id:'parent-guide', name:'دليل ولي الأمر', detail:'تبسيط المتابعة والتقرير.', action:'simplify-teacher' },
+  { id:'course-architect', name:'مهندس الكورس', detail:'تنظيم المحتوى والدروس.', action:'extract' },
+  { id:'content-reviewer', name:'مراجع المحتوى', detail:'مراجعة وضوح الدرس والمثال.', action:'essay' },
+  { id:'assessment-qa', name:'جودة التقييم', detail:'مراجعة السؤال والإجابة والتعليل.', action:'grade' },
+  { id:'lesson-simplifier', name:'مبسّط الدرس', detail:'تقسيم الدرس لجزئيات سهلة.', action:'simplify-teacher' },
+  { id:'practice-designer', name:'مصمم التدريب', detail:'تدريب متدرج حسب الصف.', action:'questions' },
+  { id:'study-planner', name:'منظم المذاكرة', detail:'خطة يومية وأسبوعية.', action:'cumulative' },
+  { id:'progress-analyst', name:'محلل التقدم', detail:'تحديد الخطوة التالية للطالب.', action:'prioritize' },
+  { id:'resource-curator', name:'منسق الموارد', detail:'اختيار النقاط والملفات المهمة.', action:'extract' },
+  { id:'feedback-writer', name:'كاتب الملاحظات', detail:'صياغة ملاحظات واضحة للطالب.', action:'essay' },
+  { id:'exam-grader', name:'مصحح الامتحان', detail:'تصحيح سريع مع تفسير.', action:'grade' },
+  { id:'academy-manager', name:'مدير الأكاديمية', detail:'أولويات المحتوى والمتابعة.', action:'prioritize' },
+  { id:'daily-improver', name:'محسّن يومي', detail:'خمسة وكلاء لتحسين المنصة يوميًا.', action:'cumulative' },
 ];
-export default function AcademyAITeam({supabase,userId,role='teacher',onError,onMessage}:Props){
- const [selected,setSelected]=useState('manager');
- const [department,setDepartment]=useState<'learning'|'engineering'>('learning');
- const [task,setTask]=useState('مراجعة خطة اليوم');
- const [queue,setQueue]=useState<any[]>([]);
- const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
- const loadQueue=useCallback(async()=>{setLoading(true);const r=await supabase.from('academy_ai_tasks').select('id,agent_id,agent_name,task_title,status,result,created_at').eq('created_by',userId).order('created_at',{ascending:false}).limit(25);setLoading(false);if(r.error)onError(r.error.message);else setQueue(r.data||[])},[supabase,userId,onError]);
- useEffect(()=>{loadQueue()},[loadQueue]);
- async function enqueueTask(){setBusy(true);const ai=await supabase.functions.invoke('academy-ai-chat',{body:{agentId:active.id,message:task}});if(ai.error||!ai.data?.answer){setBusy(false);onError(ai.data?.error||ai.error?.message||'تعذر تشغيل المساعد الذكي.');return}const r=await supabase.from('academy_ai_tasks').insert({created_by:userId,agent_id:active.id,agent_name:active.name,task_title:task,task_type:active.id==='grader'?'grading':active.id==='exam'?'assessment':'content',payload:{source:'academy-ai-team'},result:{answer:ai.data.answer,model:ai.data.model||null}}).select('id').single();setBusy(false);if(r.error)onError('تم تنفيذ المهمة لكن تعذر حفظ سجلها: '+r.error.message);else{onMessage('تم تنفيذ المهمة وحفظ نتيجتها. راجع الرد في قائمة المهام.');loadQueue()}}
- const availableAgents=role==='student'?agents.filter(a=>a.department==='learning'):agents;
- const active=useMemo(()=>availableAgents.find(a=>a.id===selected)||availableAgents[0],[availableAgents,selected]);
- const Icon=active.icon;
- return <section className="ai-team">
-  <div className="ai-hero">
-   <div className="ai-hero-copy"><span className="ai-kicker"><Sparkles size={14}/> ADEL AI WORKFORCE</span><h2>فريقك التعليمي الذكي</h2><p>{role==='student'?'10 مساعدين متخصصين في مهارات اللغة الإنجليزية والتعلّم.':'20 تخصصًا موزعة بين التعليم وتطوير المنصة.'} لكل تخصص مهام واضحة، والتنفيذ الآلي يظل متوقفًا حتى ربط محرك موثوق.</p><div className="ai-hero-tags"><span><ShieldCheck size={14}/> مراجعة بشرية</span><span><CalendarClock size={14}/> مهام يومية مقترحة</span><span><Target size={14}/> حسب المستوى</span></div></div>
-   <div className="ai-hero-art" aria-hidden="true"><div className="ai-orbit ai-orbit-a"/><div className="ai-orbit ai-orbit-b"/><div className="ai-core"><WandSparkles size={42}/></div><span className="ai-float ai-float-a"><Brain size={16}/> LEARN</span><span className="ai-float ai-float-b"><Award size={16}/> LEVEL UP</span></div>
-  </div>
-  <div className="ai-section-head"><div><span className="eyebrow">YOUR SPECIALIST TEAM</span><h3>اختار المساعد</h3></div><span className="ai-count">{role==='student'?'10 تخصصات':'20 تخصصًا'}</span></div>
-  <div className="ai-department-tabs"><button className={department==='learning'?'selected':''} onClick={()=>{setDepartment('learning');setSelected('manager');setTask(agents.find(a=>a.id==='manager')!.tasks[0])}}>الفريق التعليمي · 10</button>{role!=='student'&&<button className={department==='engineering'?'selected':''} onClick={()=>{setDepartment('engineering');setSelected('architect');setTask(agents.find(a=>a.id==='architect')!.tasks[0])}}>فريق تطوير المنصة · 10</button>}</div><div className="ai-agent-grid">{availableAgents.filter(a=>a.department===department).map(a=>{const A=a.icon;return <button key={a.id} className={'ai-agent '+(selected===a.id?'selected':'')} onClick={()=>{setSelected(a.id);setTask(a.tasks[0])}}><span className={'ai-agent-icon '+a.color}><A size={20}/></span><span className="ai-agent-copy"><b>{a.name}</b><small>{a.role}</small></span><span className="ai-ready">مهام منظمة</span></button>})}</div>
-  <div className="ai-detail-grid">
-   <div className="ai-detail-card"><div className="ai-detail-title"><span className={'ai-agent-icon '+active.color}><Icon size={22}/></span><div><small>المساعد المختار</small><h3>{active.name}</h3></div></div><p>{active.detail}</p><label htmlFor="ai-task">المهمة المقترحة</label><select id="ai-task" value={task} onChange={e=>setTask(e.target.value)}>{active.tasks.map(t=><option key={t}>{t}</option>)}</select><button className="primary" onClick={enqueueTask} disabled={busy}><Play size={15}/> {busy?'جارٍ الحفظ...':'تنفيذ المهمة بالذكاء الاصطناعي'}</button></div>
-   <div className="ai-detail-card ai-queue"><div className="ai-queue-head"><div><small>WORK QUEUE</small><h3>قائمة المهام</h3></div><span>{queue.length} مهمة</span></div>{loading?<div className="ai-empty">جارٍ تحميل المهام المحفوظة...</div>:queue.length?queue.map(q=><div className="ai-queue-row" key={q.id}><span><CheckCircle2 size={16}/></span><b>{q.agent_name} — {q.task_title}</b><small>{q.result?.answer?String(q.result.answer).slice(0,260):q.status==='queued'?'تم حفظ المهمة':q.status==='completed'?'اكتملت':q.status==='failed'?'تعذر التنفيذ':q.status}</small></div>):<div className="ai-empty"><Lightbulb size={24}/><b>قائمة المهام جاهزة</b><small>اختار مساعد ومهمة لإضافتها هنا.</small></div>}</div>
-  </div>
-  <div className="ai-notice"><ShieldCheck size={19}/><div><b>الربط الذكي</b><p>تم توصيل المساعدين بدالة ذكاء اصطناعي آمنة على الخادم. التشغيل الفعلي يحتاج إضافة مفتاح GEMINI_API_KEY في أسرار Supabase بواسطة مالك الأكاديمية. لا تُرسل كلمات مرور أو بيانات طلاب. أي تصحيح أو درجات تظل اقتراحًا يحتاج مراجعة المدرس.</p></div></div>
- </section>
+
+const gradeOptions = [
+  ['first_prep','أولى إعدادي'],['second_prep','تانية إعدادي'],['third_prep','تالتة إعدادي'],
+  ['first_secondary','أولى ثانوي'],['second_secondary','تانية ثانوي'],['third_secondary','تالتة ثانوي'],
+  ['first_baccalaureate','أولى بكالوريا'],['second_baccalaureate','تانية بكالوريا'],
+];
+
+function AvengersGallery() {
+  const entries = Object.entries(chibiHeroIndexes);
+  return <div className="avengers-gallery" aria-label="كل أبطال الأكاديمية">{entries.map(([name, index]) => <ChibiHeroIcon key={name} index={index} label={name} />)}</div>;
+}
+
+export default function AcademyAITeam({ supabase, userId, role = 'teacher', onError, onMessage }: Props) {
+  const [selected, setSelected] = useState('question-generator');
+  const [input, setInput] = useState('');
+  const [grade, setGrade] = useState('third_secondary');
+  const [result, setResult] = useState<{ title: string; output: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [saveNote, setSaveNote] = useState('');
+  const [queue, setQueue] = useState<any[]>([]);
+  const active = useMemo(() => agents.find((agent) => agent.id === selected) || agents[0], [selected]);
+
+  const loadQueue = useCallback(async () => {
+    const response = await supabase.from('academy_ai_tasks').select('id,agent_name,task_title,result,created_at').eq('created_by', userId).order('created_at', { ascending: false }).limit(5);
+    if (!response.error) setQueue(response.data || []);
+  }, [supabase, userId]);
+  useEffect(() => { void loadQueue(); }, [loadQueue]);
+
+  async function run() {
+    setBusy(true); setSaveNote('');
+    try {
+      let next;
+      if (active.id === 'daily-improver') next = dailyImprovement();
+      else if (active.action === 'simplify-teacher') next = simplifyText(input, 'teacher');
+      else if (active.action === 'simplify-student') next = simplifyText(input, 'student');
+      else if (active.action === 'questions') next = generatePractice(input, grade);
+      else if (active.action === 'grade') next = gradeAnswer(input, input.includes('|||') ? input.split('|||')[1] : '');
+      else if (active.action === 'essay') next = essayFeedback(input);
+      else if (active.action === 'extract') next = extractKeyPoints(input);
+      else if (active.action === 'prioritize') next = prioritizeTasks(input);
+      else next = cumulativePlan(grade);
+      setResult(next);
+      const payload = { source: 'academy-local-automation', grade, input: input.slice(0, 500) };
+      const saved = await supabase.from('academy_ai_tasks').insert({ created_by: userId, agent_id: active.id, agent_name: active.name, task_title: active.detail, task_type: active.action === 'grade' ? 'grading' : active.action === 'questions' ? 'assessment' : 'content', payload, result: next });
+      if (saved.error) setSaveNote('النتيجة ظاهرة، لكن تعذر حفظ سجلها: ' + saved.error.message);
+      else { setSaveNote('تم تنفيذ المهمة وحفظ نتيجتها.'); onMessage('تم تنفيذ المهمة وحفظ نتيجتها.'); void loadQueue(); }
+    } catch (error) {
+      onError(error instanceof Error ? error.message : 'تعذر تنفيذ المهمة.');
+    } finally { setBusy(false); }
+  }
+
+  return <section className="automation-center" dir="rtl">
+    <header className="automation-hero"><div><span className="eyebrow">EL ABBADY AUTOMATION</span><h2><Bot size={24} /> فريق العبادي الذكي</h2><p>30 مساعدًا محليًا للتبسيط والتوليد والتصحيح والتنظيم، و5 وكلاء لتحسين المنصة يوميًا. النتائج إرشادية وتحتاج مراجعة المدرس.</p></div><WandSparkles size={42} /></header>
+    <div className="automation-agents" role="list" aria-label="اختار المساعد">{agents.map((agent) => <button type="button" key={agent.id} className={selected === agent.id ? 'active' : ''} onClick={() => { setSelected(agent.id); setResult(null); }}><Bot size={15} /><span>{agent.name}</span></button>)}</div>
+    <div className="automation-workspace">
+      <div className="automation-agent-detail"><b>{active.name}</b><p>{active.detail}</p></div>
+      <label>المرحلة الدراسية<select value={grade} onChange={(event) => setGrade(event.target.value)}>{gradeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label>المحتوى أو المهمة<textarea rows={6} value={input} onChange={(event) => setInput(event.target.value)} placeholder={active.action === 'grade' ? 'إجابة الطالب ||| الإجابة النموذجية' : active.action === 'prioritize' ? 'كل مهمة في سطر: امتحان، واجب، مراجعة، كلمات...' : 'اكتب درسًا أو نصًا أو مهامًا لبدء المساعدة...'} /></label>
+      <button className="primary" disabled={busy || (active.id !== 'daily-improver' && !input.trim() && active.action !== 'cumulative')} onClick={() => void run()}><Play size={16} /> {busy ? 'جارٍ التنفيذ...' : active.id === 'daily-improver' ? 'تشغيل التحسين اليومي' : 'تنفيذ المهمة'}</button>
+      <small className="automation-local-note"><ShieldCheck size={14} /> محرك إرشادي محلي يعمل بدون مفتاح خارجي. راجع النتائج قبل استخدامها مع الطلاب.</small>
+    </div>
+    {result && <div className="automation-result" role="status"><h3>{result.title}</h3><pre>{result.output}</pre>{saveNote && <small>{saveNote}</small>}</div>}
+    {queue.length > 0 && <div className="automation-queue"><h3>آخر المهام</h3>{queue.map((item) => <div key={item.id}><b>{item.agent_name}</b><small>{item.task_title}</small></div>)}</div>}
+    <section className="avengers-section"><div className="section-head"><div><span className="eyebrow">ACADEMY HERO UNIVERSE</span><h3><Trophy size={18} /> كل أبطال الأكاديمية</h3><p>كل الشخصيات من عالم الكوميكس معاك في رحلة التعلّم.</p></div></div><AvengersGallery /></section>
+  </section>;
 }

@@ -3357,6 +3357,39 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 @media(max-width:900px){.academy-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.academy-showcase{padding:12px}.academy-showcase-grid{gap:7px}.academy-showcase-grid article{padding:8px;gap:6px}.academy-showcase-grid .chibi-hero-avatar{width:38px;height:38px}.academy-showcase-grid article h3{font-size:12px}.academy-showcase-grid article p{font-size:9px}}
 
+/* Local automation center and complete hero universe */
+.automation-center{display:grid;gap:14px}
+.automation-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;border:2px solid #5eead4;border-radius:20px;background:linear-gradient(125deg,#071c2b,#123b5a 52%,#312e81);color:#fff;box-shadow:7px 8px 0 #071c2b25}
+.automation-hero h2{display:flex;align-items:center;gap:8px;margin:5px 0;color:#cffafe}
+.automation-hero p{max-width:760px;margin:0;color:#c4b5fd;font-size:12px;line-height:1.8}
+.automation-agents{display:flex;gap:7px;flex-wrap:wrap}
+.automation-agents button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #5eead466;border-radius:10px 8px 12px 9px;background:#ffffff0c;color:#c4b5fd;font-size:10px;font-weight:800}
+.automation-agents button.active{background:#5eead4;color:#082f49;border-color:#5eead4}
+.automation-workspace{display:grid;gap:10px;padding:15px;border:1px solid #5eead466;border-radius:16px;background:#ffffff08}
+.automation-workspace label{display:grid;gap:6px;color:#c4b5fd;font-size:11px;font-weight:800}
+.automation-workspace select,.automation-workspace textarea{width:100%;padding:10px;border:1px solid #5eead466;border-radius:10px;background:#071c2b;color:#fff;font:inherit;font-size:12px}
+.automation-workspace textarea{resize:vertical}
+.automation-local-note{display:flex;align-items:center;gap:6px;color:#99f6e4;font-size:10px}
+.automation-result{padding:15px;border:2px solid #5eead4;border-radius:15px;background:#071c2b;color:#cffafe}
+.automation-result h3{margin:0 0 10px;color:#99f6e4}
+.automation-result pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:12px;line-height:1.9;margin:0}
+.automation-result small{display:block;margin-top:10px;color:#c4b5fd}
+.automation-queue{display:grid;gap:7px}
+.automation-queue>div{display:grid;gap:3px;padding:9px;border-radius:9px;background:#ffffff08}
+.automation-queue b{color:#cffafe;font-size:11px}.automation-queue small{color:#c4b5fd;font-size:10px}
+.avengers-section{display:grid;gap:10px}
+.avengers-gallery{display:flex;gap:8px;flex-wrap:wrap}
+.avengers-gallery .chibi-hero-avatar{width:52px;height:52px}
+@media(max-width:600px){.automation-hero{padding:15px}.automation-agents button{font-size:9px;padding:6px 7px}.avengers-gallery .chibi-hero-avatar{width:44px;height:44px}}
+
+/* Superman page transition */
+.page-transition{position:fixed;z-index:120;inset:0;display:grid;place-items:center;background:#071c2bd9;backdrop-filter:blur(5px);animation:pageTransitionIn .55s ease both}
+.page-transition>img{width:min(42vw,210px);max-height:55vh;object-fit:contain;filter:drop-shadow(0 14px 22px #0006);animation:supermanCarry .55s ease both}
+.page-transition>span{position:absolute;bottom:16%;padding:9px 15px;border:2px solid #5eead4;border-radius:12px;background:#071c2b;color:#99f6e4;font-size:14px;font-weight:900;box-shadow:5px 5px 0 #071c2b40}
+@keyframes pageTransitionIn{from{opacity:0}to{opacity:1}}
+@keyframes supermanCarry{from{transform:translateX(35vw) rotate(8deg)}to{transform:translateX(0) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.page-transition,.page-transition>img{animation:none!important}}
+
 /* Practice mode and El Abbady explanation */
 .practice-mode-toggle{display:flex;gap:7px;margin:10px 0 14px}
 .practice-mode-toggle button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #5eead466;border-radius:10px;background:#ffffff0c;color:#c4b5fd;font-size:11px;font-weight:900}
