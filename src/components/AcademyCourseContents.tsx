@@ -246,6 +246,8 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
             <>
               <section className="cc-hero" data-pattern={identity.pattern} style={{ background: `linear-gradient(125deg,${identity.from},${identity.to})` }}>
                 <CourseCoverArt course={course} className="cc-hero-art" showTitle={false} />
+                <span className="cc-hero-float cc-float-a" aria-hidden="true">{identity.emblem}</span>
+                <span className="cc-hero-float cc-float-b" aria-hidden="true">✨</span>
                 <div className="cc-hero-copy">
                   <span className="eyebrow">COURSE IDENTITY</span>
                   <h3>{course.title}</h3>

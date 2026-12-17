@@ -5976,3 +5976,49 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .cc-hero[data-pattern="stars"]::after{background-image:radial-gradient(#ffe7a0bb 1.6px,transparent 2px),radial-gradient(#7fe3c999 1.6px,transparent 2px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
 .cc-hero[data-pattern="shards"]::after{background-image:conic-gradient(from 30deg at 50% 50%,#ffe7a040 0 25%,transparent 0 50%,#7fe3c940 0 75%,transparent 0);background-size:34px 34px}
 .cc-hero>*{position:relative;z-index:1}
+
+/* ===== Pass 32: الكورسات بشكل يشدّ الطالب + حركة + تنظيم الطالب ===== */
+@keyframes sc-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+@keyframes sc-sheen{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
+@keyframes sc-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sc-pulse{0%,100%{box-shadow:0 0 0 0 #0f8b8340}50%{box-shadow:0 0 0 8px #0f8b8300}}
+
+/* شريط تنظيم الطالب */
+.sc-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0 0 18px;animation:sc-rise .45s ease both}
+.sc-strip>div{position:relative;overflow:hidden;border-radius:18px;padding:15px 17px;display:grid;gap:5px;background:linear-gradient(130deg,#0b3d3a,#12b8a6 70%,#ffd166);color:#fff;box-shadow:0 14px 30px #0b3d3a2e}
+.sc-strip>div:nth-child(2){background:linear-gradient(130deg,#0b1e3a,#2563eb 72%,#7fe3c9)}
+.sc-strip>div:nth-child(3){background:linear-gradient(130deg,#3f2a06,#c98a1e 72%,#ffe7a0)}
+.sc-strip b{font-size:14px;font-weight:900;line-height:1.5}
+.sc-strip small{font-size:11px;opacity:.92;line-height:1.7}
+.sc-strip button{margin-top:6px;justify-self:start;border:0;border-radius:10px;padding:8px 13px;font-size:11.5px;font-weight:900;font-family:inherit;cursor:pointer;background:#ffffff;color:#0b2a3a;transition:transform .18s ease,box-shadow .18s ease}
+.sc-strip button:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0003}
+.sc-progress b{font-size:26px!important;letter-spacing:-1px}
+.sc-progress i{display:block;height:7px;border-radius:99px;background:#ffffff3d;position:relative;overflow:hidden;margin-top:4px}
+.sc-progress i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#ffe7a0,#ffffff);border-radius:99px;width:100%;transform:scaleX(1);transform-origin:right}
+.sc-progress{position:relative}
+
+/* كارت الكورس: حركة + شيب + شرائح */
+.course-grid .course-card{position:relative;animation:sc-rise .5s ease both;transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease}
+.course-grid .course-card:nth-child(2){animation-delay:.05s}
+.course-grid .course-card:nth-child(3){animation-delay:.1s}
+.course-grid .course-card:nth-child(4){animation-delay:.15s}
+.course-grid .course-card:nth-child(5){animation-delay:.2s}
+.course-grid .course-card:nth-child(6){animation-delay:.25s}
+.course-card:hover{transform:translateY(-6px) scale(1.008)}
+.course-card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;box-shadow:inset 0 0 0 2px #12b8a655,0 18px 40px #0b1e3a22}
+.course-card:hover::after{opacity:1}
+.course-cover .course-emoji-float{position:absolute;top:10px;left:12px;z-index:3;font-size:22px;filter:drop-shadow(0 4px 8px #0b1e3a66);animation:sc-float 3.6s ease-in-out infinite}
+.course-cover::after{transition:opacity .3s ease}
+.course-cover .course-sheen{position:absolute;top:0;bottom:0;width:45%;z-index:2;pointer-events:none;background:linear-gradient(100deg,transparent,#ffffff5c,transparent);animation:sc-sheen 4.5s ease-in-out infinite}
+.course-meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.course-meta span{font-size:10.5px;font-weight:800;color:#0c6157;background:#e9f8f4;border:1px solid #bfe6dc;border-radius:99px;padding:3px 9px}
+.course-cta{margin-top:9px;width:100%;border:0;border-radius:11px;padding:10px 12px;font-family:inherit;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(105deg,#0f8b83,#2477a6);cursor:pointer;transition:transform .18s ease,filter .18s ease;animation:sc-pulse 3.2s ease-in-out infinite}
+.course-cta:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.course-card.is-locked .course-cta{background:linear-gradient(105deg,#8a6a2a,#b58b3d)}
+.app[data-theme="dark"] .course-meta span{background:#0f2e34;border-color:#1f5e57;color:#8ff0e0}
+@media (prefers-reduced-motion:reduce){.course-grid .course-card,.sc-strip,.course-cover .course-emoji-float,.course-cover .course-sheen,.course-cta{animation:none!important}.course-card:hover{transform:none}}
+.cc-hero-float{position:absolute;z-index:2;pointer-events:none;font-size:26px;filter:drop-shadow(0 6px 12px #04121f66);animation:sc-float 4.2s ease-in-out infinite}
+.cc-float-a{top:12px;left:14px}
+.cc-float-b{bottom:14px;left:58px;font-size:19px;animation-delay:1.1s}
+.cc-panel-video{border:1.5px solid #bfe6dc;background:linear-gradient(180deg,#f6fffd,#ffffff)}
+.app[data-theme="dark"] .cc-panel-video{background:linear-gradient(180deg,#0f2029,#101f34);border-color:#1f5e57}
