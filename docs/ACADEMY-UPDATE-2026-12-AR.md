@@ -497,3 +497,15 @@ npm run build    # type-check + production build
 
 ## الحالة
 `npm run build` ✅ · `npm test` ✅ 177/177.
+
+
+---
+
+# إضافات «متعة التعلّم» (بدون تغيير أي حاجة موجودة)
+
+ثلاث أدوات جديدة بسيطة جدًا، كلها شغالة على الجهاز من غير حساب:
+1. 🃏 **كروت المراجعة السريعة** — ٩٢ كلمة (أساسي/متوسط/متقدم)، كارت وش/ضهر + نطق + «أعرفها» + نسبة إنجاز محفوظة.
+2. 🐝 **تحدي التهجئة** — ١٠ كلمات في الجولة، تلميح، نقاط وسلسلة 🔥، وأفضل نتيجة محفوظة.
+3. 💬 **عبارات المحادثة اليومية** — ٥٦ عبارة في ٧ مواقف + بحث + مفضلة ⭐ + نطق.
+
+الملفات الجديدة: `src/components/AcademyFlashcards.tsx` · `AcademySpellingBee.tsx` · `AcademyPhrasebook.tsx` · `src/data/academyWordCards.ts` · `tests/student-delight.test.mjs` · `docs/DEEP-RESEARCH-DELIGHT-AR.md`.
