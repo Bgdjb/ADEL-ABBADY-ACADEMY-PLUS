@@ -1,27 +1,29 @@
 import {useMemo,useState} from 'react';
 import {ArrowLeft,BookOpen,CalendarDays,CheckCircle2,FileText,Gauge,PenLine,Printer,Sparkles,Speech,Volume2,WandSparkles} from 'lucide-react';
 import {dictionaryWords,searchDictionary,themeLabel,type DictWord} from '../data/academyDictionary';
+import {speak} from '../lib/speech';
 
 type Props={onNavigate?:(tab:string)=>void;studentName?:string};
-type ToolId='doctor'|'summary'|'level'|'plan'|'worksheet'|'speech';
+type ToolId='doctor'|'summary'|'level'|'plan'|'worksheet'|'speech'|'quiz'|'cards'|'lookup';
 
-const tools:{id:ToolId;title:string;desc:string;icon:typeof PenLine}[]=[
- {id:'doctor',title:'مُصلح الجمل',desc:'يلقط الأخطاء الشائعة ويشرحها لك بالعربي.',icon:PenLine},
- {id:'summary',title:'ملخّص النص',desc:'يديك أهم ٣ جمل من أي نص إنجليزي.',icon:FileText},
- {id:'level',title:'كاشف المستوى',desc:'يقدّر مستوى النص A2 → C1 ويوريك الكلمات الصعبة.',icon:Gauge},
- {id:'plan',title:'مولّد خطة مذاكرة',desc:'خطة أسبوعية على وقتك الحقيقي.',icon:CalendarDays},
- {id:'worksheet',title:'ورقة مراجعة للطباعة',desc:'ورقة كلمات جاهزة للطباعة أو للحفظ.',icon:Printer},
- {id:'speech',title:'مدرب النطق',desc:'اكتب أي جملة واسمعه ينطقها ببطء.',icon:Speech},
+const tools:{id:ToolId;title:string;desc:string;icon:typeof PenLine;art:string}[]=[
+ {id:'quiz',title:'ولّد أسئلة من نصّك',desc:'حوّل أي نص لأسئلة اختيار من متعدد على طول.',icon:CheckCircle2,art:'batman'},
+ {id:'cards',title:'بطاقات كلمات',desc:'بطاقات تقليب مع النطق — مراجعة سريعة قبل الامتحان.',icon:BookOpen,art:'deadpool'},
+ {id:'lookup',title:'قاموس لحظي',desc:'اكتب كلمة وتلاقي معناها ونطقها فورًا.',icon:BookOpen,art:'ironman'},
+ {id:'doctor',title:'مُصلح الجمل',desc:'يلقط الأخطاء الشائعة ويشرحها لك بالعربي.',icon:PenLine,art:'superman'},
+ {id:'summary',title:'ملخّص النص',desc:'يديك أهم ٣ جمل من أي نص إنجليزي.',icon:FileText,art:'batman'},
+ {id:'level',title:'كاشف المستوى',desc:'يقدّر مستوى النص A2 → C1 ويوريك الكلمات الصعبة.',icon:Gauge,art:'ironman'},
+ {id:'plan',title:'مولّد خطة مذاكرة',desc:'خطة أسبوعية على وقتك الحقيقي.',icon:CalendarDays,art:'superman'},
+ {id:'worksheet',title:'ورقة مراجعة للطباعة',desc:'ورقة كلمات جاهزة للطباعة أو للحفظ.',icon:Printer,art:'deadpool'},
+ {id:'speech',title:'مدرب النطق',desc:'اكتب أي جملة واسمعه ينطقها بصوت طبيعي.',icon:Speech,art:'ironman'},
 ];
+const toolArt:Record<string,string>=({
+ superman:'./heroes/superman-classic.jpg?v=4',ironman:'./heroes/ironman-hero.jpg?v=3',
+ batman:'./heroes/batman-hero.jpg?v=3',deadpool:'./heroes/deadpool-hero.jpg?v=3'
+});
 
 const STOP=new Set('the a an and or but if then than that this these those is are was were be been being am do does did have has had i you he she it we they my your his her its our their to of in on at for with from as by not no so very can could will would should may might must about into over after before more most some any what which who whom when where why how'.split(' '));
 
-function speak(text:string){
- if(typeof window==='undefined'||!('speechSynthesis' in window))return;
- const utter=new SpeechSynthesisUtterance(text);
- utter.lang='en-US';utter.rate=.82;
- window.speechSynthesis.cancel();window.speechSynthesis.speak(utter);
-}
 
 type Issue={title:string;detail:string};
 
@@ -80,6 +82,20 @@ function levelCheck(raw:string){
  return {level,known,total:words.length,hard};
 }
 
+function makeQuiz(raw:string,seed:number){
+ const sentences=raw.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).filter(s=>s.trim().split(' ').length>5);
+ const words=[...new Set((raw.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!STOP.has(w)))];
+ if(words.length<4||!sentences.length)return [];
+ const shuffled=[...words].sort((a,b)=>((a+b).length+seed)%3-1);
+ return shuffled.slice(0,6).map((word,i)=>{
+  const sentence=sentences[i%sentences.length];
+  const blank=sentence.replace(new RegExp('\\b'+word+'\\b','i'),'_____');
+  const others=words.filter(w=>w!==word).slice(0,3);
+  const options=[word,...others].sort((a,b)=>((a.length*seed+b.length)%5)-2);
+  return {id:word+i,question:blank,answer:word,options:[...new Set(options)]};
+ });
+}
+
 const planGoals=[{id:'exam',label:'امتحان قريب'},{id:'speaking',label:'محادثة وثقة'},{id:'vocab',label:'مفردات أكتر'}];
 
 export default function AcademyStudentAI({onNavigate,studentName}:Props){
@@ -92,10 +108,24 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
  const [goal,setGoal]=useState('exam');
  const [worksheetTheme,setWorksheetTheme]=useState('study');
  const [showAnswers,setShowAnswers]=useState(false);
+ const [quizSeed,setQuizSeed]=useState(0);
+ const [pick,setPick]=useState<Record<string,string>>({});
+ const [lookupWord,setLookupWord]=useState('achieve');
+ const [cardIndex,setCardIndex]=useState(0);
+ const [cardFlipped,setCardFlipped]=useState(false);
 
  const fixed=useMemo(()=>doctor(sentence),[sentence]);
  const summary=useMemo(()=>summarise(text),[text]);
  const level=useMemo(()=>levelCheck(text),[text]);
+ const quiz=useMemo(()=>makeQuiz(text,quizSeed),[text,quizSeed]);
+ const lookup=useMemo(()=>{
+  const query=lookupWord.trim().toLowerCase();
+  if(!query)return [] as DictWord[];
+  const exact=searchDictionary(query,dictionaryWords);
+  if(exact.length)return exact.slice(0,4);
+  return dictionaryWords.filter(w=>w.en.toLowerCase().startsWith(query.slice(0,3))).slice(0,4);
+ },[lookupWord]);
+ const cardWords=useMemo(()=>searchDictionary('',dictionaryWords.filter(w=>w.theme===worksheetTheme)).slice(0,12),[worksheetTheme]);
  const worksheet=useMemo<DictWord[]>(()=>searchDictionary('',dictionaryWords.filter(w=>w.theme===worksheetTheme)).slice(0,12),[worksheetTheme]);
  const plan=useMemo(()=>{
   const base=['مفردات: ٥ كلمات + نطق','قواعد: قاعدة واحدة + ٥ أسئلة','قراءة/استماع: نص قصير + ٣ أسئلة','كتابة: فقرة ٥ جمل','محادثة: ٦٠ ثانية تسجيل','مراجعة الأخطاء + جولة سريعة','مراجعة سريعة + كلمات جديدة'];
@@ -105,11 +135,11 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
 
  return <section className="sai-page" dir="rtl">
   <header className="sai-hero">
-   <div><span className="eyebrow">STUDENT AI TOOLKIT</span><h2>أدوات الذكاء الاصطناعي للطالب{studentName?` — ${studentName}`:''}</h2><p>أدوات بسيطة تشتغل جوّه المنصة بدون تسجيل خارجي وبدون إنترنت: تصلّح جملتك، تلخّص نصك، تعرف مستواك، وتعمل خطة مذاكرة.</p></div>
-   <div className="sai-hero-badge"><img className="sai-hero-art" src="./heroes/deadpool-hero.jpg?v=3" alt="ديدبول — مساعد الأدوات الذكية" loading="lazy"/><WandSparkles size={26}/><b>٦ أدوات</b><span>تعمل فورًا · بدون مفتاح API</span></div>
+   <div><span className="eyebrow">STUDENT AI TOOLKIT</span><h2>أدوات الذكاء الاصطناعي للطالب{studentName?` — ${studentName}`:''}</h2><p>تسع أدوات تشتغل فورًا جوّه المنصة بدون تسجيل خارجي: ولّد أسئلة من نصك، راجع ببطاقات الكلمات، شوف معنى أي كلمة، صلّح جملتك، اعرف مستواك، واعمل خطتك.</p><div className="sai-hero-strip">{[['superman-classic.jpg','سوبر مان'],['ironman-hero.jpg','آيرون مان'],['batman-hero.jpg','باتمان'],['deadpool-hero.jpg','ديدبول']].map(([file,label])=><img key={file} src={`./heroes/${file}?v=4`} alt={label} loading="lazy"/>)}</div></div>
+   <div className="sai-hero-badge"><img className="sai-hero-art" src="./heroes/deadpool-hero.jpg?v=3" alt="ديدبول — مساعد الأدوات الذكية" loading="lazy"/><WandSparkles size={26}/><b>{tools.length} أدوات</b><span>تعمل فورًا · بدون مفتاح API</span></div>
   </header>
 
-  <div className="sai-grid">{tools.map(t=>{const Icon=t.icon;return <button type="button" key={t.id} className={'sai-card '+(tool===t.id?'active':'')} onClick={()=>setTool(t.id)}><span><Icon size={19}/></span><b>{t.title}</b><small>{t.desc}</small></button>})}</div>
+  <div className="sai-grid">{tools.map(t=>{const Icon=t.icon;return <button type="button" key={t.id} className={'sai-card '+(tool===t.id?'active':'')} onClick={()=>setTool(t.id)}><span><Icon size={19}/></span><img className="sai-card-art" src={toolArt[t.art]} alt="" aria-hidden="true" loading="lazy"/><b>{t.title}</b><small>{t.desc}</small></button>})}</div>
 
   {tool==='doctor'&&<section className="sai-panel">
    <h3><PenLine size={18}/> مُصلح الجمل</h3>
@@ -158,6 +188,31 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
    <textarea value={speechText} onChange={e=>setSpeechText(e.target.value)} rows={3}/>
    <div className="sai-speech-actions"><button type="button" className="primary" onClick={()=>speak(speechText)}><Volume2 size={16}/> اسمع بالسرعة العادية</button></div>
    <p className="sai-muted">اسمعه، كرّره بصوت عالي ٣ مرات، وبعدها سجّل نفسك وقارن. التكرار المسموع أسرع من القراءة الصامتة.</p>
+  </section>}
+
+  {tool==='quiz'&&<section className="sai-panel">
+   <h3><CheckCircle2 size={18}/> ولّد أسئلة من نصّك</h3>
+   <textarea value={text} onChange={e=>setText(e.target.value)} rows={6} placeholder="الصق النص الإنجليزي اللي عايز تمتحن فيه…"/>
+   <div className="sai-panel-actions"><button type="button" className="primary" onClick={()=>{setQuizSeed(v=>v+1);setPick({})}}>ولّد أسئلة جديدة</button><small>{quiz.length?quiz.length+' سؤال جاهز':'محتاج نص أطول شوية (٤ كلمات مختلفة على الأقل)'}</small></div>
+   <div className="sai-quiz">{quiz.map((q,i)=><article key={q.id+(q.question.length)}><b>سؤال {i+1}</b><p>{q.question}</p><div>{q.options.map(option=><button type="button" key={option} className={(pick[q.id]===option?'picked ':'')+(pick[q.id]&&option===q.answer?'right':'')+(pick[q.id]===option&&option!==q.answer?'bad':'')} onClick={()=>setPick(current=>({...current,[q.id]:option}))}>{option}</button>)}</div>{pick[q.id]&&<small>{pick[q.id]===q.answer?'صح ✔':`الصح: ${q.answer}`}</small>}</article>)}</div>
+  </section>}
+
+  {tool==='cards'&&<section className="sai-panel">
+   <h3><BookOpen size={18}/> بطاقات كلمات</h3>
+   <div className="sai-form"><label>الموضوع<select value={worksheetTheme} onChange={e=>{setWorksheetTheme(e.target.value);setCardIndex(0);setCardFlipped(false)}}>{[...new Set(dictionaryWords.map(w=>w.theme))].map(t=><option key={t} value={t}>{themeLabel(t)}</option>)}</select></label></div>
+   {cardWords.length?<div className="sai-flash" onClick={()=>setCardFlipped(v=>!v)}>
+    <b>{cardWords[cardIndex%cardWords.length].en}</b>
+    {cardFlipped?<p>{cardWords[cardIndex%cardWords.length].ar}</p>:<small>اضغط الكارت تشوف المعنى</small>}
+    <button type="button" onClick={e=>{e.stopPropagation();speak(cardWords[cardIndex%cardWords.length].en)}}><Volume2 size={14}/> اسمع</button>
+   </div>:<p className="sai-muted">اختار موضوع تاني.</p>}
+   <div className="sai-panel-actions"><button type="button" onClick={()=>{setCardIndex(i=>(i+1)%Math.max(1,cardWords.length));setCardFlipped(false)}}>الكارت التالي</button><small>{cardIndex+1} / {cardWords.length||0}</small></div>
+  </section>}
+
+  {tool==='lookup'&&<section className="sai-panel">
+   <h3><BookOpen size={18}/> قاموس لحظي</h3>
+   <div className="sai-form"><label>اكتب كلمة إنجليزي<input value={lookupWord} onChange={e=>setLookupWord(e.target.value)} placeholder="achieve" dir="ltr"/></label></div>
+   <div className="sai-lookup">{lookup.length?lookup.map(w=><article key={w.en}><b>{w.en}</b><small>{w.ar}</small><em>{themeLabel(w.theme)}</em><button type="button" onClick={()=>speak(w.en)}><Volume2 size={14}/></button></article>):<p className="sai-muted">مفيش نتيجة — جرّب أول ٣ حروف من الكلمة.</p>}</div>
+   <button type="button" className="primary" onClick={()=>onNavigate?.('dictionary')}>افتح القاموس الكامل <ArrowLeft size={15}/></button>
   </section>}
 
   <div className="sai-links">
