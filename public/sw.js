@@ -1,5 +1,5 @@
-// Cache rotation: previous shell was adel-academy-shell-v26.
-const CACHE_NAME = 'adel-academy-shell-v27';
+// Cache rotation: previous shell was adel-academy-shell-v27.
+const CACHE_NAME = 'adel-academy-shell-v28';
 const scopeUrl = new URL(self.registration.scope);
 const appEntry = new URL('./index.html', scopeUrl).toString();
 const coreFiles = [
