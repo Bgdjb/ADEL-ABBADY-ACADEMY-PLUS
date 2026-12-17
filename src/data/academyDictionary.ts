@@ -171,6 +171,7 @@ export const themeLabels: Record<string, string> = {
   academic: 'المهارات الأكاديمية',
   daily: 'الحياة اليومية',
   imported: 'قاموسك المرفوع',
+  bundled: 'القاموس المدمج',
 };
 
 export const themeEmoji: Record<string, string> = {
@@ -187,6 +188,7 @@ export const themeEmoji: Record<string, string> = {
   academic: '🎓',
   daily: '🏠',
   imported: '📥',
+  bundled: '📚',
 };
 
 export function themeLabel(theme: string) {

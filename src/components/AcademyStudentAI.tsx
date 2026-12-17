@@ -3,6 +3,7 @@ import {ArrowLeft,BookOpen,CalendarDays,CheckCircle2,FileText,Gauge,PenLine,Prin
 import {dictionaryWords,searchDictionary,themeLabel,type DictWord} from '../data/academyDictionary';
 import {speak} from '../lib/speech';
 import {searchImportedDictionary} from '../lib/dictionaryStore';
+import {searchBundledDictionary} from '../lib/bundledDictionary';
 import AiToolArt,{type AiMotif} from './AiToolArt';
 import AcademyGrammarCoach from './AcademyGrammarCoach';
 import AcademyStoryStudio from './AcademyStoryStudio';
@@ -153,7 +154,9 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
   if(term.length<2){setRemoteLookup([]);return}
   let alive=true;
   const timer=window.setTimeout(()=>{
-   void searchImportedDictionary(term,8).then(rows=>{if(!alive)return;setRemoteLookup(rows)}).catch(()=>{if(alive)setRemoteLookup([])});
+   void Promise.all([searchImportedDictionary(term,8),searchBundledDictionary(term,6)])
+    .then(([uploaded,builtin])=>{if(!alive)return;setRemoteLookup([...uploaded,...builtin])})
+    .catch(()=>{if(alive)setRemoteLookup([])});
   },260);
   return ()=>{alive=false;window.clearTimeout(timer)};
  },[lookupWord]);
