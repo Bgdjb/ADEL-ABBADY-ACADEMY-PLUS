@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { gateStateFor, pathStateFor, recordGate, sortCoursesForPath } from '../lib/courseGate';
+import { coursePercent, isLessonWatched, markLessonWatched } from '../lib/courseProgress';
 import { identityFor } from '../lib/courseIdentity';
 import CourseCoverArt from './CourseCoverArt';
 import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTubePlayer';
@@ -104,6 +105,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<Record<string, string>>({});
   const [savingAssignment, setSavingAssignment] = useState('');
+  const [progressVersion, setProgressVersion] = useState(0);
   const [noteText, setNoteText] = useState('');
   const [savedNotes, setSavedNotes] = useState<Array<{ id: string; text: string; at: string }>>([]);
 
@@ -251,6 +253,11 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const currentVideo = useMemo(
     () => playableVideos.find((lesson) => lesson.id === watching) || playableVideos[0] || null,
     [playableVideos, watching],
+  );
+
+  const watchedPercent = useMemo(
+    () => coursePercent(courseId, playableVideos.length),
+    [courseId, playableVideos.length, progressVersion],
   );
 
   const gradeCourses = studentGrade ? courses.filter((item) => !item.grade_level || item.grade_level === studentGrade) : courses;
@@ -424,6 +431,22 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                           ▶️ شغّل «{currentVideo.title}» في تاب جديد
                         </a>
                       ) : null}
+                      <div className="cc-watch">
+                        <div className="cc-watch-bar"><i style={{ width: watchedPercent + '%' }} /></div>
+                        <small>خلصت {watchedPercent}% من فيديوهات الكورس</small>
+                        <button
+                          type="button"
+                          className={currentVideo && isLessonWatched(courseId, currentVideo.id) ? 'ws-action done' : 'ws-action'}
+                          onClick={() => {
+                            if (!currentVideo) return;
+                            markLessonWatched(courseId, currentVideo.id, !isLessonWatched(courseId, currentVideo.id));
+                            setProgressVersion((value) => value + 1);
+                          }}
+                        >
+                          {currentVideo && isLessonWatched(courseId, currentVideo.id) ? '✅ اتفرجت على الدرس ده' : '⬜ علّم الدرس ده كمُشاهَد'}
+                        </button>
+                      </div>
+
                       <div className="cc-notes">
                         <b>📝 ملاحظاتي على الكورس</b>
                         <div className="cc-notes-add">

@@ -6103,3 +6103,15 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .daily-ai-keycheck{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px}
 .daily-ai-keyresult{font-size:11.5px;font-weight:800;color:#0c6157;background:#e9f8f4;border:1px solid #bfe6dc;border-radius:10px;padding:6px 10px;line-height:1.7}
 .app[data-theme="dark"] .daily-ai-keyresult{background:#0f2e34;border-color:#1f5e57;color:#9deee2}
+/* Pass 36: تقدم الطالب في الكورس */
+.cc-watch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;padding:9px 11px;border-radius:12px;background:#f4f9ff;border:1px solid #e0ecf9}
+.cc-watch-bar{flex:1;min-width:120px;height:8px;border-radius:99px;background:#dceaf8;overflow:hidden}
+.cc-watch-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f8b83,#7fe3c9);transition:width .4s ease}
+.cc-watch small{font-size:10.5px;font-weight:800;color:#0c6157}
+.cc-watch .ws-action.done{background:#e9f8f4;border-color:#bfe6dc;color:#0c6157}
+.course-progress{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+.course-progress i{display:block;height:7px;flex:1;border-radius:99px;background:linear-gradient(90deg,#0f8b83,#ffe7a0);transition:width .4s ease;min-width:4px}
+.course-progress small{font-size:10px;font-weight:800;color:#5a6b86;white-space:nowrap}
+.app[data-theme="dark"] .cc-watch{background:#12233c;border-color:#243a56}
+.app[data-theme="dark"] .cc-watch small{color:#9deee2}
+.app[data-theme="dark"] .course-progress small{color:#a9c4dd}
