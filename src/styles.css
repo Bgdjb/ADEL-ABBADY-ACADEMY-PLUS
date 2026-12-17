@@ -5938,3 +5938,41 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .app[data-theme="dark"] .cce-prompts{background:linear-gradient(120deg,#7c3aed22,#0f8b8322);border-color:#2a4a68}
 .app[data-theme="dark"] .cce-prompts>b{color:#cbb8ff}
 .app[data-theme="dark"] .cce-prompts input,.app[data-theme="dark"] .cce-prompts textarea{background:#16294a;border-color:#243a56;color:#e4f0fb}
+
+/* ===== Pass 31: الكلام يبان دايمًا + أنماط تركـواز وذهبي لكل كورس ===== */
+/* شبكة أمان: أي سطح فاتح كلامه غامق — مفيش أبيض على أبيض */
+.app[data-theme="light"] :is(.cc-panel,.cc-summary,.cc-picker,.cc-segments,.cc-segment,.cc-enroll,.cc-required,.cce,.cce.open,.cce-prompts,.ws-card,.stat-card,.course-card,.course-body,.list-card,.skill-card,.empty,.notice,.modal,.cc-gate,.cc-draft,.cce-draft,.cce-publish){color:#1b2c46!important}
+.app[data-theme="light"] .course-cover svg{color:#fff;background:#0b1e3a73;border-radius:10px;padding:4px;text-shadow:none}
+.app[data-theme="light"] .course-cover small{z-index:2;color:#0b1e3a;background:#ffffffde;padding:3px 9px;border-radius:8px;text-shadow:none;font-weight:800}
+.app[data-theme="light"] .academy-gallery-card b{color:#0b1e3a;background:#ffffffd9;padding:2px 8px;border-radius:8px}
+
+/* مسودة / نشر */
+.cc-draft,.cce-draft{margin:0;padding:10px 13px;border-radius:12px;background:#fff6df;border:1px dashed #e6b95c;color:#7a5310;font-size:12px;line-height:1.9}
+.cce-publish{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:13px;background:linear-gradient(120deg,#0f8b8314,#ffd16622);border:1px solid #bfe6dc}
+.cce-publish b{font-size:12px;color:#0c6157}
+.cce-publish small{display:block;font-size:10.5px;color:#5a6b86;margin-top:2px}
+.cce-publish .cce-unpublish{background:linear-gradient(120deg,#7b8ea6,#5a6b86)}
+.ws-publish-draft{margin-top:6px;background:#fff6df!important;color:#7a5310!important;border:1px dashed #e6b95c!important}
+.app[data-theme="dark"] .cc-draft,.app[data-theme="dark"] .cce-draft{background:#3a2c10;border-color:#8a6a24;color:#ffd79a}
+.app[data-theme="dark"] .cce-publish{background:linear-gradient(120deg,#0f8b8333,#ffd1661f);border-color:#1f5e57}
+.app[data-theme="dark"] .cce-publish b{color:#bceae2}
+.app[data-theme="dark"] .cce-publish small{color:#a9c4dd}
+
+/* أنماط لكل كورس: تركواز + ذهبي */
+.course-grid .course-card .course-cover{position:relative}
+.course-grid .course-card .course-cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55;mix-blend-mode:screen;background-repeat:repeat;background-size:26px 26px}
+.course-grid .course-card:nth-child(6n+1) .course-cover::before{background-image:repeating-linear-gradient(45deg,#ffe7a055 0 2px,transparent 2px 12px)}
+.course-grid .course-card:nth-child(6n+2) .course-cover::before{background-image:radial-gradient(#5ce0d088 1.6px,transparent 2px);background-size:16px 16px}
+.course-grid .course-card:nth-child(6n+3) .course-cover::before{background-image:repeating-radial-gradient(circle at 15% 120%,#ffe7a044 0 3px,transparent 3px 18px)}
+.course-grid .course-card:nth-child(6n+4) .course-cover::before{background-image:repeating-linear-gradient(135deg,#5ce0d055 0 2px,transparent 2px 16px),repeating-linear-gradient(45deg,#ffe7a044 0 2px,transparent 2px 16px)}
+.course-grid .course-card:nth-child(6n+5) .course-cover::before{background-image:radial-gradient(#ffe7a0aa 1.4px,transparent 2px),radial-gradient(#5ce0d088 1.4px,transparent 2px);background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
+.course-grid .course-card:nth-child(6n) .course-cover::before{background-image:conic-gradient(from 45deg at 50% 50%,#5ce0d04d 0 25%,transparent 0 50%,#ffe7a04d 0 75%,transparent 0);background-size:32px 32px}
+
+.cc-hero[data-pattern]::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:screen;background-repeat:repeat;background-size:28px 28px;z-index:0}
+.cc-hero[data-pattern="rays"]::after{background-image:repeating-conic-gradient(from 0deg at 50% 120%,#ffe7a04d 0 3deg,transparent 3deg 12deg)}
+.cc-hero[data-pattern="bubbles"]::after{background-image:radial-gradient(#7fe3c988 1.8px,transparent 2.2px);background-size:18px 18px}
+.cc-hero[data-pattern="grid"]::after{background-image:repeating-linear-gradient(0deg,#ffffff2e 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,#ffe7a038 0 1px,transparent 1px 18px)}
+.cc-hero[data-pattern="waves"]::after{background-image:repeating-radial-gradient(circle at 0 50%,#7fe3c955 0 3px,transparent 3px 20px)}
+.cc-hero[data-pattern="stars"]::after{background-image:radial-gradient(#ffe7a0bb 1.6px,transparent 2px),radial-gradient(#7fe3c999 1.6px,transparent 2px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
+.cc-hero[data-pattern="shards"]::after{background-image:conic-gradient(from 30deg at 50% 50%,#ffe7a040 0 25%,transparent 0 50%,#7fe3c940 0 75%,transparent 0);background-size:34px 34px}
+.cc-hero>*{position:relative;z-index:1}

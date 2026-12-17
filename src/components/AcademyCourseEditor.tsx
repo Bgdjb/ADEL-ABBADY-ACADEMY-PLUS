@@ -39,6 +39,8 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [busy, setBusy] = useState(false);
+  const [published, setPublished] = useState(true);
+  const [courseTitle, setCourseTitle] = useState('');
 
   // فيديوهات
   const [newVideos, setNewVideos] = useState('');
@@ -54,6 +56,11 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
 
   const load = useCallback(async () => {
     if (!supabase || !courseId) return;
+    const courseRow = await supabase.from('courses').select('id,title,published').eq('id', courseId).maybeSingle();
+    if (courseRow.data) {
+      setPublished(Boolean((courseRow.data as { published?: boolean }).published));
+      setCourseTitle(String((courseRow.data as { title?: string }).title || ''));
+    }
     const unitResult = await supabase.from('course_units').select('id,course_id,title').eq('course_id', courseId).order('sort_order');
     const unitList = (unitResult.data || []) as Unit[];
     setUnits(unitList);
@@ -71,6 +78,16 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
   }, [supabase, courseId]);
 
   useEffect(() => { if (open) void load(); }, [open, load]);
+
+  async function togglePublish() {
+    if (!supabase) return;
+    const next = !published;
+    const { error } = await supabase.from('courses').update({ published: next }).eq('id', courseId);
+    if (error) { onError(error.message); return; }
+    setPublished(next);
+    onMessage(next ? '🚀 الكورس اتنشر — الطلاب هيشوفوه دلوقتي.' : '📝 الكورس رجع مسودة — الطلاب مش هيشوفوه.');
+    onChanged();
+  }
 
   async function ensureUnit(): Promise<string | null> {
     if (!supabase) return null;
@@ -243,6 +260,9 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
 
       {open && (
         <div className="cce-body">
+          {!published && (
+            <p className="cce-draft">📝 الكورس ده <b>مسودة</b> — الطالب مش شايفه ولا شايف الفيديوهات اللي بتضيفها. اضغط «🚀 انشر الكورس» تحت.</p>
+          )}
           <nav className="cce-tabs">
             {([
               ['videos', '🎬 الفيديوهات'],
@@ -352,7 +372,16 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
 
           {tab === 'course' && (
             <div className="cce-panel">
-              <p className="cce-note">للتفاصيل الكاملة (السعر، النشر، حذف الكورس) استخدم «إدارة الكورسات»، أو غيّر الهوية والغلاف من هنا فورًا.</p>
+              <div className="cce-publish">
+                <div>
+                  <b>{published ? '✅ الكورس منشور للطلاب' : '📝 الكورس مسودة (مش ظاهر للطلاب)'}</b>
+                  <small>{courseTitle || 'الكورس'}</small>
+                </div>
+                <button type="button" className={'primary' + (published ? ' cce-unpublish' : '')} onClick={() => { void togglePublish(); }}>
+                  {published ? '⏸️ رجّعه مسودة' : '🚀 انشر الكورس'}
+                </button>
+              </div>
+              <p className="cce-note">للسعر وحذف الكورس استخدم «إدارة الكورسات»، أو غيّر الهوية والغلاف من هنا فورًا.</p>
               <div className="cce-row">
                 <button type="button" className="ws-action" onClick={() => { cycleIdentity(courseId); onMessage('🎨 هوية وغلاف جديد للكورس.'); onChanged(); }}>
                   <Wand2 size={14} /> 🎨 غيّر هوية وغلاف الكورس

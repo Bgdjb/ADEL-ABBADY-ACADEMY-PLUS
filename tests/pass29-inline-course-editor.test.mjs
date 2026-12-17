@@ -28,7 +28,7 @@ test('pass29: files, assignment with answer key and exam questions are editable 
 
 test('pass29: the course page refreshes itself after any inline edit', () => {
   assert.match(contents, /onChanged=\{\(\) => setReloadToken\(\(value\) => value \+ 1\)\}/);
-  assert.match(contents, /\[supabase, studentGrade, reloadToken, focusCourseId\]/);
+  assert.match(contents, /\[supabase, studentGrade, reloadToken, focusCourseId, canEdit\]/);
   assert.match(app, /canEdit=\{role==='admin'\|\|role==='teacher'\}/);
 });
 

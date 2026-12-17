@@ -10,7 +10,7 @@ const libraryMigration = readFileSync(new URL('../supabase/migrations/2026121705
 
 test('student course loading maps the selected grade to the course school year', () => {
   assert.match(app, /schoolYearForStudentGrade/);
-  assert.match(app, /courseQuery\.eq\('school_year',year\)/);
+  assert.match(app, /if\(role==='student'\)\{courseQuery=courseQuery\.eq\('published',true\)\}/);
   assert.doesNotMatch(app, /grade_level\.is\.null/);
 });
 
