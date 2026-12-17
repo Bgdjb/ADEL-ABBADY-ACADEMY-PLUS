@@ -33,7 +33,7 @@ const steps: Record<Role, Step[]> = {
   parent: [
     { icon: Users, title: '🔗 اربط حساب الطالب', desc: 'لازم موافقة الطالب أو الإدارة على الربط؛ كود الطالب وحده لا يكفي لإظهار بياناته.', tab: 'children', action: 'متابعة الأبناء', color: 'blue' },
     { icon: ClipboardCheck, title: '📈 راجع المتابعة', desc: 'تابع ما تسمح به صلاحيات الربط من واجبات ودرجات وحضور.', tab: 'children', action: 'لوحة الأبناء', color: 'green' },
-    { icon: Bell, title: '🔔 تابع التنبيهات', desc: 'راجع الإعلانات والإشعارات المهمة من الأكاديمية.', tab: 'notifications', action: 'الإشعارات', color: 'violet' },
+    { icon: Bell, title: '🔔 تابع التنبيهات', desc: 'راجع الإشعارات المهمة من الأكاديمية.', tab: 'notifications', action: 'الإشعارات', color: 'violet' },
   ],
   guest: [
     { icon: GraduationCap, title: '🏠 ابدأ من الرئيسية', desc: 'تعرّف على الأكاديمية وعالم English Man.', tab: 'overview', action: 'افتح الرئيسية', color: 'blue' },
