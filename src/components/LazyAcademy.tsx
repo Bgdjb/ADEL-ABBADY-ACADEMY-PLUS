@@ -29,7 +29,7 @@ class SectionBoundary extends Component<BoundaryProps, BoundaryState> {
       return (
         <div className="academy-media-state academy-section-error" role="alert" dir="rtl">
           <b>القسم ده مش قادر يفتح دلوقتي</b>
-          <p>باقي المنصة شغّالة عادي وبياناتك في أمان. جرّب تحميل القسم تاني، ولو المشكلة فضلت حدّث الصفحة.</p>
+          <p>غالبًا المنصة اتحدّثت والمتصفح لسه على النسخة القديمة. اضغط «تحديث» وهيفتح فورًا — بياناتك في أمان.</p>
           <div className="academy-section-error-actions">
             <button type="button" onClick={this.props.onRetry}>إعادة المحاولة</button>
             <button type="button" onClick={() => { if (typeof window !== 'undefined') window.location.reload(); }}>تحديث الصفحة</button>
@@ -46,8 +46,17 @@ export function lazyAcademy<T extends ComponentType<any>>(loader: () => Promise<
     const [attempt, setAttempt] = useState(0);
     // A failed lazy import stays cached, so build a fresh one for every retry.
     const Component = useMemo(() => lazy(loader), [attempt]);
+    // A cached failed module cannot be retried in place, so the second failure
+    // reloads the page and picks up the current release from the server.
+    const retry = () => {
+      if (attempt >= 1 && typeof window !== 'undefined') {
+        window.location.reload();
+        return;
+      }
+      setAttempt((value) => value + 1);
+    };
     return (
-      <SectionBoundary key={attempt} onRetry={() => setAttempt((value) => value + 1)}>
+      <SectionBoundary key={attempt} onRetry={retry}>
         <Suspense fallback={<div className="academy-media-state" role="status">جارٍ تحميل القسم…</div>}>
           <Component {...props} />
         </Suspense>

@@ -95,6 +95,30 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
+// A new deploy gives every section chunk a new file name. A tab that is still
+// running the previous release would fail to import those chunks ("the section
+// does not open"). Vite reports it as `vite:preloadError`; reload once so the
+// student lands on the current release instead of an error card.
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    try {
+      if (sessionStorage.getItem('adel-chunk-recovery') === '1') return;
+      sessionStorage.setItem('adel-chunk-recovery', '1');
+    } catch {
+      /* التخزين مقفول — إعادة التحميل مرة واحدة على الأقل */
+    }
+    window.location.reload();
+  });
+  window.addEventListener('load', () => {
+    try {
+      sessionStorage.removeItem('adel-chunk-recovery');
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
 const root = document.getElementById('root');
 if (root) {
   createRoot(root).render(
