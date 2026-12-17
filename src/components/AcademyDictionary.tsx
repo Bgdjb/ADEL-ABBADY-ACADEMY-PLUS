@@ -71,7 +71,7 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
      <button type="button" onClick={()=>onNavigate?.('practice')}><Sparkles size={16}/> امتحن نفسك في المفردات</button>
      <button type="button" onClick={()=>onNavigate?.('funny')}><BookOpen size={16}/> العب بالكلمات</button>
      <span className="dict-count">{(dictionaryWords.length+remoteTotal).toLocaleString('ar-EG')} كلمة في القاموس · {saved.length} محفوظة</span>
-     {staff&&<button type="button" className="dict-import-open" onClick={()=>setImportOpen(v=>!v)}><UploadCloud size={16}/> {importOpen?'إغلاق مركز الرفع':'ارفع قاموسك (٨٥٠٠٠ كلمة+)'}</button>}
+     <button type="button" className="dict-import-open" onClick={()=>setImportOpen(v=>!v)}><UploadCloud size={16}/> {importOpen?'إغلاق مركز الرفع':staff?'ارفع قاموسك (٨٥٠٠٠ كلمة+)':'ارفع قاموسك (للمدرس)'}</button>
     </div>
    </div>
    <article className="dict-daily"><img className="dict-hero-art" src="./heroes/batman-hero.jpg?v=3" alt="باتمان — فارس الكلمات" loading="lazy"/>
@@ -82,7 +82,7 @@ export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Pr
    </article>
   </header>
 
-  {staff&&importOpen&&<AcademyDictionaryImport role={role} onMessage={onMessage} onError={onError} onImported={()=>void loadStats()}/>}
+  {importOpen&&<AcademyDictionaryImport role={role} onMessage={onMessage} onError={onError} onImported={()=>void loadStats()}/>}
 
   <div className="dict-search">
    <label className="dict-search-box">

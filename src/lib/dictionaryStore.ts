@@ -206,7 +206,36 @@ export function applyColumnMap(parsed:ParsedDictionary,map:ColumnMap):ParsedDict
  return {...parsed,map,rows,preview:rows.slice(0,8),skipped};
 }
 
+export type ImportProgress={done:number;total:number;percent:number;saved:number;failed?:number};
+export type ImportResult={saved:number;batches:number;failed:number;lastError?:string;mode:'rpc'|'table'};
+
+/** Turns Postgres/PostgREST failures into Arabic messages the teacher can act on. */
+export function describeDictionaryError(message:string,code?:string):string{
+  const raw=(message||'').toLowerCase();
+  const c=(code||'').toUpperCase();
+  if(raw.includes('staff_only'))return 'الحساب اللي داخل بيه مش مدرس ولا مدير، فالرفع مرفوض. سجّل دخول بحساب المستر (Hamo) أو رقّي حسابك من «إدارة الحسابات».';
+  if(raw.includes('authentication_required'))return 'محتاج تسجل دخول الأول — الرفع متاح لحساب المستر المسجّل بس.';
+  if(raw.includes('rows_must_be_array'))return 'صيغة البيانات مش مفهومة. جرّب ملف CSV أو JSON صحيح.';
+  if(raw.includes('admin_only'))return 'العملية دي صلاحية المدير فقط.';
+  if(raw.includes('jwt')||c==='PGRST301')return 'الجلسة انتهت. اعمل خروج ودخول تاني وجرّب.';
+  if(raw.includes('failed to fetch')||raw.includes('network')||raw.includes('load failed'))return 'الإنترنت قطع أو ضعيف. اتأكد من الاتصال وجرّب تاني — اللي اترفع محفوظ.';
+  if(raw.includes('payload')||raw.includes('too large')||c==='413')return 'الدفعة كبيرة على السيرفر. هنقسّمها أصغر لوحده — جرّب تاني.';
+  if(raw.includes('permission denied')||c==='42501'||raw.includes('row-level security'))return 'قاعدة البيانات رفضت الكتابة لحسابك (سياسة RLS). لازم حساب مدرس/مدير نشط.';
+  if(raw.includes('does not exist')||c==='PGRST202')return 'دالة الرفع مش متاحة على السيرفر حاليًا — بنجرّب طريقة تانية تلقائيًا. لو كررت، كلّم الدعم.';
+  if(raw.includes('duplicate')||c==='23505')return 'فيه كلمات مكررة في الملف — هنستبعدها.';
+  if(!message)return 'حصل خطأ غير معروف في الرفع.';
+  return message;
+}
+
 export function importedDictionaryReady():boolean{return Boolean(configured&&supabase)}
+
+/** Returns the role the database sees for the signed-in user (null when signed out). */
+export async function currentStaffRole():Promise<string|null>{
+  if(!supabase)return null;
+  const {data,error}=await supabase.rpc('academy_staff_role');
+  if(error)return null;
+  return (data as string|null)||null;
+}
 
 export async function dictionaryStats():Promise<DictionaryStats|null>{
   if(!supabase)return null;
@@ -231,36 +260,86 @@ export async function searchImportedDictionary(query:string,limit=20):Promise<Di
   })).filter(row=>row.en);
 }
 
-export type ImportProgress={done:number;total:number;percent:number;saved:number};
+function toRecord(row:ImportRow){
+  return {
+    word:row.en,
+    word_key:row.en.trim().toLowerCase(),
+    meaning_ar:row.ar||null,
+    part_of_speech:row.pos||null,
+    phonetics:row.phonetic||null,
+    example_en:row.example||null,
+    level:row.level||'B1',
+    theme:row.theme||'imported',
+    source:'import'
+  };
+}
 
-export async function importDictionaryRows(rows:ImportRow[],source:string,onProgress?:(p:ImportProgress)=>void,signal?:{cancelled:boolean}):Promise<{saved:number;batches:number}>{
+/**
+ * Uploads dictionary rows in adaptive batches. If the RPC is unavailable or blocked,
+ * it falls back to a direct table upsert (the table has staff-only write policies).
+ */
+export async function importDictionaryRows(
+  rows:ImportRow[],
+  source:string,
+  onProgress?:(p:ImportProgress)=>void,
+  signal?:{cancelled:boolean}
+):Promise<ImportResult>{
   if(!supabase)throw new Error('خدمة القاموس مش متصلة.');
-  const batchSize=1500;
+  let batchSize=1500;
   let saved=0;
+  let failed=0;
   let batches=0;
+  let lastError='';
+  let mode:'rpc'|'table'='rpc';
+
+  async function pushSlice(slice:ReturnType<typeof toRecord>[], raw:ImportRow[]):Promise<{ok:boolean;error?:string;code?:string}>{
+    const rpc=await supabase!.rpc('academy_import_dictionary',{p_rows:raw.map(row=>({
+      word:row.en,meaning_ar:row.ar||null,part_of_speech:row.pos||null,
+      phonetics:row.phonetic||null,example_en:row.example||null,
+      level:row.level||null,theme:row.theme||null
+    })),p_source:source||'import'});
+    if(!rpc.error){saved+=Number(rpc.data||raw.length);return {ok:true}}
+    const message=rpc.error.message||'';
+    const code=(rpc.error as any).code||'';
+    // A missing/unavailable RPC or a blocked function → try the table directly.
+    const retryWithTable=/does not exist|PGRST202|Could not find the function|schema cache|permission denied/i.test(message);
+    if(!retryWithTable)return {ok:false,error:message,code};
+    const upsert=await supabase!.from('academy_dictionary_entries').upsert(slice,{onConflict:'word_key',ignoreDuplicates:false});
+    if(upsert.error)return {ok:false,error:upsert.error.message,code:(upsert.error as any).code||''};
+    mode='table';
+    saved+=slice.length;
+    return {ok:true};
+  }
+
   for(let index=0;index<rows.length;index+=batchSize){
     if(signal?.cancelled)break;
-    const slice=rows.slice(index,index+batchSize).map(row=>({
-      word:row.en,
-      meaning_ar:row.ar||null,
-      part_of_speech:row.pos||null,
-      phonetics:row.phonetic||null,
-      example_en:row.example||null,
-      level:row.level||null,
-      theme:row.theme||null
-    }));
-    const {data,error}=await supabase.rpc('academy_import_dictionary',{p_rows:slice,p_source:source||'import'});
-    if(error)throw new Error(error.message);
-    saved+=Number(data||0);
-    batches++;
-    onProgress?.({done:Math.min(index+batchSize,rows.length),total:rows.length,percent:Math.round(Math.min(index+batchSize,rows.length)/rows.length*100),saved});
+    let remaining=rows.slice(index,index+batchSize);
+    let guard=0;
+    while(remaining.length&&guard<4){
+      guard++;
+      const sliced=remaining.map(toRecord);
+      const outcome=await pushSlice(sliced,remaining);
+      if(outcome.ok){batches++;remaining=[];break}
+      lastError=outcome.error||'';
+      const retryable=/payload|too large|timeout|57014|413|statement/i.test(lastError);
+      if(retryable&&remaining.length>120){batchSize=Math.max(120,Math.floor(remaining.length/2));remaining=remaining.slice(0,batchSize);continue}
+      failed+=remaining.length;
+      remaining=[];
+    }
+    onProgress?.({done:Math.min(index+batchSize,rows.length),total:rows.length,percent:Math.round(Math.min(index+batchSize,rows.length)/rows.length*100),saved,failed});
+    if(failed&&lastError&&/staff_only|permission denied|row-level security|42501/i.test(lastError))break;
   }
-  return {saved,batches};
+  return {saved,batches,failed,lastError:lastError?describeDictionaryError(lastError):undefined,mode};
 }
 
 export async function clearImportedDictionary(source?:string):Promise<number>{
   if(!supabase)throw new Error('خدمة القاموس مش متصلة.');
   const {data,error}=await supabase.rpc('academy_clear_imported_dictionary',{p_source:source||null});
-  if(error)throw new Error(error.message);
+  if(error)throw new Error(describeDictionaryError(error.message,(error as any).code));
   return Number(data||0);
+}
+
+/** Small CSV template the teacher can fill in Excel and upload. */
+export function dictionaryTemplateCsv():string{
+  return '\uFEFFword,meaning_ar,part_of_speech,example_en,level\n"achieve","يحقق","verb","You can achieve your goals.","B1"\n"improve","يحسّن","verb","Reading improves your vocabulary.","A2"\n';
 }

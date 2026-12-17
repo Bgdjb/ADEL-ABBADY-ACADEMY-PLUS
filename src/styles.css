@@ -4735,3 +4735,23 @@ html body[data-theme="dark"] .dict-import-stats b{color:#7dd3fc}
 html body[data-theme="dark"] .dict-import-map-grid select,html body[data-theme="dark"] .dict-import-source input,html body[data-theme="dark"] .dict-import-paste textarea{background:#0b1728;border-color:#20344f;color:#eaf4ff}
 html body[data-theme="dark"] .dict-import-preview td{color:#cfe3f6;border-color:#1c3049}
 html body[data-theme="dark"] .dict-import-drop{background:#0b172880;border-color:#2c4a6d}
+
+/* ===== Dictionary import diagnostics ===== */
+.dict-import-status{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid #d9e9f5;border-radius:14px;padding:9px 12px;font-size:12.5px;color:#2b4a67}
+.dict-import-status.ok{border-color:#bfe6dc;background:#f2fdf9}
+.dict-import-status.bad{border-color:#f3c1bd;background:#fff5f4}
+.dict-import-status span b{color:#0b1e3a}
+.dict-import-block{display:flex;gap:8px;align-items:flex-start;width:100%;background:#fff2f0;border:1px solid #f3c1bd;border-radius:12px;padding:9px 11px;color:#8f2b22}
+.dict-import-block p{margin:0;font-size:12.5px;line-height:1.6}
+.dict-import-error{display:flex;gap:9px;align-items:flex-start;background:#fff2f0;border:1px solid #f0b7b1;border-radius:14px;padding:10px 12px;color:#8f2b22}
+.dict-import-error div{display:grid;gap:3px;flex:1;min-width:0}
+.dict-import-error b{font-size:13px}
+.dict-import-error span{font-size:12.5px;line-height:1.6}
+.dict-import-error button{border:1px solid #e2a49d;background:#fff;color:#8f2b22;border-radius:9px;padding:5px 9px;font-family:inherit;font-size:11.5px;cursor:pointer;align-self:center;flex:none}
+.dict-import-drop-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center}
+.dict-import-done.warn{background:#fff8ea;border-color:#f0d6a8;color:#8a5a00}
+html body[data-theme="dark"] .dict-import-status{background:#101f34;border-color:#243a56;color:#cfe3f6}
+html body[data-theme="dark"] .dict-import-status span b{color:#eaf4ff}
+html body[data-theme="dark"] .dict-import-status.ok{background:#0d2a26;border-color:#1e5a54}
+html body[data-theme="dark"] .dict-import-status.bad,html body[data-theme="dark"] .dict-import-error,html body[data-theme="dark"] .dict-import-block{background:#2a1414;border-color:#5c2a26;color:#ffd7d2}
+html body[data-theme="dark"] .dict-import-error button{background:#3a1c1a;border-color:#5c2a26;color:#ffd7d2}
