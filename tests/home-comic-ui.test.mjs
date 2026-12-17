@@ -32,6 +32,20 @@ test('English Man has a forward animation with reduced-motion support', () => {
   assert.match(styles, /prefers-reduced-motion:reduce/);
 });
 
+test('navigation starts simplified with an option to reveal advanced tools', () => {
+  assert.match(app, /defaultHiddenNavIds/);
+  assert.match(app, /className="nav-level-row"/);
+  assert.match(app, /كل الأدوات|تبسيط القائمة/);
+  assert.match(app, /className="nav-show-all"/);
+});
+
+test('install action is available before signup and Spider-Man hangs from the logo', () => {
+  assert.match(app, /className="public-actions"><PwaInstall/);
+  assert.match(app, /spider-drop spider-drop-art/);
+  assert.match(styles, /@keyframes spiderSwing/);
+  assert.match(styles, /\.spider-drop-art:before\{display:block!important/);
+});
+
 test('teacher file tools generate MCQ and written answers locally with optional answer key', () => {
   assert.match(teacherTools, /generateQuestionDrafts\(text,answerKey,generationMode\)/);
   assert.match(teacherTools, /question_type:x\.question_type/);

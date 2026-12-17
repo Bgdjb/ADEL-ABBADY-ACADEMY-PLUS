@@ -3239,7 +3239,7 @@ img,video,canvas,svg{max-width:100%}
 @media(max-width:390px){.public-feature-showcase{width:calc(100% - 20px);padding:11px;border-radius:16px}.public-feature-grid{gap:7px}.public-feature-card{min-height:212px;padding:10px}.public-feature-card p{font-size:9px;line-height:1.7}.public-feature-card h3{font-size:12px}}
 
 /* Supplied academy artwork on authentication and launch screens */
-.auth-academy-art{width:min(100%,300px);margin:0 auto 20px;border:1px solid #f1d88c88;border-radius:24px;overflow:hidden;background:transparent;box-shadow:0 18px 42px #07142638}
+.auth-academy-art{width:min(100%,300px);margin:0 auto 20px 0;border:2px solid #f1d88c88;border-radius:24px 18px 26px 17px;overflow:hidden;background:transparent;box-shadow:7px 8px 0 #07142638;transform:rotate(-2deg)}
 .auth-academy-art img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
 .splash-comic-art{aspect-ratio:1;background:transparent}
 .splash-comic-art img{object-fit:contain}
@@ -3262,4 +3262,21 @@ html[data-visual-style="comic"] .course-card,html[data-visual-style="comic"] .ws
 @keyframes englishManForward{0%{transform:translateX(-2%) scale(1.02)}100%{transform:translateX(2.5%) scale(1.06)}}
 @media(max-width:600px){.home-shortcuts{gap:6px;padding:8px}.home-shortcuts button{padding:6px 8px}.home-shortcuts button b{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.english-man-forward,.home-shortcuts button{animation:none!important;transition:none!important}}
+
+/* Simplified navigation levels, comic shapes and Spider-Man's hanging web */
+.nav-level-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;padding:7px 9px;border:1px dashed #c9a85d;border-radius:10px;color:#f1d88c;font-size:10px;font-weight:900}
+.nav-show-all{padding:5px 8px;border:1px solid #d7c28a;border-radius:8px;background:#ffffff12;color:inherit;font-size:9px;font-weight:900}
+.nav-show-all:hover{background:#ffffff25}
+.academy-my-courses-first{position:relative}
+.academy-my-courses-first:before{content:"✦";position:absolute;z-index:0;left:18px;top:-18px;color:#d9ae58;font-size:30px;text-shadow:0 0 18px #d9ae5866;animation:comicShapeFloat 3.2s ease-in-out infinite alternate;pointer-events:none}
+.home-shortcuts{position:relative;overflow:hidden}
+.home-shortcuts:after{content:"";position:absolute;width:90px;height:90px;left:-28px;bottom:-42px;border:2px solid #d9ae5840;border-radius:50%;box-shadow:0 0 0 12px #d9ae5810,0 0 0 24px #d9ae5808;pointer-events:none}
+html[data-visual-style="comic"] .course-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) rotate(-.35deg);border-color:#d9ae58}
+@keyframes comicShapeFloat{0%{transform:translateY(0) rotate(-12deg)}100%{transform:translateY(-9px) rotate(12deg)}}
+.spider-drop-art:before{display:block!important;content:"";position:absolute;width:2px!important;height:34px!important;left:50%!important;bottom:100%!important;background:linear-gradient(#f4f7ff,#d8efff00)!important;transform:none!important}
+.spider-drop-art{animation:spiderSwing 3.4s ease-in-out infinite alternate!important;transform-origin:50% -16px!important}
+@keyframes spiderSwing{0%{transform:rotate(-8deg) translateY(-2px)}100%{transform:rotate(8deg) translateY(3px)}}
+@media(max-width:600px){.nav-level-row{font-size:9px}.academy-my-courses-first:before{left:8px;font-size:24px}}
+@media(prefers-reduced-motion:reduce){.spider-drop-art,.academy-my-courses-first:before{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.public-feature-card{animation:none!important}.public-feature-art,.public-feature-art i{animation:none!important}.public-feature-card{transition:none}}
