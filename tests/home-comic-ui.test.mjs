@@ -54,6 +54,13 @@ test('public top navigation is organized with EL ABBADY branding and direct sect
   assert.match(styles, /\.public-top-links/);
 });
 
+test('home removes the extra banner and stats while enlarging English Man with the new artwork', () => {
+  assert.doesNotMatch(app, /academy-comic-home-art|academy-home-mini-stats/);
+  assert.match(hero, /\.\/english-man-hero\.png/);
+  assert.match(styles, /\.english-man-hero\{min-height:560px/);
+  assert.match(styles, /#5eead4/);
+});
+
 test('teacher file tools generate MCQ and written answers locally with optional answer key', () => {
   assert.match(teacherTools, /generateQuestionDrafts\(text,answerKey,generationMode\)/);
   assert.match(teacherTools, /question_type:x\.question_type/);
