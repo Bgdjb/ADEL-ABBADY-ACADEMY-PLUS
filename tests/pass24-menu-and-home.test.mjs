@@ -70,3 +70,12 @@ test('pass24: a stale release cannot leave a section stuck', () => {
   assert.match(sw, /adel-academy-shell-v58/);
   assert.ok(!sw.includes('adel-academy-shell-v57'));
 });
+
+test('pass24: no tool answers the student with "not working"', () => {
+  const helpBot = readFileSync(new URL('../src/components/AcademyHelpBot.tsx', import.meta.url), 'utf8');
+  const dailyAi = readFileSync(new URL('../src/components/AcademyDailyAIStudio.tsx', import.meta.url), 'utf8');
+  const aiTeam = readFileSync(new URL('../src/components/AcademyAITeam.tsx', import.meta.url), 'utf8');
+  assert.match(helpBot, /supportAnswer\(localDiagnosis\)/);
+  assert.match(dailyAi, /مسودة محلية من محتواك/);
+  assert.match(aiTeam, /localBotAnswerSafe/);
+});

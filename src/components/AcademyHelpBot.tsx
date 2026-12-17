@@ -204,6 +204,17 @@ export default function AcademyHelpBot({ role, onNavigate, supabase, userId }: P
         setChatMessages([...next, { role: 'model', text: answer }]);
       } else {
         const reason = result.data?.error || result.error?.message || (needsHuman ? 'المساعد طلب مراجعة بشرية.' : 'لم يصل رد صالح من المساعد.');
+        // الرد التوليدي ممكن يكون مش متاح — لكن المساعد مايسيبش الطالب في نص الطريق:
+        // بنجيب إجابة من مكتبة المساعدة المحلية الأول، وبعدها نفتح بلاغ لو لزم.
+        const localDiagnosis = !needsHuman ? diagnoseSupportMessage(message) : null;
+        if (localDiagnosis) {
+          const ticket = await escalateConversation(message, next, 'bot_fallback', reason);
+          setChatMessages([...next, {
+            role: 'model',
+            text: `${supportAnswer(localDiagnosis)}${ticket ? `\n\nوفتحت لك بلاغ كمان برقم ${ticket.id.slice(0, 8)} لو محتاج متابعة بشرية.` : ''}`,
+          }]);
+          return;
+        }
         const ticket = await escalateConversation(message, next, needsHuman ? 'bot_unanswered' : 'bot_fallback', reason);
         setChatMessages([...next, {
           role: 'model',
