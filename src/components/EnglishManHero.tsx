@@ -26,7 +26,7 @@ export default function EnglishManHero({name,onStart,onExplore}:{name?:string;on
    </div>
    <div className="english-man-powers"><span><GraduationCap size={15}/> LEARN</span><span><Sparkles size={15}/> PRACTICE</span><span><Trophy size={15}/> ACHIEVE</span></div>
    <div className="english-man-chibi-stage english-man-squad english-man-forward" aria-label="فريق الأبطال">
-    {[['superman-classic.jpg','سوبر مان'],['ironman-hero.jpg','آيرون مان'],['batman-hero.jpg','باتمان'],['deadpool-hero.jpg','ديدبول']].map(([file,label])=><img key={file} className="english-man-squad-art" src={`${base}heroes/${file}?v=3`} alt={label} loading="lazy" decoding="async"/>)}
+    {[['ironman-hero.jpg','آيرون مان'],['batman-hero.jpg','باتمان'],['deadpool-hero.jpg','ديدبول']].map(([file,label])=><img key={file} className="english-man-squad-art" src={`${base}heroes/${file}?v=3`} alt={label} loading="lazy" decoding="async"/>)}
     <small>فريق الأبطال معاك في كل خطوة</small>
    </div>
   </div>

@@ -24,7 +24,7 @@ test('the account tab never renders as a blank page', () => {
 test('a teacher can block and unblock students', () => {
   assert.match(manager, /if\(!admin&&p\.academy_role!=='student'\)return;/);
   assert.match(manager, /\(admin\|\|p\.academy_role==='student'\)&&p\.id!==profile\.id&&<button/);
-  assert.match(manager, /تقدر توقف أو تفعّل حساب أي طالب/);
+  assert.match(manager, /تقدر تنشئ حساب طالب/);
   // role changes stay with the admin role
   assert.match(manager, /const admin=profile\.academy_role==='admin'/);
 });

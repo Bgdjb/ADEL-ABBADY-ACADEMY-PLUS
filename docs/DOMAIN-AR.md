@@ -1,0 +1,75 @@
+# ربط الأكاديمية بدومين خاص + الظهور على جوجل
+
+المنصة دلوقتي **جاهزة تقنيًا** للدومين الخاص: كل مسارات التطبيق والـmanifest بقت نسبية،
+وزي ما هي شغالة على `https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/` هتشتغل على أي دومين.
+
+## ١) اختار اسم الدومين
+المقترح (بالترتيب):
+1. `academyelabbady.com`
+2. `adelabbadyacademy.com`
+3. `elabbady.academy`
+
+## ٢) اشتري الدومين
+من أي مزوّد (Namecheap / GoDaddy / Hostinger). السعر عادة ١٠–١٥ دولار في السنة.
+
+## ٣) اضبط الـDNS
+على مزوّد الدومين اعمل السجلات دي:
+
+| النوع | الاسم | القيمة |
+|---|---|---|
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| CNAME | www | bgdjb.github.io |
+
+استنى من ١٠ دقايق لساعة لحد ما الـDNS ينتشر (تقدر تتأكد من dnschecker.org).
+
+## ٤) فعّل الدومين على GitHub Pages
+- افتح: `Settings → Pages → Custom domain` واكتب الدومين → Save.
+- بعد ما يظهر ✅ «DNS check successful» شغّل **Enforce HTTPS**.
+
+## ٥) خلّي البناء يستخدم الجذر
+الدومين الجديد بيخدم من الجذر `/` مش من `/ADEL-ABBADY-ACADEMY-PLUS/`، فحدّد المتغير قبل البناء:
+
+```bash
+ACADEMY_BASE=/ npm run build     # للدومين الخاص
+npm run build                    # للرابط القديم على github.io (الافتراضي)
+```
+
+وفي GitHub Actions ضيف repository variable اسمه `ACADEMY_BASE` بقيمة `/`
+(Settings → Secrets and variables → Actions → Variables) واستخدمه في خطوة البناء:
+
+```yaml
+- run: npm run build
+  env:
+    ACADEMY_BASE: ${{ vars.ACADEMY_BASE || '/ADEL-ABBADY-ACADEMY-PLUS/' }}
+```
+
+## ٦) بعد تشغيل الدومين، حدّث الروابط المطلقة
+- `index.html`: `canonical` + `og:url` + `og:image` + `@id` داخل JSON-LD.
+- `public/robots.txt`: سطر `Sitemap:`.
+- `public/sitemap.xml`: كل عناصر `<loc>`.
+- `docs/` واللوجو في JSON-LD.
+
+استبدل `https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/` بـ `https://<الدومين>/` في الملفات دي.
+
+## ٧) الظهور على جوجل (Search Console)
+1. افتح https://search.google.com/search-console
+2. **Add property** → نوع **URL prefix** → حط رابط الأكاديمية.
+3. اختار **HTML tag** وانسخ التوكن، وبدّله في `index.html`:
+   ```html
+   <meta name="google-site-verification" content="التوكن-الجديد" />
+   ```
+4. ارجع لـSearch Console واضغط **Verify**.
+5. من **Sitemaps** اكتب `sitemap.xml` واضغط Submit.
+6. من **URL Inspection** الصق رابط الصفحة الرئيسية واضغط **Request indexing**.
+
+## ٨) الأيقونة اللي بتظهر في نتائج جوجل
+- جوجل بيقرأ الأيقونة من `academy-icon-512.png` + `favicon-96.png` + `favicon.svg` (كلها مربعة وواضحة).
+- أيقونة جوجل بتظهر بعد إعادة الزحف، وممكن تاخد من أيام لأسبوعين.
+- لو الأيقونة قديمة في النتائج: Search Console → URL Inspection → Request indexing مرة تانية.
+
+## ملاحظة أمان
+الدومين والـHTTPS مالهم دعوة ببيانات الطلبة؛ البيانات على Supabase
+والدومين بيغيّر العنوان بس. راوتر الأكاديمية شغال في كل الحالات.
