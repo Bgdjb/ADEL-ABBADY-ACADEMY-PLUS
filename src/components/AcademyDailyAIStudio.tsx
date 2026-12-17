@@ -43,7 +43,13 @@ export default function AcademyDailyAIStudio({supabase}:Props){
   const task=prompts[active];if(!task.message.trim()){setAiAnswer('اكتب محتوى الدرس أو المشكلة أولًا.');return;}
   setAiBusy(true);setAiAnswer('');
   try{const r=await supabase.functions.invoke('academy-ai-chat',{body:{agentId:task.agentId,message:task.message}});
-   if(r.error||!r.data?.answer)setAiAnswer(r.data?.error||r.error?.message||'تعذر تشغيل المساعد. راجع إعداد GEMINI_API_KEY في Supabase.');
+   if(r.error||!r.data?.answer){
+    const localLines=(source||title||problem).split(/[.!؟\n]/).map(x=>x.trim()).filter(Boolean).slice(0,6);
+    const localDraft=localLines.length
+      ? 'مسودة محلية من محتواك (المساعد التوليدي مش متاح دلوقتي):\n'+localLines.map((line,i)=>`${i+1}. ${line}`).join('\n')+'\n\nأهم خطوة: حوّل كل سطر لسؤال قصير واسأله للطالب.'
+      : 'اكتب عنوان الدرس أو الصق محتواه، وأنا أجهز لك مسودة محلية فورًا.';
+    setAiAnswer(localDraft+'\n\n(ملاحظة للمدير: تفعيل الرد الكامل يحتاج مفتاح GEMINI_API_KEY في أسرار Supabase.)');
+   }
    else setAiAnswer(r.data.answer);
   }catch(e){setAiAnswer(e instanceof Error?e.message:'تعذر الاتصال بالمساعد الذكي.');}
   finally{setAiBusy(false);}

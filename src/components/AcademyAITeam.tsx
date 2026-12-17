@@ -53,6 +53,17 @@ function AvengersGallery() {
   return <div className="avengers-gallery" aria-label="كل أبطال الأكاديمية">{entries.map(([name, index]) => <ChibiHeroIcon key={name} index={index} label={name} />)}</div>;
 }
 
+function localBotAnswerSafe(message: string, grade: string, seed: number) {
+  try {
+    return localBotAnswer(message, grade, seed);
+  } catch {
+    return {
+      title: 'العبادي بوت',
+      output: 'أنا معاك 👋 اكتب سؤالك بطريقة تانية وأنا هساعدك: تلخيص، أسئلة تدريب، خطة مذاكرة، أو ترتيب أولويات.',
+    };
+  }
+}
+
 function localBotAnswer(message: string, grade: string, seed: number) {
   if (/لم|تراكم|خطة|مذاكرة|مراجعة/i.test(message)) return cumulativePlan(grade);
   if (/لخص|تلخيص|نقاط|أهم/i.test(message)) return extractKeyPoints(message);
@@ -125,7 +136,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
     setChatInput('');
     setChatBusy(true);
     const useLocalFallback = () => {
-      const fallback = localBotAnswer(message, grade, generationSeed);
+      const fallback = localBotAnswerSafe(message, grade, generationSeed);
       setGenerationSeed(value => value + 1);
       setChatMessages([...next, { role: 'model', source: 'local', text: `${fallback.title}\n${fallback.output}\n\nالرد التوليدي غير متاح الآن، لذلك استخدمت أدوات الأكاديمية المحلية.` }]);
     };
