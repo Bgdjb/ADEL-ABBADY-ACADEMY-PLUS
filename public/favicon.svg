@@ -1,34 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="أكاديمية عادل العبادي">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b1e3a"/>
-      <stop offset="52%" stop-color="#123f6d"/>
-      <stop offset="100%" stop-color="#0f8b83"/>
+      <stop offset="0%" stop-color="#0b1e3a"/><stop offset="52%" stop-color="#123f6d"/><stop offset="100%" stop-color="#0f8b83"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffeeb8"/>
-      <stop offset="45%" stop-color="#f5c451"/>
-      <stop offset="100%" stop-color="#d1921a"/>
+    <linearGradient id="gold" x1="0" y1="0" x2=".9" y2="1">
+      <stop offset="0%" stop-color="#ffe7a0"/><stop offset="45%" stop-color="#f2bd45"/><stop offset="100%" stop-color="#c8891a"/>
     </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="14%" r="72%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    <radialGradient id="glow" cx="50%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
   <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-  <circle cx="418" cy="104" r="16" fill="#7fe3c9" opacity="0.8"/>
-  <circle cx="88" cy="392" r="10" fill="#7fe3c9" opacity="0.55"/>
-  <g>
-    <path d="M256 116 L346 388 L308 388 L289 338 L223 338 L204 388 L166 388 Z" fill="url(#gold)" fill-rule="evenodd"
-          stroke="#8a5a00" stroke-opacity="0.22" stroke-width="5"/>
-    <path d="M256 214 L233 302 L279 302 Z" fill="#0b1e3a" fill-opacity="0.9"/>
+  <circle cx="256" cy="196" r="128" fill="#f4faff"/>
+  <circle cx="256" cy="196" r="128" fill="none" stroke="#7fe3c9" stroke-width="7" opacity="0.6"/>
+  <g transform="translate(256 198) scale(1.07) translate(-256 -198)">
+    <path d="M198 138h116v38c0 46-26 76-58 76s-58-30-58-76z" fill="url(#gold)" stroke="#b5781a" stroke-width="3"/>
+    <path d="M198 150h-22a27 27 0 0 0 0 54h7" fill="none" stroke="url(#gold)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M314 150h22a27 27 0 0 1 0 54h-7" fill="none" stroke="url(#gold)" stroke-width="15" stroke-linecap="round"/>
+    <rect x="248" y="248" width="16" height="34" fill="url(#gold)"/>
+    <rect x="214" y="280" width="84" height="18" rx="8" fill="url(#gold)" stroke="#b5781a" stroke-width="3"/>
+    <path d="M256 158l7 15.6 17 2.2-12.4 11.9 3.1 16.8-14.7-8.2-14.7 8.2 3.1-16.8-12.4-11.9 17-2.2z" fill="#ffffff"/>
   </g>
-  <g>
-    <path d="M108 402 Q192 372 256 402 Q320 372 404 402 L404 448 Q320 420 256 450 Q192 420 108 448 Z" fill="#eef7ff"/>
-    <path d="M256 402 L256 450" stroke="#0b1e3a" stroke-width="7" opacity="0.45"/>
-    <path d="M142 416 Q196 396 240 414" stroke="#0f8b83" stroke-width="7" fill="none" opacity="0.5" stroke-linecap="round"/>
-    <path d="M272 414 Q316 396 370 416" stroke="#0f8b83" stroke-width="7" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <g fill="#f5c451">
+    <path d="M112 104l7 16 16 7-16 7-7 16-7-16-16-7 16-7z"/>
+    <path d="M398 138l5.5 12.5 12.5 5.5-12.5 5.5-5.5 12.5-5.5-12.5-12.5-5.5 12.5-5.5z" opacity="0.85"/>
   </g>
-  <path d="M256 60 L264 80 L285 83 L269 97 L273 118 L256 108 L239 118 L243 97 L227 83 L248 80 Z" fill="#ffeeb8" opacity="0.95"/>
+  <circle cx="398" cy="356" r="11" fill="#7fe3c9" opacity="0.85"/>
+  <circle cx="120" cy="300" r="8" fill="#7fe3c9" opacity="0.7"/>
 </svg>
