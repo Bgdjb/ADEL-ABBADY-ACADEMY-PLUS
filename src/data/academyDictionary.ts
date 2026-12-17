@@ -170,6 +170,7 @@ export const themeLabels: Record<string, string> = {
   sports: 'الرياضة',
   academic: 'المهارات الأكاديمية',
   daily: 'الحياة اليومية',
+  imported: 'قاموسك المرفوع',
 };
 
 export const themeEmoji: Record<string, string> = {
@@ -185,6 +186,7 @@ export const themeEmoji: Record<string, string> = {
   sports: '⚽',
   academic: '🎓',
   daily: '🏠',
+  imported: '📥',
 };
 
 export function themeLabel(theme: string) {

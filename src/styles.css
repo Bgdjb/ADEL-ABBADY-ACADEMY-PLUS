@@ -4679,3 +4679,59 @@ html body[data-theme="dark"] .qr-login-card{background:#0f1d31;color:#e8f2fd}
 html body[data-theme="dark"] .qr-login-card h3,html body[data-theme="dark"] .qr-login-code{color:#eaf4ff}
 html body[data-theme="dark"] .qr-login-card p,html body[data-theme="dark"] .qr-login-pin{color:#a9c2da}
 html body[data-theme="dark"] .qr-login-close{background:#1b2c47;color:#dbe9f8}
+
+/* ===== Dictionary import center ===== */
+@keyframes dictSpin{to{transform:rotate(360deg)}}
+.spin{animation:dictSpin 1s linear infinite}
+.dict-import-open{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0f8b83,#0b6fd8);color:#fff;border:0;border-radius:12px;padding:8px 13px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 18px rgba(15,139,131,.28)}
+.dict-import{display:grid;gap:13px;background:linear-gradient(180deg,#f4fbff,#eef7f5);border:1px solid #cfe6f5;border-radius:20px;padding:16px;margin-bottom:16px;animation:cardRise .35s ease both}
+.dict-import-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.dict-import-head h3{margin:4px 0 5px;display:flex;align-items:center;gap:8px;color:#0b1e3a;font-size:17px}
+.dict-import-head p{margin:0;font-size:13.5px;line-height:1.6;color:#43607c;max-width:660px}
+.dict-import-stats{display:flex;gap:8px;align-items:center}
+.dict-import-stats div{background:#fff;border:1px solid #d9e9f5;border-radius:14px;padding:7px 14px;text-align:center;min-width:88px}
+.dict-import-stats b{display:block;font-size:17px;color:#0b6fd8}
+.dict-import-stats small{font-size:10.5px;color:#6b8299}
+.dict-import-stats button{border:1px solid #d9e9f5;background:#fff;border-radius:12px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;color:#0b6fd8}
+.dict-import-drop{display:grid;justify-items:center;gap:8px;border:2px dashed #9fc9e6;border-radius:18px;padding:24px 16px;background:#ffffff9c;text-align:center;color:#2b4a67;transition:border-color .2s,background .2s}
+.dict-import-drop[data-dragging="true"]{border-color:#0f8b83;background:#e6fbf6}
+.dict-import-drop svg{color:#0b6fd8}
+.dict-import-drop b{font-size:15px;color:#0b1e3a}
+.dict-import-drop small{font-size:12px;color:#6b8299}
+.dict-import-pick{display:inline-flex;align-items:center;gap:7px;background:#0b1e3a;color:#fff;border-radius:12px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer}
+.dict-import-loading{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#0b6fd8}
+.dict-import-paste{display:grid;gap:8px;width:100%;max-width:560px}
+.dict-import-paste textarea{width:100%;border:1px solid #cfe0ee;border-radius:12px;padding:9px;font-family:ui-monospace,monospace;font-size:12.5px;resize:vertical}
+.dict-import-summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:#12324e}
+.dict-import-summary b{display:inline-flex;align-items:center;gap:6px;color:#0f8b83}
+.pill-warn{background:#fff4e5;color:#8a5a00;border:1px solid #f0d6a8;display:inline-flex;align-items:center;gap:4px}
+.dict-import-map{display:grid;gap:8px;background:#fff;border:1px solid #e0eef8;border-radius:14px;padding:11px}
+.dict-import-map b{font-size:12.5px;color:#3a5673}
+.dict-import-map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px}
+.dict-import-map-grid label{display:grid;gap:4px;font-size:11.5px;color:#4a637c}
+.dict-import-map-grid select{border:1px solid #cfdeee;border-radius:9px;padding:6px 8px;font-family:inherit;font-size:12.5px;background:#fff}
+.dict-import-preview{background:#fff;border:1px solid #e0eef8;border-radius:14px;padding:11px;overflow-x:auto}
+.dict-import-preview b{font-size:12.5px;color:#3a5673;display:block;margin-bottom:6px}
+.dict-import-preview table{width:100%;border-collapse:collapse;font-size:12.5px}
+.dict-import-preview th{text-align:start;color:#6b8299;font-weight:700;padding:4px 6px;border-bottom:1px solid #e9f1f8}
+.dict-import-preview td{padding:4px 6px;border-bottom:1px solid #f1f6fb;color:#1f3b57}
+.dict-import-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end}
+.dict-import-source{display:grid;gap:4px;font-size:11.5px;color:#4a637c}
+.dict-import-source input{border:1px solid #cfdeee;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:12.5px}
+.dict-import-progress{display:grid;gap:5px}
+.dict-import-progress .bar{height:10px;border-radius:99px;background:#dcecf7;overflow:hidden}
+.dict-import-progress .bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f8b83,#0b6fd8);transition:width .3s ease}
+.dict-import-progress small{font-size:11.5px;color:#4a637c}
+.dict-import-done{display:flex;align-items:center;gap:6px;font-size:13px;color:#0f8b83;background:#e9f8f5;border:1px solid #bfe6dc;border-radius:12px;padding:9px 11px;margin:0}
+.dict-import-tips{background:#fff;border:1px solid #e6eef7;border-radius:14px;padding:11px;display:grid;gap:6px}
+.dict-import-tips b{font-size:12.5px;color:#12263f}
+.dict-import-tips ul{margin:0;padding-inline-start:18px;display:grid;gap:4px;font-size:12px;color:#4a637c;line-height:1.6}
+.dict-import-tips code{background:#eef4fb;border-radius:5px;padding:1px 5px;font-size:11.5px;color:#0b3f6b}
+html body[data-theme="dark"] .dict-import{background:linear-gradient(180deg,#0f1d31,#102a2a);border-color:#1f3c52}
+html body[data-theme="dark"] .dict-import-head h3,html body[data-theme="dark"] .dict-import-drop b{color:#eaf4ff}
+html body[data-theme="dark"] .dict-import-head p,html body[data-theme="dark"] .dict-import-drop small,html body[data-theme="dark"] .dict-import-tips ul{color:#a9c2da}
+html body[data-theme="dark"] .dict-import-stats div,html body[data-theme="dark"] .dict-import-map,html body[data-theme="dark"] .dict-import-preview,html body[data-theme="dark"] .dict-import-tips{background:#101f34;border-color:#243a56}
+html body[data-theme="dark"] .dict-import-stats b{color:#7dd3fc}
+html body[data-theme="dark"] .dict-import-map-grid select,html body[data-theme="dark"] .dict-import-source input,html body[data-theme="dark"] .dict-import-paste textarea{background:#0b1728;border-color:#20344f;color:#eaf4ff}
+html body[data-theme="dark"] .dict-import-preview td{color:#cfe3f6;border-color:#1c3049}
+html body[data-theme="dark"] .dict-import-drop{background:#0b172880;border-color:#2c4a6d}
