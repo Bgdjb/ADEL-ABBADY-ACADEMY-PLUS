@@ -30,6 +30,16 @@ test('teacher answer key overrides generated answers and remains inside MCQ opti
   assert.equal(drafts[1].answer, 'Evaporation');
 });
 
+test('grade profiles set appropriate difficulty and skill for each stage', () => {
+  const prep = generateQuestionDrafts(text, '', 'mixed', 'first_prep');
+  const secondary = generateQuestionDrafts(text, '', 'mixed', 'third_secondary');
+  assert.equal(prep[0].difficulty, 1);
+  assert.equal(prep[0].skill, 'vocabulary');
+  assert.equal(secondary[0].difficulty, 5);
+  assert.equal(secondary[0].skill, 'reading');
+  assert.match(secondary[0].explanation, /الصف الثالث الثانوي/);
+});
+
 test('written-only mode never emits MCQ options', () => {
   const drafts = generateQuestionDrafts(text, '', 'short_answer');
   assert.ok(drafts.every((draft) => draft.question_type === 'short_answer' && draft.options.length === 0));

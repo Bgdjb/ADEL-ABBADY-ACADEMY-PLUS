@@ -62,7 +62,7 @@ test('home removes the extra banner and stats while enlarging English Man with t
 });
 
 test('teacher file tools generate MCQ and written answers locally with optional answer key', () => {
-  assert.match(teacherTools, /generateQuestionDrafts\(text,answerKey,generationMode\)/);
+  assert.match(teacherTools, /generateQuestionDrafts\(text,answerKey,generationMode,courses\.find/);
   assert.match(teacherTools, /question_type:x\.question_type/);
   assert.match(teacherTools, /options:x\.question_type==='mcq'\?x\.options:null/);
   assert.match(teacherTools, /مفتاح الإجابة/);

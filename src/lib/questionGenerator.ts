@@ -6,6 +6,19 @@ export type GeneratedDraft = {
   explanation: string;
   question_type: GeneratedQuestionType;
   options: string[];
+  difficulty: number;
+  skill: string;
+};
+
+const gradeProfiles: Record<string, { difficulty: number; skill: string; label: string }> = {
+  first_prep: { difficulty: 1, skill: 'vocabulary', label: 'الصف الأول الإعدادي' },
+  second_prep: { difficulty: 2, skill: 'grammar', label: 'الصف الثاني الإعدادي' },
+  third_prep: { difficulty: 3, skill: 'reading', label: 'الصف الثالث الإعدادي' },
+  first_secondary: { difficulty: 3, skill: 'grammar', label: 'الصف الأول الثانوي' },
+  second_secondary: { difficulty: 4, skill: 'reading', label: 'الصف الثاني الثانوي' },
+  third_secondary: { difficulty: 5, skill: 'reading', label: 'الصف الثالث الثانوي' },
+  first_baccalaureate: { difficulty: 5, skill: 'reading', label: 'الأول الثانوي بكالوريا' },
+  second_baccalaureate: { difficulty: 5, skill: 'reading', label: 'الثاني الثانوي بكالوريا' },
 };
 
 const stopWords = new Set([
@@ -49,7 +62,8 @@ function shuffled<T>(values: T[], seed: number): T[] {
   }).map((item) => item.value);
 }
 
-export function generateQuestionDrafts(text: string, answerText = '', mode: QuestionGenerationMode = 'mixed'): GeneratedDraft[] {
+export function generateQuestionDrafts(text: string, answerText = '', mode: QuestionGenerationMode = 'mixed', grade?: string): GeneratedDraft[] {
+  const profile = gradeProfiles[grade || ''] || { difficulty: 2, skill: 'reading', label: 'المرحلة المحددة' };
   const sourceSentences = sentences(text);
   const vocabulary = terms(text);
   const suppliedAnswers = answerLines(answerText);
@@ -68,8 +82,10 @@ export function generateQuestionDrafts(text: string, answerText = '', mode: Ques
       return {
         prompt,
         answer,
-        explanation: suppliedAnswer ? 'الإجابة مستخرجة من مفتاح الإجابة الذي أدخله المدرس.' : `الإجابة مستخرجة من النص الأصلي: ${keyTerm}`,
+        explanation: suppliedAnswer ? 'مناسب للصف '+profile.label+': الإجابة مستخرجة من مفتاح الإجابة الذي أدخله المدرس.' : `مناسب للصف ${profile.label}: الإجابة مستخرجة من النص الأصلي: ${keyTerm}`,
         question_type: questionType,
+      difficulty: profile.difficulty,
+      skill: profile.skill,
         options: [],
       };
     }
@@ -82,8 +98,10 @@ export function generateQuestionDrafts(text: string, answerText = '', mode: Ques
     return {
       prompt,
       answer,
-      explanation: suppliedAnswer ? 'الإجابة مستخرجة من مفتاح الإجابة الذي أدخله المدرس.' : `الإجابة والاختيارات مستخرجة من النص الأصلي: ${keyTerm}`,
+      explanation: suppliedAnswer ? 'مناسب للصف '+profile.label+': الإجابة مستخرجة من مفتاح الإجابة الذي أدخله المدرس.' : `مناسب للصف ${profile.label}: الإجابة والاختيارات مستخرجة من النص الأصلي: ${keyTerm}`,
       question_type: questionType,
+      difficulty: profile.difficulty,
+      skill: profile.skill,
       options: [...new Set(options.filter(Boolean))].slice(0, 4),
     };
   });

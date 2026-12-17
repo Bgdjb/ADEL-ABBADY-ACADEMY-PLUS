@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 
 const component = await readFile(new URL('../src/components/ChibiHero.tsx', import.meta.url), 'utf8');
+const showcase = await readFile(new URL('../src/components/AcademyShowcase.tsx', import.meta.url), 'utf8');
 const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 
@@ -16,13 +17,13 @@ test('chibi sprite uses the attached 5-column by 7-row hero artwork', async () =
   assert.match(styles, /background-size:500% 700%/);
 });
 
-test('skill selector offers reading, grammar, speaking and El Abbady practice', () => {
-  assert.match(component, /اخطر مهاراتك/);
-  assert.match(component, /اقرأ/);
-  assert.match(component, /افهم القواعد/);
-  assert.match(component, /اتكلم/);
-  assert.match(component, /العبادي/);
-  assert.match(app, /<SkillHeroSelector onNavigate=\{setTab\}/);
+test('visual academy showcase replaces the old skill selector and second course list', () => {
+  assert.doesNotMatch(app, /SkillHeroSelector/);
+  assert.match(app, /<AcademyShowcase onNavigate=\{setTab\}/);
+  assert.match(showcase, /كورسات ودروس/);
+  assert.match(showcase, /امتحانات وتدريب/);
+  assert.match(showcase, /قاموس ولعب/);
+  assert.match(showcase, /دعم حقيقي/);
 });
 
 test('mission avatars use the same chibi identity', () => {
