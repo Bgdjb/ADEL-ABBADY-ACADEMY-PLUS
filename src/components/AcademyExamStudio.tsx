@@ -5,6 +5,8 @@
  */
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import AcademyImageText from './AcademyImageText';
+import type { OcrQuestion } from './AcademyImageText';
 
 type Row = {
   id: string;
@@ -18,7 +20,12 @@ type Row = {
 
 const SKILLS = ['قواعد', 'مفردات', 'استخدام'];
 const LOCAL_KEY = 'adel-exam-questions-v1';
-const emptyForm = { prompt: '', options: ['', '', '', ''], answerIndex: 0, explanation: '', skill: 'قواعد' };
+const DIFFICULTIES = [
+  { value: 1, label: 'سهل' },
+  { value: 2, label: 'متوسط' },
+  { value: 3, label: 'صعب' },
+];
+const emptyForm = { prompt: '', options: ['', '', '', ''], answerIndex: 0, explanation: '', skill: 'قواعد', difficulty: 2 };
 
 type Props = { supabase: SupabaseClient | null; userId?: string; onMessage?: (message: string) => void; onError?: (message: string) => void };
 
@@ -84,14 +91,14 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
     );
   }
 
-  async function saveQuestion(question: { prompt: string; options: string[]; answerIndex: number; explanation: string; skill: string }) {
+  async function saveQuestion(question: { prompt: string; options: string[]; answerIndex: number; explanation: string; skill: string; difficulty?: number }) {
     const payload = {
       prompt: question.prompt.trim(),
       options: question.options.map((option) => option.trim()),
       answer_index: question.answerIndex,
       explanation: question.explanation.trim(),
       skill: question.skill,
-      difficulty: 2,
+      difficulty: Math.min(3, Math.max(1, Number(question.difficulty) || 2)),
       published: true,
       created_by: userId || null,
     };
@@ -158,6 +165,31 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
     setImportOpen(false);
     await load();
     if (onMessage) onMessage(`تمت إضافة ${saved} سؤال ✅`);
+  }
+
+  async function importFromImage(list: OcrQuestion[]) {
+    if (!list.length) return;
+    setSaving(true);
+    let saved = 0;
+    for (const row of list) {
+      const options = row.options.slice(0, 4);
+      while (options.length < 4) options.push('');
+      const matched = options.findIndex((option) => option.trim().length > 0 && row.answer.trim().length > 0 && (option.trim() === row.answer.trim() || row.answer.trim().includes(option.trim())));
+      const question = {
+        prompt: row.prompt,
+        options: options.map((option, index) => option.trim() || `اختيار ${String.fromCharCode(65 + index)}`),
+        answerIndex: matched >= 0 ? matched : 0,
+        explanation: row.explanation || (row.answer ? `الإجابة الصح: ${row.answer}` : ''),
+        skill: 'قواعد',
+        difficulty: 2,
+      };
+      const ok = await saveQuestion(question);
+      if (!ok) saveOnDevice(question);
+      saved += 1;
+    }
+    setSaving(false);
+    await load();
+    if (onMessage) onMessage(`تمت إضافة ${saved} سؤال من الصورة — راجعهم قبل النشر ✅`);
   }
 
   async function remove(row: Row) {
@@ -232,6 +264,12 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
             </select>
           </label>
           <label className="es-field">
+            <span>الصعوبة (بتتحوّل لامتحان متدرّج)</span>
+            <select value={form.difficulty} onChange={(event) => setForm({ ...form, difficulty: Number(event.target.value) })}>
+              {DIFFICULTIES.map((level) => <option key={level.value} value={level.value}>{level.label}</option>)}
+            </select>
+          </label>
+          <label className="es-field">
             <span>الشرح (يظهر بعد التسليم)</span>
             <input value={form.explanation} onChange={(event) => setForm({ ...form, explanation: event.target.value })} placeholder="ليه دي الإجابة الصح؟" />
           </label>
@@ -242,6 +280,12 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
           </button>
           <button type="button" className="secondary" onClick={() => setImportOpen((open) => !open)}>📥 إضافة سريعة</button>
         </div>
+        <AcademyImageText
+          supabase={supabase}
+          mode="questions"
+          label="📷 استخرج الأسئلة والإجابات من صورة الصفحة"
+          onQuestions={(extracted) => { void importFromImage(extracted); }}
+        />
         {importOpen && (
           <div className="es-import">
             <p>كل سطر: <b dir="ltr">السؤال | A | B | C | D | رقم الصح (0-3) | الشرح | المهارة</b></p>

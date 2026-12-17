@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { gateStateFor, pathStateFor, recordGate, sortCoursesForPath } from '../lib/courseGate';
 import { coursePercent, isLessonWatched, markLessonWatched } from '../lib/courseProgress';
 import { addXp } from '../lib/studentXp';
+import AcademyImageText from './AcademyImageText';
 import { identityFor } from '../lib/courseIdentity';
 import CourseCoverArt from './CourseCoverArt';
 import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTubePlayer';
@@ -14,7 +15,9 @@ import type { Chapter } from './AcademyYouTubePlayer';
 import AcademyCourseEditor from './AcademyCourseEditor';
 
 type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null; price_egp?: number | null; sale_price_egp?: number | null; created_at?: string | null };
-type ExamQuestion = { id: string; course_id: string; prompt: string; options?: unknown; skill?: string | null };
+type ExamQuestion = { id: string; course_id: string; prompt: string; options?: unknown; skill?: string | null; difficulty?: number | null; explanation?: string | null };
+
+const DIFF_LABEL: Record<number, string> = { 1: '🟢 سهل', 2: '🟡 متوسط', 3: '🔴 صعب' };
 type SubmissionRow = { assignment_id: string; score?: number | null; submitted_at?: string | null };
 type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean };
 type Unit = { id: string; course_id: string; title: string };
@@ -198,7 +201,14 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   // ترتيب المسار: الأقدم الأول، والقفل بيتحرّك مع التقدّم (آخر كورس هو المقفول)
   const pathCourses = useMemo(() => sortCoursesForPath(courses), [courses]);
 
-  const courseQuestions = useMemo(() => questions.filter((question) => question.course_id === courseId), [questions, courseId]);
+  // الامتحان بيتدرّج: سهل → متوسط → صعب
+  const courseQuestions = useMemo(
+    () => questions
+      .filter((question) => question.course_id === courseId)
+      .slice()
+      .sort((a, b) => (Number(a.difficulty) || 2) - (Number(b.difficulty) || 2)),
+    [questions, courseId],
+  );
 
   async function submitAssignmentInline(assignmentId: string) {
     if (!supabase || !studentId) { onError?.('سجّل الدخول الأول عشان تسلّم الواجب.'); return; }
@@ -554,6 +564,12 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                                 onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [assignment.id]: event.target.value }))}
                                 placeholder="اكتب إجابتك هنا… (أو ارفع الملف من «واجباتي»)"
                               />
+                              <AcademyImageText
+                                supabase={supabase}
+                                mode="text"
+                                label="📷 اكتب إجابتك من صورة الورقة"
+                                onText={(value) => setAssignmentDrafts((current) => ({ ...current, [assignment.id]: value }))}
+                              />
                               <button type="button" className="primary" disabled={savingAssignment === assignment.id} onClick={() => { void submitAssignmentInline(assignment.id); }}>
                                 {savingAssignment === assignment.id ? 'جارٍ التسليم…' : '📤 سلّم الواجب'}
                               </button>
@@ -575,7 +591,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                         const options = Array.isArray(question.options) ? (question.options as string[]) : [];
                         return (
                           <div className="cc-exam-q" key={question.id}>
-                            <p><b>{index + 1}.</b> {question.prompt}</p>
+                            <p><b>{index + 1}.</b> {question.prompt}{question.difficulty ? <small className={'cc-diff d' + (Number(question.difficulty) || 2)}>{DIFF_LABEL[Number(question.difficulty) || 2]}</small> : null}</p>
                             <div className="cc-exam-options">
                               {options.length ? options.map((option) => (
                                 <button

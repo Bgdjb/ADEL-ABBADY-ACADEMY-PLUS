@@ -10,7 +10,7 @@ import { addCertificate } from '../lib/localCertificates';
 
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
-type Item = { id?: string; q: string; options: string[]; a: number; why: string; skill: Skill };
+type Item = { id?: string; q: string; options: string[]; a: number; why: string; skill: Skill; difficulty?: number };
 
 const QUESTIONS: Question[] = [
   { q: 'She ___ to school every day.', options: ['go', 'goes', 'going', 'gone'], a: 1, why: 'المضارع البسيط مع he/she/it بنضيف s للفعل.', skill: 'قواعد' },
@@ -53,7 +53,7 @@ const QUESTIONS: Question[] = [
   { q: 'She apologised ___ being late.', options: ['of', 'for', 'at', 'to'], a: 1, why: 'apologise for = يعتذر عن.', skill: 'استخدام' },
 ];
 
-const EXAM_SIZE = 10;
+const EXAM_SIZES = [10, 20, 30];
 const PASS = 60;
 const ATTEMPTS_KEY = 'adel-exam-attempts-v1';
 const LOCAL_QUESTIONS_KEY = 'adel-exam-questions-v1';
@@ -102,6 +102,7 @@ function localBank(): Item[] {
 export default function AcademyExamBank({ studentName, supabase }: { studentName?: string; supabase?: SupabaseClient | null }) {
   const [skill, setSkill] = useState<'الكل' | Skill>('الكل');
   const [seed, setSeed] = useState(() => (Date.now() % 100000) + 1);
+  const [size, setSize] = useState(10);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState(studentName || '');
@@ -147,13 +148,19 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
     };
   }, [supabase]);
 
+  // امتحان متدرّج: سهل → متوسط → صعب
+  const ladder = (list: Item[]) => list
+    .map((item, index) => ({ item, index, rank: Number(item.difficulty) || (index >= 24 ? 3 : index >= 12 ? 2 : 1) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map((row) => row.item);
+
   const exam = useMemo(() => {
     const pick = (pool: Item[]) => (skill === 'الكل' ? pool : pool.filter((question) => question.skill === skill));
     const cloud = pick(remotePool);
-    if (cloud.length >= EXAM_SIZE) return shuffle(cloud, seed).slice(0, EXAM_SIZE);
+    if (cloud.length >= size) return ladder(shuffle(cloud, seed).slice(0, size));
     const builtIn: Item[] = QUESTIONS.map((question) => ({ ...question }));
-    return shuffle(pick(builtIn), seed).slice(0, Math.min(EXAM_SIZE, pick(builtIn).length));
-  }, [skill, seed, remotePool]);
+    return ladder(shuffle(pick(builtIn), seed).slice(0, Math.min(size, pick(builtIn).length)));
+  }, [skill, seed, remotePool, size]);
 
   const answered = Object.keys(answers).length;
   const correct = result?.correct ?? 0;
@@ -250,12 +257,23 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
         <div>
           <span className="eyebrow">EXAM BANK</span>
           <h2>بنك الامتحانات 🏦</h2>
-          <p>امتحان قصير من {EXAM_SIZE} أسئلة، تصحيح فوري بدرجة ونسبة، وشرح لكل إجابة. لو نجحت بنجيبلك شهادة تطبعها أو تحفظها PDF.</p>
+          <p>امتحان من {size} أسئلة <b>بيتدرّج من السهل للصعب</b>، تصحيح فوري بدرجة ونسبة، وشرح لكل إجابة. لو نجحت بنجيبلك شهادة تطبعها أو تحفظها PDF.</p>
           <div className="ex-hero-actions">
             <button type="button" className="primary" onClick={() => restart()}>🔄 امتحان جديد</button>
             <button type="button" className="secondary" onClick={() => restart('قواعد')}>🧩 قواعد</button>
             <button type="button" className="secondary" onClick={() => restart('مفردات')}>🔤 مفردات</button>
             <button type="button" className="secondary" onClick={() => restart('استخدام')}>🎯 استخدام</button>
+            <span className="ex-size-picker">
+              <small>عدد الأسئلة</small>
+              {EXAM_SIZES.map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={size === value ? 'primary' : 'secondary'}
+                  onClick={() => setSize(value)}
+                >{value}</button>
+              ))}
+            </span>
           </div>
         </div>
         <div className="ex-hero-stats">

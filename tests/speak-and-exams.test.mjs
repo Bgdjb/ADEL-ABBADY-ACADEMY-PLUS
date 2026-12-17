@@ -23,9 +23,10 @@ test('the speaking lab scores keyword coverage instead of faking accuracy', () =
   assert.ok((speakLab.match(/keywords: \[/g) || []).length >= 10, 'at least ten speaking prompts');
 });
 
-test('the exam bank grades ten questions, keeps attempts and offers a certificate', () => {
+test('the exam bank grades a graded exam, keeps attempts and offers a certificate', () => {
   assert.match(app, /\{tab==='exam-bank'&&<AcademyExamBank studentName=\{profile\?\.full_name\} supabase=\{supabase\}\/>\}/);
-  assert.match(examBank, /const EXAM_SIZE = 10/);
+  assert.match(examBank, /const EXAM_SIZES = \[10, 20, 30\]/);
+  assert.match(examBank, /const ladder = \(list: Item\[\]\)/);
   assert.match(examBank, /const PASS = 60/);
   assert.match(examBank, /localStorage\.setItem\(ATTEMPTS_KEY/);
   assert.match(examBank, /window\.print\(\)/);
