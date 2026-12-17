@@ -32,9 +32,8 @@ export default function AcademyMotivationBar({studentId,supabase,onOpen,gradeLev
  const streak=useMemo(()=>getStreak(rows),[rows]);
  const rank=rankFor(Math.max(0,xp));
  const progress=rank.name==='أسطورة التعلّم'?100:Math.max(0,Math.min(100,((Math.max(0,xp)-rank.min)/(rank.next-rank.min))*100));
- const gradeCourses=useMemo(()=>courses.filter(c=>c.published!==false&&(!gradeLevel||!c.grade_level||c.grade_level===gradeLevel)),[courses,gradeLevel]);
- return <section className="motivation-bar" dir="rtl" aria-label="ملخص تقدمك وتحفيزك">
-  <div className="motivation-message"><div className="motivation-spark"><Sparkles size={18}/></div><div className="motivation-grade"><b>📚 كورسات صفك</b><small>{gradeCourses.length?`${gradeCourses.length} كورس متاح${gradeLevel?` لـ${gradeLevel}`:''} — ابدأ من مكانك`:(failed?'تعذر تحديث رصيد النقاط الآن.':'لسه مفيش كورسات منزّلة لصفك — تابع قسم الكورسات.')}</small></div><button type="button" className="motivation-refresh" onClick={load} disabled={loading} aria-label="تحديث النقاط"><RefreshCw size={15}/></button></div>
+  return <section className="motivation-bar" dir="rtl" aria-label="ملخص تقدمك وتحفيزك">
+  <div className="motivation-message"><div className="motivation-spark"><Sparkles size={18}/></div><div className="motivation-grade"><b>⚡ تقدمك النهاردة</b><small>{failed?'مش قادر أجيب نقاطك دلوقتي — جرّب تحديث بعد شوية.':streak>0?`${streak} يوم ورا بعض — كمّل ونحن معاك!`:'ابدأ أول مهمة النهاردة وخُد أول نقاطك.'}</small></div><button type="button" className="motivation-refresh" onClick={load} disabled={loading} aria-label="تحديث النقاط"><RefreshCw size={15}/></button></div>
   <div className="motivation-metrics">
    <article className="motivation-metric streak"><span><Flame size={17}/></span><div><b>{loading?'—':streak}</b><small>أيام إنجاز متتالية</small></div></article>
    <article className="motivation-metric xp"><span><Zap size={17}/></span><div><b>{loading?'—':xp.toLocaleString('ar-EG')} XP</b><small>إجمالي نقاطك</small></div></article>

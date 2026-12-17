@@ -11,10 +11,12 @@ const suggestions = readFileSync(new URL('../src/components/AcademySuggestions.t
 
 test('pass24: the student menu collapses into one Progression hub', () => {
   assert.match(app, /\{title:'بروجريشن 🚀'/);
-  const hub = app.slice(app.indexOf("{title:'بروجريشن 🚀'"), app.indexOf('}', app.indexOf("{title:'بروجريشن 🚀'")));
+  const hubComponent = readFileSync(new URL('../src/components/AcademyProgressionHub.tsx', import.meta.url), 'utf8');
   for (const id of ['skills', 'challenge-center', 'flashcards', 'spelling-bee', 'phrasebook', 'sentences', 'speak-lab', 'brand-profile']) {
-    assert.ok(hub.includes(`'${id}'`), `hub is missing ${id}`);
+    assert.ok(hubComponent.includes(`'${id}'`), `hub is missing ${id}`);
   }
+  const hub = app.slice(app.indexOf("{title:'بروجريشن 🚀'"), app.indexOf('}', app.indexOf("{title:'بروجريشن 🚀'")));
+  assert.ok(hub.includes("'progression'"), 'the hub is one menu entry');
   // the hub must not swallow the fantasy league
   assert.ok(!hub.includes("'fantasy-league'"), 'fantasy league stays a top-level tab');
   assert.match(app, /'fantasy-league'/);
@@ -67,8 +69,8 @@ test('pass24: a stale release cannot leave a section stuck', () => {
   assert.match(main, /vite:preloadError/);
   assert.match(main, /adel-chunk-recovery/);
   assert.match(lazyAcademy, /window\.location\.reload\(\)/);
-  assert.match(sw, /adel-academy-shell-v58/);
-  assert.ok(!sw.includes('adel-academy-shell-v57'));
+  assert.match(sw, /adel-academy-shell-v59/);
+  assert.ok(!sw.includes('adel-academy-shell-v58'));
 });
 
 test('pass24: no tool answers the student with "not working"', () => {
