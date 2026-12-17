@@ -53,6 +53,7 @@ function AvengersGallery() {
 
 export default function AcademyAITeam({ supabase, userId, role = 'teacher', onError, onMessage }: Props) {
   const [selected, setSelected] = useState('question-generator');
+  const [generationSeed, setGenerationSeed] = useState(0);
   const [input, setInput] = useState('');
   const [grade, setGrade] = useState('third_secondary');
   const [result, setResult] = useState<{ title: string; output: string } | null>(null);
@@ -74,7 +75,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       if (active.id === 'daily-improver') next = dailyImprovement();
       else if (active.action === 'simplify-teacher') next = simplifyText(input, 'teacher');
       else if (active.action === 'simplify-student') next = simplifyText(input, 'student');
-      else if (active.action === 'questions') next = generatePractice(input, grade);
+      else if (active.action === 'questions') { next = generatePractice(input, grade, generationSeed); setGenerationSeed(value => value + 1); }
       else if (active.action === 'grade') next = gradeAnswer(input, input.includes('|||') ? input.split('|||')[1] : '');
       else if (active.action === 'essay') next = essayFeedback(input);
       else if (active.action === 'extract') next = extractKeyPoints(input);
@@ -98,7 +99,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       <label>المرحلة الدراسية<select value={grade} onChange={(event) => setGrade(event.target.value)}>{gradeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label>المحتوى أو المهمة<textarea rows={6} value={input} onChange={(event) => setInput(event.target.value)} placeholder={active.action === 'grade' ? 'إجابة الطالب ||| الإجابة النموذجية' : active.action === 'prioritize' ? 'كل مهمة في سطر: امتحان، واجب، مراجعة، كلمات...' : 'اكتب درسًا أو نصًا أو مهامًا لبدء المساعدة...'} /></label>
       <button className="primary" disabled={busy || (active.id !== 'daily-improver' && !input.trim() && active.action !== 'cumulative')} onClick={() => void run()}><Play size={16} /> {busy ? 'جارٍ التنفيذ...' : active.id === 'daily-improver' ? 'تشغيل التحسين اليومي' : 'تنفيذ المهمة'}</button>
-      <small className="automation-local-note"><ShieldCheck size={14} /> محرك إرشادي محلي يعمل بدون مفتاح خارجي. راجع النتائج قبل استخدامها مع الطلاب.</small>
+      <small className="automation-local-note"><ShieldCheck size={14} /> محرك إرشادي محلي يعمل بدون مفتاح خارجي. كل تشغيل يولد مجموعة أسئلة جديدة؛ راجعها قبل استخدامها مع الطلاب.</small>
     </div>
     {result && <div className="automation-result" role="status"><h3>{result.title}</h3><pre>{result.output}</pre>{saveNote && <small>{saveNote}</small>}</div>}
     {queue.length > 0 && <div className="automation-queue"><h3>آخر المهام</h3>{queue.map((item) => <div key={item.id}><b>{item.agent_name}</b><small>{item.task_title}</small></div>)}</div>}

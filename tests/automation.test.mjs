@@ -41,6 +41,12 @@ test('grading, essay feedback, extraction and priorities work locally', () => {
   assert.match(automation.prioritizeTasks('مراجعة كلمات\nامتحان الأسبوع\nتدريب قراءة').output, /امتحان الأسبوع/);
 });
 
+test('question generation changes the selected key term and options on subsequent runs', () => {
+  const first = automation.generatePractice('Photosynthesis is the process by which green plants convert sunlight into chemical energy. The water cycle describes how water evaporates, condenses, and falls as rain.', 'third_secondary', 0);
+  const second = automation.generatePractice('Photosynthesis is the process by which green plants convert sunlight into chemical energy. The water cycle describes how water evaporates, condenses, and falls as rain.', 'third_secondary', 1);
+  assert.notDeepEqual(first, second);
+});
+
 test('cumulative plan and five daily improvement agents are available', () => {
   assert.match(automation.cumulativePlan('third_secondary').title, /7 أيام/);
   const daily = automation.dailyImprovement(new Date('2026-12-17T00:00:00Z'));

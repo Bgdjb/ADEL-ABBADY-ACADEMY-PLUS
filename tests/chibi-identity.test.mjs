@@ -27,6 +27,13 @@ test('skill selector is restored with reading, grammar, speaking and El Abbady p
   assert.doesNotMatch(app, /AcademyShowcase/);
 });
 
+test('student navigation removes overview and language skills while adding notes', () => {
+  assert.match(app, /\['notes','الملاحظات',PenLine\]/);
+  assert.match(app, /overviewIndex=nav\.findIndex/);
+  assert.doesNotMatch(app, /\['skills','مهارات اللغة الإنجليزية',Brain\]/);
+  assert.match(app, /<AcademyNotes studentId=\{profile\.id\}/);
+});
+
 test('mission avatars use the same chibi identity', () => {
   assert.match(app, /<ChibiHeroIcon index=\{indexes\[hero\]\?\?30\}/);
   assert.match(app, /web:4,tech:0,shield:1,speed:31,detective:5,mystic:7,thunder:2,cosmic:30/);

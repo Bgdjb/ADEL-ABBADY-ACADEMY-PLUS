@@ -20,8 +20,8 @@ export function simplifyText(text: string, audience: 'teacher' | 'student'): Aut
   };
 }
 
-export function generatePractice(text: string, grade?: string): AutomationResult {
-  const drafts = generateQuestionDrafts(text, '', 'mixed', grade);
+export function generatePractice(text: string, grade?: string, seed = 0): AutomationResult {
+  const drafts = generateQuestionDrafts(text, '', 'mixed', grade, seed);
   return {
     title: 'أسئلة مخصصة للمرحلة',
     output: drafts.slice(0, 6).map((draft, index) => `${index + 1}. ${draft.prompt}\nالإجابة: ${draft.answer}${draft.options.length ? `\nالاختيارات: ${draft.options.join(' | ')}` : ''}\nالتعليل: ${draft.explanation}`).join('\n\n') || 'اكتب محتوى الدرس لتوليد الأسئلة.',

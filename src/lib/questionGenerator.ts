@@ -62,7 +62,7 @@ function shuffled<T>(values: T[], seed: number): T[] {
   }).map((item) => item.value);
 }
 
-export function generateQuestionDrafts(text: string, answerText = '', mode: QuestionGenerationMode = 'mixed', grade?: string): GeneratedDraft[] {
+export function generateQuestionDrafts(text: string, answerText = '', mode: QuestionGenerationMode = 'mixed', grade?: string, seed = 0): GeneratedDraft[] {
   const profile = gradeProfiles[grade || ''] || { difficulty: 2, skill: 'reading', label: 'المرحلة المحددة' };
   const sourceSentences = sentences(text);
   const vocabulary = terms(text);
@@ -71,7 +71,7 @@ export function generateQuestionDrafts(text: string, answerText = '', mode: Ques
   return sourceSentences.map((sentence, index) => {
     const questionType: GeneratedQuestionType = mode === 'mixed' ? (index % 2 === 0 ? 'mcq' : 'short_answer') : mode;
     const candidates = vocabulary.filter((term) => sentence.toLowerCase().includes(term.toLowerCase()));
-    const keyTerm = candidates[0] || vocabulary[index % Math.max(1, vocabulary.length)] || '';
+    const keyTerm = candidates[seed % Math.max(1, candidates.length)] || vocabulary[index % Math.max(1, vocabulary.length)] || '';
     const suppliedAnswer = suppliedAnswers[index] || '';
     const answer = suppliedAnswer || keyTerm;
     const prompt = keyTerm && sentence.toLowerCase().includes(keyTerm.toLowerCase())
@@ -92,7 +92,7 @@ export function generateQuestionDrafts(text: string, answerText = '', mode: Ques
 
     const distractors = vocabulary.filter((term) => term.toLowerCase() !== answer.toLowerCase() && term.toLowerCase() !== keyTerm.toLowerCase());
     const fallbacks = ['True', 'False', 'All of the above', 'None of the above'].filter((term) => term.toLowerCase() !== answer.toLowerCase());
-    const options = shuffled([answer, ...distractors.slice(0, 3), ...fallbacks.slice(0, Math.max(0, 3 - distractors.length))], index + 1).slice(0, 4);
+    const options = shuffled([answer, ...distractors.slice(0, 3), ...fallbacks.slice(0, Math.max(0, 3 - distractors.length))], index + 1 + seed).slice(0, 4);
     if (!options.some((option) => option.toLowerCase() === answer.toLowerCase()) && answer) options[0] = answer;
 
     return {
