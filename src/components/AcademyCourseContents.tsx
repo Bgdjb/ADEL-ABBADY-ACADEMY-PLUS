@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { gateStateFor } from '../lib/courseGate';
 
 type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null };
 type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean };
@@ -74,6 +75,16 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
 
   const gradeCourses = studentGrade ? courses.filter((item) => !item.grade_level || item.grade_level === studentGrade) : courses;
 
+  // كل كورس منفصل: بنحسب حالة القفل لكل كورس حسب اللي قبله في الترتيب
+  const gates = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof gateStateFor>>();
+    courses.forEach((item, index) => {
+      map.set(item.id, gateStateFor(item.id, courses.slice(0, index).map((row) => row.id)));
+    });
+    return map;
+  }, [courses]);
+  const currentGate = course ? gates.get(course.id) : null;
+
   return (
     <div className="academy-course-contents" dir="rtl">
       <header className="cc-head">
@@ -102,7 +113,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
               <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
                 {courses.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.title}{item.grade_level ? ` — ${item.grade_level}` : ''}
+                    {gates.get(item.id)?.locked ? '🔒 ' : gates.get(item.id)?.passed ? '✅ ' : ''}{item.title}{item.grade_level ? ` — ${item.grade_level}` : ''}
                   </option>
                 ))}
               </select>
@@ -110,7 +121,18 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
             {studentGrade && gradeCourses.length > 0 && <span className="cc-pill">🎯 كورسات صفك ({gradeCourses.length})</span>}
           </div>
 
-          {course && (
+          {course && currentGate?.locked && (
+            <section className="cc-gate" aria-live="polite">
+              <b>🔒 الكورس ده مقفول لسه</b>
+              <p>{currentGate.reason}</p>
+              <div className="cc-gate-actions">
+                <button type="button" className="primary" onClick={() => onNavigate?.('my-assignments')}>📝 سلّم الواجب</button>
+                <button type="button" className="ws-action" onClick={() => onNavigate?.('exams')}>🧠 امتحن الكورس اللي قبله</button>
+              </div>
+            </section>
+          )}
+
+          {course && !currentGate?.locked && (
             <>
               <section className="cc-summary">
                 <div><b>{course.title}</b><small>{course.description || 'كورس إنجليزي من أكاديمية العادل'}</small></div>

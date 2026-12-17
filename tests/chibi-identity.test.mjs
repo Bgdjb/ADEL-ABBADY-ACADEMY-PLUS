@@ -70,6 +70,6 @@ test('menu shows the rotating hero roster and course creation continues into con
   for (const hero of ['hero-team.jpg', 'ironman-hero.jpg', 'batman-hero.jpg', 'deadpool-hero.jpg']) {
     assert.ok(app.includes(hero), 'menu hero artwork missing: ' + hero);
   }
-  assert.match(app, /setTab\('studio'\);setMessage\('تم إنشاء الكورس كمسودة\. كمل الآن الوحدات والفيديو وملفات PDF والمرفقات والواجبات والامتحانات ونماذج الإجابة\.'\)/);
+  assert.match(app, /setTab\('studio'\);setMessage\('✅ الكورس اتنشر والوصف والملفات اتكتبوا تلقائيًا\./);
   assert.match(app, /course-create-next/);
 });
