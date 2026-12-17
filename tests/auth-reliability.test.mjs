@@ -22,16 +22,18 @@ test('public navigation exposes learning pages but excludes private account and 
   assert.match(app, /تقدر تبدأ التعلّم والتدريب المتاح مباشرةً، بدون حساب/);
 });
 
-test('account header exposes the signed-in identity and local sign-out action', () => {
+test('account header exposes the signed-in identity and sign-out moved to the sidebar bottom', () => {
   assert.match(app, /profile\?\.full_name\|\|"زائر الأكاديمية"/);
-  assert.match(app, /className="account-logout" onClick=\{signout\}/);
+  // الخروج بقى في آخر القوائم تحت مش فوق
+  assert.equal(/className="account-logout"/.test(app), false);
+  assert.match(app, /className="sidebar-logout-full" onClick=\{signout\}/);
   assert.match(app, /auth\.signOut\(\{scope:'local'\}\)/);
   assert.match(app, /className="account-login" onClick=\{\(\)=>setAuthOpen\(true\)\}/);
 });
 
 test('mobile account panel keeps sign-out available when the topbar profile is hidden', () => {
   assert.match(app, /className="sidebar-account"/);
-  assert.match(app, /className="sidebar-logout" onClick=\{signout\}/);
+  assert.match(app, /className="sidebar-logout-full" onClick=\{signout\}/);
 });
 
 test('signup blocks duplicate form submissions while a request is in flight', () => {

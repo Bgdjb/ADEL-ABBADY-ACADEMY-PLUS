@@ -69,7 +69,7 @@ test('pass24: a stale release cannot leave a section stuck', () => {
   assert.match(main, /vite:preloadError/);
   assert.match(main, /adel-chunk-recovery/);
   assert.match(lazyAcademy, /window\.location\.reload\(\)/);
-  assert.match(sw, /adel-academy-shell-v73/);
+  assert.match(sw, /adel-academy-shell-v74/);
   assert.ok(!sw.includes('adel-academy-shell-v58'));
 });
 

@@ -38,11 +38,19 @@ export default function AcademyDailyAIStudio({supabase}:Props){
   try{
    const r=await supabase.functions.invoke('academy-ai-chat',{body:{agentId:'qa',message:'اختبار سريع: اكتب كلمة «جاهز» فقط.'}});
    if(r.data?.answer){setKeyCheck('✅ المفتاح شغال والرد وصل من Gemini: '+String(r.data.answer).slice(0,140));return;}
-   const status=Number((r.error as any)?.context?.status||0);
-   if(status===503){setKeyCheck('⚠️ الدالة شغالة لكن مفتاح GEMINI_API_KEY مش متسطب في Supabase Secrets.');return;}
-   if(status===502){setKeyCheck('❌ المفتاح موجود لكن جوجل رفضته — اتأكد إنه مفتاح Gemini صالح ومش متلغي، وبعدها اعمل تحديث.');return;}
+   const context:any=(r.error as any)?.context;
+   const status=Number(context?.status||0);
+   let payload:any=r.data||null;
+   if(!payload&&context&&typeof context.json==='function'){try{payload=await context.clone().json()}catch{payload=null}}
+   const reason=String(payload?.error||'').trim();
+   if(status===503){setKeyCheck('⚠️ '+(reason||'مفتاح GEMINI_API_KEY مش متسطب في Supabase Secrets.'));return;}
+   if(status===502){
+    const tried=Array.isArray(payload?.diagnostics?.attempts)?payload.diagnostics.attempts.map((a:any)=>a.model+' ('+a.status+')').join(' · '):'';
+    setKeyCheck('❌ '+(reason||'جوجل رفضت الطلب.')+(payload?.providerStatus?' [كود '+payload.providerStatus+']':'')+(tried?' — جرّبت: '+tried:''));
+    return;
+   }
    if(status===401){setKeyCheck('🔑 محتاج تسجيل دخول تاني عشان نختبر المفتاح.');return;}
-   setKeyCheck('⚠️ رد غير متوقع (كود '+status+'): '+JSON.stringify(r.data||r.error).slice(0,160));
+   setKeyCheck('⚠️ رد غير متوقع (كود '+status+'): '+(reason||JSON.stringify(payload||r.error).slice(0,160)));
   }catch(e){
    setKeyCheck('❌ تعذر الاتصال بالدالة: '+(e instanceof Error?e.message:'خطأ غير معروف'));
   }

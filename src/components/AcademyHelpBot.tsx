@@ -198,12 +198,15 @@ export default function AcademyHelpBot({ role, onNavigate, supabase, userId }: P
           pageKey: new URLSearchParams(window.location.search).get('tab') || 'overview',
         },
       });
-      const answer = typeof result.data?.answer === 'string' ? result.data.answer.trim() : '';
-      const needsHuman = result.data?.needsHuman === true || result.data?.escalate === true;
+      let payload:any=result.data||null;
+      const context:any=(result.error as any)?.context;
+      if(!payload&&context&&typeof context.json==='function'){try{payload=await context.clone().json()}catch{payload=null}}
+      const answer = typeof payload?.answer === 'string' ? payload.answer.trim() : '';
+      const needsHuman = payload?.needsHuman === true || payload?.escalate === true;
       if (!result.error && answer && !needsHuman) {
         setChatMessages([...next, { role: 'model', text: answer }]);
       } else {
-        const reason = result.data?.error || result.error?.message || (needsHuman ? 'المساعد طلب مراجعة بشرية.' : 'لم يصل رد صالح من المساعد.');
+        const reason = payload?.error || result.error?.message || (needsHuman ? 'المساعد طلب مراجعة بشرية.' : 'لم يصل رد صالح من المساعد.');
         // الرد التوليدي ممكن يكون مش متاح — لكن المساعد مايسيبش الطالب في نص الطريق:
         // بنجيب إجابة من مكتبة المساعدة المحلية الأول، وبعدها نفتح بلاغ لو لزم.
         const localDiagnosis = !needsHuman ? diagnoseSupportMessage(message) : null;
