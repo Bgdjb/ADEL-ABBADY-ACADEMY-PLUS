@@ -4,6 +4,7 @@ import { FileText, ListChecks, Pencil, Plus, Save, Trash2, Video, Wand2 } from '
 import { craftCourseDescription, craftCourseTagline, craftLessonDescription, craftQualityNotes, craftTranscriptStub, parseLessonLink } from '../lib/smartCourse';
 import { cycleIdentity } from '../lib/courseIdentity';
 import { parseExamQuestions } from './AcademyCourseWizard';
+import { craftCoursePrompt, craftLessonPrompt, craftRichDescription } from '../lib/smartCourse';
 
 /**
  * تعديل الكورس من جوّه الكورس ✏️
@@ -29,6 +30,8 @@ type Question = { id: string; prompt: string; options?: unknown; skill?: string 
 
 export default function AcademyCourseEditor({ supabase, courseId, profileId, onMessage, onError, onChanged, onDeleted }: Props) {
   const [open, setOpen] = useState(false);
+  const [promptLesson, setPromptLesson] = useState('');
+  const [showPrompt, setShowPrompt] = useState(false);
   const [tab, setTab] = useState<'videos' | 'files' | 'assignment' | 'exam' | 'course'>('videos');
   const [units, setUnits] = useState<Unit[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -357,6 +360,47 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
                 <button type="button" className="ws-action" onClick={() => { setTab('videos'); }}>🎬 ضيف فيديو</button>
                 <button type="button" className="ws-action" onClick={() => { setTab('files'); }}>📄 ضيف ملف</button>
               </div>
+              <div className="cce-prompts">
+                <b><Wand2 size={14} /> 🧠 مساعد الكتابة — برومبت جاهز تنسخه لأي ذكاء اصطناعي</b>
+                <label>اسم الدرس اللي عايز برومبت له
+                  <input value={promptLesson} onChange={(event) => setPromptLesson(event.target.value)} placeholder="مثال: Present Perfect — الوحدة التانية" />
+                </label>
+                <div className="cce-row">
+                  <button type="button" className="ws-action" onClick={() => { setShowPrompt(true); }}>
+                    🧾 برومبت درس كامل
+                  </button>
+                  <button
+                    type="button"
+                    className="ws-action"
+                    onClick={async () => {
+                      const text = craftCoursePrompt('كورس الأكاديمية', null);
+                      try { await navigator.clipboard.writeText(text); onMessage('📋 برومبت الكورس الكامل اتنسخ.'); } catch { setShowPrompt(true); }
+                    }}
+                  >
+                    📚 برومبت كورس كامل
+                  </button>
+                  <button
+                    type="button"
+                    className="ws-action"
+                    onClick={() => {
+                      const text = craftRichDescription({ title: promptLesson || 'الكورس' });
+                      onMessage('✨ وصف غني اتولّد — الصقه في «تعديل كل حاجة» → الوصف.');
+                      void navigator.clipboard?.writeText(text);
+                    }}
+                  >
+                    ✨ وصف غني
+                  </button>
+                </div>
+                {showPrompt && (
+                  <textarea
+                    rows={9}
+                    readOnly
+                    value={craftLessonPrompt(promptLesson || 'الدرس', 'كورس الأكاديمية', null)}
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                )}
+              </div>
+
               <details className="cce-help">
                 <summary>عايز تعدّل الاسم والوصف والسعر أو تحذف الكورس؟</summary>
                 <p>من «إدارة الكورسات» تقدر تعدّل كل حاجة في الكورس (الاسم، الوصف، السنة، المادة، السعر، النشر) وتحذفه نهائي — والفيديوهات والملفات والواجب والامتحان بتتعدل من هنا على طول.</p>

@@ -11,7 +11,7 @@ import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTu
 import type { Chapter } from './AcademyYouTubePlayer';
 import AcademyCourseEditor from './AcademyCourseEditor';
 
-type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null };
+type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null; price_egp?: number | null; sale_price_egp?: number | null };
 type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean };
 type Unit = { id: string; course_id: string; title: string };
 type Assignment = { id: string; course_id: string; title: string; due_at?: string | null; max_score?: number | null };
@@ -39,22 +39,32 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
         return;
       }
       setLoading(true);
-      const [courseResult, unitResult, lessonResult, assignmentResult, resourceResult] = await Promise.all([
-        supabase.from('courses').select('id,title,grade_level,published,description').eq('published', true).order('created_at', { ascending: false }).limit(200),
+      let [courseResult, unitResult, lessonResult, assignmentResult, resourceResult] = await Promise.all([
+        supabase.from('courses').select('id,title,grade_level,published,description,price_egp,sale_price_egp').eq('published', true).order('created_at', { ascending: false }).limit(200),
         supabase.from('course_units').select('id,course_id,title').limit(500),
         supabase.from('lessons').select('id,unit_id,title,lesson_type,media_path,published').eq('published', true).limit(500),
         supabase.from('assignments').select('id,course_id,title,due_at,max_score').limit(300),
         supabase.from('course_resources').select('id,course_id,title,resource_type,external_url,storage_path').limit(500),
       ]);
       if (!alive) return;
-      const list = (courseResult.data || []) as Course[];
+      let list = (courseResult.data || []) as Course[];
+      // الكورس اللي الطالب داس عليه لازم يفتح: لو مش ظاهر في القائمة (مسودة أو محتاج صلاحية) بنجيبه لوحده
+      if (focusCourseId && !list.some((row) => row.id === focusCourseId)) {
+        const single = await supabase.from('courses').select('id,title,grade_level,published,description,price_egp,sale_price_egp').eq('id', focusCourseId).maybeSingle();
+        if (single.data) {
+          list = [single.data as Course, ...list];
+          setNote('ℹ️ الكورس ده لسه مش منشور للطلاب — إنت شايفه لأنك صاحب الصلاحية.');
+        } else {
+          setNote('مش لاقي الكورس ده — ممكن اتحذف أو اتغيّر رابطه.');
+        }
+      }
       setCourses(list);
       setUnits((unitResult.data || []) as Unit[]);
       setLessons((lessonResult.data || []) as Lesson[]);
       setAssignments((assignmentResult.data || []) as Assignment[]);
       setResources((resourceResult.data || []) as Resource[]);
       const forGrade = studentGrade ? list.filter((course) => !course.grade_level || course.grade_level === studentGrade) : list;
-      setCourseId((current) => current || forGrade[0]?.id || list[0]?.id || '');
+      setCourseId((current) => (focusCourseId && list.some((row) => row.id === focusCourseId) ? focusCourseId : current || forGrade[0]?.id || list[0]?.id || ''));
       if (courseResult.error) setNote('مش قادرين نحمّل الكورسات دلوقتي: ' + courseResult.error.message);
       setLoading(false);
     }
@@ -62,7 +72,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     return () => {
       alive = false;
     };
-  }, [supabase, studentGrade, reloadToken]);
+  }, [supabase, studentGrade, reloadToken, focusCourseId]);
 
   const course = useMemo(() => courses.find((item) => item.id === courseId) || null, [courses, courseId]);
   const identity = useMemo(() => identityFor(course || { title: 'كورس الأكاديمية' }), [course?.id, course?.title, (course as { subject?: string } | null)?.subject]);
@@ -75,11 +85,25 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     async function checkEnrollment() {
       if (!supabase || !studentId || !courseId) { setEnrolled(null); return; }
       const { data, error } = await supabase.from('enrollments').select('id,status').eq('course_id', courseId).eq('student_id', studentId).maybeSingle();
-      if (alive) setEnrolled(error ? null : Boolean(data && data.status === 'active'));
+      if (!alive) return;
+      if (error) { setEnrolled(null); return; }
+      if (data) { setEnrolled(data.status === 'active'); return; }
+      // الطالب مش محتاج خطوة زيادة: الكورس المجاني بيسجّله تلقائيًا أول ما يفتحه
+      const chosen = courses.find((row) => row.id === courseId);
+      const payable = Number(chosen?.sale_price_egp ?? chosen?.price_egp ?? 0) || 0;
+      if (!chosen?.published || payable > 0) { setEnrolled(false); return; }
+      setEnrolled(false);
+      const created = await supabase.from('enrollments').insert({ course_id: courseId, student_id: studentId, status: 'active' });
+      if (!alive) return;
+      if (!created.error) {
+        setEnrolled(true);
+        setNote('✅ سجّلناك في الكورس تلقائيًا — ابدأ من أول فيديو.');
+        onMessage?.('تم تسجيلك في الكورس تلقائيًا ✅');
+      }
     }
     void checkEnrollment();
     return () => { alive = false; };
-  }, [supabase, studentId, courseId]);
+  }, [supabase, studentId, courseId, courses]);
 
   const storedChapters = (lessonId?: string): Chapter[] => {
     if (!lessonId) return [];
@@ -142,6 +166,27 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     });
     return map;
   }, [courses]);
+  // تقسيم الملفات لمجموعات واضحة: PDF لوحده، والمرفقات، والروابط، والصوت
+  const fileSegments = useMemo(() => {
+    const buckets: Record<string, { key: string; icon: string; label: string; items: { id: string; title: string; url?: string | null; kind: string }[] }> = {
+      pdf: { key: 'pdf', icon: '📄', label: 'ملفات PDF', items: [] },
+      audio: { key: 'audio', icon: '🎧', label: 'ملفات صوت', items: [] },
+      image: { key: 'image', icon: '🖼️', label: 'صور ومرفقات', items: [] },
+      link: { key: 'link', icon: '🔗', label: 'روابط خارجية', items: [] },
+    };
+    data.courseResources.forEach((item) => {
+      const kind = item.resource_type || (/\.pdf(\?|$)/i.test(item.storage_path || item.external_url || '') ? 'pdf' : 'link');
+      const bucket = kind === 'pdf' ? buckets.pdf : kind === 'audio' ? buckets.audio : kind === 'image' || kind === 'document' ? buckets.image : buckets.link;
+      bucket.items.push({ id: item.id, title: item.title, url: item.external_url, kind: KIND_LABEL[kind] || 'مرفق' });
+    });
+    data.files.forEach((lesson) => {
+      const isPdf = /\.pdf(\?|$)/i.test(lesson.media_path || '');
+      const bucket = isPdf ? buckets.pdf : buckets.image;
+      bucket.items.push({ id: `file-${lesson.id}`, title: lesson.title, url: lesson.media_path, kind: isPdf ? 'PDF' : 'ملف' });
+    });
+    return Object.values(buckets).filter((bucket) => bucket.items.length > 0);
+  }, [data.courseResources, data.files]);
+
   const currentGate = course ? gates.get(course.id) : null;
 
   return (
@@ -301,20 +346,21 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                 <section className="cc-panel">
                   <b>📄 ملفات وPDF</b>
                   {data.courseResources.length === 0 && data.files.length === 0 ? <p className="cc-empty">مفيش ملفات على الكورس.</p> : (
-                    <ul>
-                      {data.courseResources.map((item) => (
-                        <li key={item.id}>
-                          <span>{item.title}</span>
-                          {item.external_url ? <a href={item.external_url} target="_blank" rel="noreferrer">{KIND_LABEL[item.resource_type || 'link'] || 'فتح'} ↗</a> : <em>{KIND_LABEL[item.resource_type || ''] || 'مرفق'}</em>}
-                        </li>
+                    <div className="cc-segments">
+                      {fileSegments.map((segment) => (
+                        <div className="cc-segment" key={segment.key}>
+                          <h4>{segment.icon} {segment.label} <small>{segment.items.length}</small></h4>
+                          <ul>
+                            {segment.items.map((item) => (
+                              <li key={item.id}>
+                                <span>{item.title}</span>
+                                {item.url ? <a href={item.url} target="_blank" rel="noreferrer">افتح ↗</a> : <em>{item.kind}</em>}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
-                      {data.files.map((lesson) => (
-                        <li key={`file-${lesson.id}`}>
-                          <span>{lesson.title}</span>
-                          <em>{/\.pdf(\?|$)/i.test(lesson.media_path || '') ? 'PDF' : 'ملف'}</em>
-                        </li>
-                      ))}
-                    </ul>
+                    </div>
                   )}
                 </section>
 

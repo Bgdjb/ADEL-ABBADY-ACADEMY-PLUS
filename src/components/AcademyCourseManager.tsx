@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Check, Pencil, Plus, RefreshCw, Rocket, Save, Trash2, Wand2, X } from 'lucide-react';
 import CourseCoverArt from './CourseCoverArt';
-import { craftCourseDescription, craftCourseTagline, smartCourseDefaults } from '../lib/smartCourse';
+import { craftRichDescription, smartCourseDefaults } from '../lib/smartCourse';
 import { cycleIdentity, identityForCourse } from '../lib/courseIdentity';
 
 type Course = {
@@ -90,7 +90,7 @@ export default function AcademyCourseManager({ supabase, profileId, role, onMess
     const auto = smartCourseDefaults(title);
     setDraft((current) => ({
       ...current,
-      description: craftCourseDescription({ title, gradeLevel: YEARS.find(([key]) => key === (current.school_year || auto.schoolYear))?.[1] || '', subject: current.subject || auto.subject }) + '\n\n' + craftCourseTagline(title),
+      description: craftRichDescription({ title, gradeLevel: YEARS.find(([key]) => key === (current.school_year || auto.schoolYear))?.[1] || '', subject: current.subject || auto.subject }),
       school_year: current.school_year || auto.schoolYear,
       education_stage: current.education_stage || auto.educationStage,
       subject: current.subject || auto.subject,
