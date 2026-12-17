@@ -18,6 +18,9 @@ const steps: Record<Role, Step[]> = {
     { icon: Medal, title: '🥇 افتح شهادة القائد', desc: 'حقق الدرجة الكاملة في اختبار أو واجب، وستظهر شهادتك تلقائيًا ضمن إنجازاتك.', tab: 'achievements', action: 'شهاداتي وإنجازاتي', color: 'violet' },
   ],
   teacher: [
+    { icon: PlayCircle, title: '🧪 معمل الكورس — كورس كامل في ٥ خطوات', desc: 'اسم الكورس → لينكات الفيديو → الـPDF والمرفقات → الواجب + نموذج إجابته → الامتحان + نموذج إجابته. الوصف والهوية والفصول والترجمة وملف الجودة والتصحيح كله تلقائي.', tab: 'course-wizard', action: 'افتح المعمل', color: 'violet' },
+    { icon: ClipboardCheck, title: '🛠️ عدّل أي حاجة في أي كورس', desc: 'من «إدارة الكورسات»: الاسم والوصف والسنة والمادة والسعر والنشر، هوية وغلاف جديد، وحذف الكورس.', tab: 'course-manager', action: 'إدارة الكورسات', color: 'blue' },
+    { icon: Bot, title: '🔑 تشغيل المساعد التوليدي (Gemini)', desc: 'Supabase → Project uveqlrnxtbohsyvwsikh → Edge Functions → Secrets → أضف اسم GEMINI_API_KEY والقيمة من aistudio.google.com. باقي الأدوات شغالة بدون مفتاح.', tab: 'daily-ai', action: 'استوديو المساعدين', color: 'violet' },
     { icon: BookOpen, title: '📚 أنشئ الكورس', desc: 'أنشئ الكورس كمسودة، ثم أضف الوحدات والدروس وحدد السعر قبل النشر.', tab: 'courses', action: 'إدارة الكورسات', color: 'blue' },
     { icon: UploadCloud, title: '📂 ارفع الكتب والملفات', desc: 'من مكتبة المحتوى والملفات أضف PDF أو رابط Drive واربط المورد بالكورس والدرس المناسب.', tab: 'library', action: 'إدارة المكتبة', color: 'green' },
     { icon: ClipboardCheck, title: '🧪 جهّز التقييم', desc: 'أنشئ الواجبات والأسئلة، وراجع الإجابات قبل اعتماد الدرجات.', tab: 'question-bank', action: 'بنك الأسئلة', color: 'orange' },
