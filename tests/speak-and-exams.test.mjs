@@ -24,7 +24,7 @@ test('the speaking lab scores keyword coverage instead of faking accuracy', () =
 });
 
 test('the exam bank grades ten questions, keeps attempts and offers a certificate', () => {
-  assert.match(app, /\{tab==='exam-bank'&&<AcademyExamBank studentName=\{profile\?\.full_name\}\/>\}/);
+  assert.match(app, /\{tab==='exam-bank'&&<AcademyExamBank studentName=\{profile\?\.full_name\} supabase=\{supabase\}\/>\}/);
   assert.match(examBank, /const EXAM_SIZE = 10/);
   assert.match(examBank, /const PASS = 60/);
   assert.match(examBank, /localStorage\.setItem\(ATTEMPTS_KEY/);
