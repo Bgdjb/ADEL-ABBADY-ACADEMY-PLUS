@@ -6100,3 +6100,6 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .app[data-theme="dark"] .cc-notes{background:#0f2029;border-color:#1f5e57}
 .app[data-theme="dark"] .cc-notes b{color:#9deee2}
 .app[data-theme="dark"] .cc-notes li{background:#12233c;border-color:#243a56;color:#d7e8fb}
+.daily-ai-keycheck{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px}
+.daily-ai-keyresult{font-size:11.5px;font-weight:800;color:#0c6157;background:#e9f8f4;border:1px solid #bfe6dc;border-radius:10px;padding:6px 10px;line-height:1.7}
+.app[data-theme="dark"] .daily-ai-keyresult{background:#0f2e34;border-color:#1f5e57;color:#9deee2}
