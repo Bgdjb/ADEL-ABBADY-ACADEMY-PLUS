@@ -2,6 +2,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {BookOpen,Brain,CheckCircle2,Clock,Loader2,RotateCcw,Sparkles,Target,Volume2,WandSparkles,Zap} from 'lucide-react';
 import {SKILL_META,generateQuestions,type GeneratedQuestion,type SkillId} from '../lib/aiPractice';
 import type {WordLevel} from '../data/academyDictionary';
+import {speak} from '../lib/speech';
 
 type Round={skill:string;prompt:string;options:string[];answer:number;why:string;level?:WordLevel;speak?:string;context?:string};
 
@@ -86,13 +87,7 @@ export default function PracticeLab({initialSkill='all'}:{initialSkill?:SkillId|
   if(index>=total-1){setFinished(true);return}
   setIndex(i=>i+1);setChoice(null);setAssistantOpen(false);
  }
- function speak(text?:string){
-  if(!text||typeof window==='undefined'||!('speechSynthesis' in window))return;
-  const utter=new SpeechSynthesisUtterance(text);
-  utter.lang='en-US';utter.rate=.9;
-  window.speechSynthesis.cancel();window.speechSynthesis.speak(utter);
- }
-
+ 
  useEffect(()=>{
   if(!sprint||finished)return;
   tick.current=window.setInterval(()=>setSeconds(s=>{

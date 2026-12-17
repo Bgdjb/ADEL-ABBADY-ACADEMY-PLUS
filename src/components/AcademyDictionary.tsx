@@ -1,18 +1,13 @@
 import {useEffect,useMemo,useState} from 'react';
 import {BookOpen,Check,Search,Sparkles,Star,Trash2,Volume2,X} from 'lucide-react';
 import {dictionaryWords,dictionaryLevels,dictionaryThemes,searchDictionary,themeLabel,themeLabelEmoji,wordOfTheDay,type DictWord,type WordLevel} from '../data/academyDictionary';
+import {speak} from '../lib/speech';
 
 type Props={onNavigate?:(tab:string)=>void};
 const STORAGE_KEY='adel-saved-words-v1';
 
 function loadSaved():string[]{
  try{const raw=localStorage.getItem(STORAGE_KEY);const parsed=raw?JSON.parse(raw):[];return Array.isArray(parsed)?parsed.filter((w:any)=>typeof w==='string'):[]}catch{return[]}
-}
-function speak(text:string){
- if(typeof window==='undefined'||!('speechSynthesis' in window))return;
- const utter=new SpeechSynthesisUtterance(text);
- utter.lang='en-US';utter.rate=.9;
- window.speechSynthesis.cancel();window.speechSynthesis.speak(utter);
 }
 
 export default function AcademyDictionary({onNavigate}:Props){

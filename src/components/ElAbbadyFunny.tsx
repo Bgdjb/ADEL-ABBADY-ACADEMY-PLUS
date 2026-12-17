@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {ArrowLeft,BookOpen,Brain,CheckCircle2,Cloud,CloudOff,ExternalLink,Gamepad2,RefreshCw,RotateCcw,Sparkles,Star,Trophy,Volume2,WifiOff,X,Zap} from 'lucide-react';
 import {dictionaryWords,themeLabelEmoji,type DictWord} from '../data/academyDictionary';
+import {speak} from '../lib/speech';
 
 type Props={profile?:{id:string}|null;supabase?:SupabaseClient|null;onNavigate?:(tab:string)=>void};
 type Word={en:string;ar:string;group:string;status?:string;reviews?:number;[key:string]:unknown};
@@ -20,11 +21,6 @@ function normalizePayload(value:any):Payload{
 function key(userId?:string){return `adel-funny-v2-${userId||'guest'}`}
 function readLocal(userId?:string):Payload{
  try{const raw=localStorage.getItem(key(userId));return raw?normalizePayload(JSON.parse(raw)):emptyPayload}catch{return emptyPayload}
-}
-function speak(text:string){
- if(typeof window==='undefined'||!('speechSynthesis' in window))return;
- const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;
- window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
 }
 function shuffle<T>(list:T[]):T[]{
  const copy=[...list];

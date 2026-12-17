@@ -4293,3 +4293,100 @@ html[data-visual-style="comic"] .fantasy-market-card.picked{background:#0e2b33;b
   .fantasy-squad-bar b{font-size:13px}
   .fantasy-market{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 }
+
+/* ============================================================
+   AI TOOLKIT — guaranteed readable in every theme + new art
+   ============================================================ */
+
+/* --- default / dark / comic: dark surfaces, light text (forced) --- */
+html body .app .sai-hero{background:linear-gradient(120deg,#1b1240,#3b1f63 58%,#0f4f5a)!important;color:#fff!important;border:1px solid #ffffff1f!important}
+html body .app .sai-hero h2{color:#ffffff!important}
+html body .app .sai-hero p{color:#ddd6f3!important}
+html body .app .sai-hero .eyebrow{color:#a5f3ea!important}
+html body .app .sai-hero-badge{background:#ffffff16!important;border:1px solid #ffffff2e!important}
+html body .app .sai-hero-badge b{color:#f5d997!important}
+html body .app .sai-hero-badge span{color:#d6cdec!important}
+html body .app .sai-card{background:#ffffff!important;border:1px solid #e3ebf3!important}
+html body .app .sai-card b{color:#0b1220!important}
+html body .app .sai-card small{color:#4d5f78!important}
+html body .app .sai-panel{background:#ffffff!important;border:1px solid #e3ebf3!important}
+html body .app .sai-panel h3{color:#0b1220!important}
+html body .app .sai-muted{color:#5a6b84!important}
+html body .app .sai-summary li{color:#26374f!important}
+html body .app .sai-level-grid b{color:#0b1220!important}
+html body .app .sai-level-grid small{color:#5a6b84!important}
+
+/* --- comic (dark canvas): the cards become dark panels, text turns white --- */
+html[data-visual-style="comic"] body .app .sai-card,
+html[data-visual-style="comic"] body .app .sai-panel{background:#0f2036!important;border-color:#2b4257!important}
+html[data-visual-style="comic"] body .app .sai-card b,
+html[data-visual-style="comic"] body .app .sai-panel h3,
+html[data-visual-style="comic"] body .app .sai-level-grid b,
+html[data-visual-style="comic"] body .app .sai-fixed{color:#ffffff!important}
+html[data-visual-style="comic"] body .app .sai-card small,
+html[data-visual-style="comic"] body .app .sai-summary li,
+html[data-visual-style="comic"] body .app .sai-muted,
+html[data-visual-style="comic"] body .app .sai-level-grid small{color:#b7c7da!important}
+html[data-visual-style="comic"] body .app .sai-panel textarea{background:#0b1a2c!important;color:#eaf2ff!important;border-color:#2b4257!important}
+
+/* --- light theme: flip every surface to light with dark ink --- */
+html body .app[data-theme="light"] .sai-hero{background:linear-gradient(120deg,#eef3ff,#f7f0ff 58%,#e9faf6)!important;color:#0b1220!important;border:1px solid #d9e3f5!important}
+html body .app[data-theme="light"] .sai-hero h2{color:#1b1240!important}
+html body .app[data-theme="light"] .sai-hero p{color:#3f4463!important}
+html body .app[data-theme="light"] .sai-hero .eyebrow{color:#6d28d9!important}
+html body .app[data-theme="light"] .sai-hero-badge{background:#ffffff!important;border:1px solid #ddd2f7!important}
+html body .app[data-theme="light"] .sai-hero-badge b{color:#4c1d95!important}
+html body .app[data-theme="light"] .sai-hero-badge span{color:#5b5f7d!important}
+html body .app[data-theme="light"] .sai-card{background:#ffffff!important;border-color:#e1e9f5!important}
+html body .app[data-theme="light"] .sai-card b{color:#10203a!important}
+html body .app[data-theme="light"] .sai-card small{color:#4d5f78!important}
+html body .app[data-theme="light"] .sai-panel{background:#ffffff!important;border-color:#e1e9f5!important}
+html body .app[data-theme="light"] .sai-panel h3{color:#10203a!important}
+html body .app[data-theme="light"] .sai-panel textarea{background:#f8fbff!important;color:#10203a!important;border-color:#d7e3f1!important}
+html body .app[data-theme="light"] .topbar h2{color:#10203a!important}
+html body .app[data-theme="light"] .topbar .eyebrow{color:#0e7d76!important}
+
+/* --- new artwork + widgets --- */
+.sai-hero-strip{display:flex;gap:7px;margin-top:11px}
+.sai-hero-strip img{width:46px;height:46px;object-fit:cover;object-position:center 26%;border-radius:12px;border:2px solid #ffffff55;box-shadow:0 8px 18px #0004;transition:transform .2s}
+.sai-hero-strip img:hover{transform:translateY(-3px) scale(1.06)}
+.sai-card{position:relative;overflow:hidden}
+.sai-card-art{position:absolute;inset-inline-start:-6px;bottom:-10px;width:56px;height:56px;object-fit:cover;object-position:center 25%;border-radius:14px;opacity:.22;pointer-events:none;filter:saturate(.9)}
+.sai-card.active .sai-card-art{opacity:.35}
+.sai-panel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sai-panel-actions small{color:#5a6b84;font-size:11px}
+.sai-quiz{display:grid;gap:10px}
+.sai-quiz article{display:grid;gap:6px;padding:12px 14px;border:1px solid #e3ebf3;border-radius:13px;background:#f9fbff}
+.sai-quiz article>b{font-size:11px;color:#6d28d9}
+.sai-quiz article>p{margin:0;font-size:12.5px;line-height:1.9;color:#0b1220;direction:ltr;text-align:left}
+.sai-quiz article>div{display:flex;gap:6px;flex-wrap:wrap}
+.sai-quiz article button{border:1px solid #d7e3f1;background:#fff;color:#233b5e;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.sai-quiz article button.right{background:#e7f8f1;border-color:#0f8b83;color:#0b6b58}
+.sai-quiz article button.bad{background:#ffecec;border-color:#e05252;color:#a52020}
+.sai-quiz article>small{color:#0f6f6a;font-size:11px;font-weight:800}
+.sai-flash{display:grid;gap:6px;justify-items:center;padding:22px;border-radius:16px;border:2px dashed #c7b3f0;background:#faf7ff;cursor:pointer;min-height:140px}
+.sai-flash b{font-size:22px;color:#3b1f63}
+.sai-flash p{margin:0;font-size:15px;color:#0f6f6a;font-weight:800}
+.sai-flash small{color:#6b7a90;font-size:11px}
+.sai-flash button{justify-self:center;border:1px solid #d7c8f2;background:#fff;color:#5b21b6;border-radius:9px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;display:flex;gap:4px;align-items:center}
+.sai-lookup{display:grid;gap:7px}
+.sai-lookup article{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:11px;background:#f6fbf9;border:1px solid #d9ece7}
+.sai-lookup b{color:#0b1220;font-size:13px}
+.sai-lookup small{color:#0f6f6a;font-size:12px;font-weight:700}
+.sai-lookup em{color:#7d90a8;font-size:10px;font-style:normal;margin-inline-start:auto}
+.sai-lookup button{border:1px solid #cfe3e1;background:#fff;color:#0f6f6a;border-radius:8px;padding:4px 6px;cursor:pointer;display:grid;place-items:center}
+html[data-visual-style="comic"] body .app .sai-quiz article{background:#0b1a2c;border-color:#2b4257}
+html[data-visual-style="comic"] body .app .sai-quiz article>p{color:#eaf2ff}
+html[data-visual-style="comic"] body .app .sai-flash{background:#12132b;border-color:#4b3a75}
+html[data-visual-style="comic"] body .app .sai-flash b{color:#e9dcff}
+html[data-visual-style="comic"] body .app .sai-lookup article{background:#0b1a2c;border-color:#2b4257}
+html[data-visual-style="comic"] body .app .sai-lookup b{color:#eaf2ff}
+@media(max-width:640px){
+  .sai-hero-strip img{width:38px;height:38px}
+  .sai-card-art{width:46px;height:46px;opacity:.16}
+}
+
+/* the dismiss (×) button must sit clearly apart from the rotate (↻) button */
+.sidebar-notes-head button:not(.sidebar-notes-close){margin-inline-start:auto}
+.sidebar-notes-head .sidebar-notes-close{margin-inline-start:6px!important;border-color:#f0c9c9!important;color:#c0392b!important;font-size:15px!important;font-weight:900}
+.sidebar-notes-head .sidebar-notes-close:hover{background:#ffe8e8!important;border-color:#e09393!important}

@@ -52,7 +52,8 @@ test('install action is available before signup and Spider-Man hangs from the lo
 
 test('public top navigation is organized with EL ABBADY branding and direct sections', () => {
   assert.match(app, /className="public-top-links"/);
-  assert.match(app, /<b>EL ABBADY<\/b><small>ACADEMY<\/small>/);
+  assert.match(app, /<div className="brand-word"><b>EL ABBADY<\/b><\/div>/);
+  assert.doesNotMatch(app, /<b>EL ABBADY<\/b><small>ACADEMY<\/small>/);
   assert.match(app, /setGuestMode\(true\);setTab\('courses'\)/);
   assert.match(app, /setGuestMode\(true\);setTab\('practice'\)/);
   assert.match(styles, /\.public-top-links/);
