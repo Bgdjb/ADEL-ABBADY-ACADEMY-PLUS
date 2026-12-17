@@ -18,7 +18,7 @@ type Resource = { id: string; course_id: string; title: string; resource_type?: 
 
 const KIND_LABEL: Record<string, string> = { video: 'فيديو', pdf: 'PDF', audio: 'صوت', image: 'صورة', document: 'مستند', link: 'رابط' };
 
-export default function AcademyCourseContents({ supabase, studentGrade, onNavigate, focusCourseId }: { supabase: SupabaseClient | null; studentGrade?: string | null; onNavigate?: (tab: string) => void; focusCourseId?: string | null }) {
+export default function AcademyCourseContents({ supabase, studentGrade, onNavigate, focusCourseId, studentId, onEnroll }: { supabase: SupabaseClient | null; studentGrade?: string | null; onNavigate?: (tab: string) => void; focusCourseId?: string | null; studentId?: string; onEnroll?: (courseId: string) => void }) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -66,6 +66,18 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const identity = useMemo(() => identityFor(course || { title: 'كورس الأكاديمية' }), [course?.id, course?.title, (course as { subject?: string } | null)?.subject]);
   const [watching, setWatching] = useState<string>('');
   const [chapterDraft, setChapterDraft] = useState<{ lessonId: string; text: string } | null>(null);
+  const [enrolled, setEnrolled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    async function checkEnrollment() {
+      if (!supabase || !studentId || !courseId) { setEnrolled(null); return; }
+      const { data, error } = await supabase.from('enrollments').select('id,status').eq('course_id', courseId).eq('student_id', studentId).maybeSingle();
+      if (alive) setEnrolled(error ? null : Boolean(data && data.status === 'active'));
+    }
+    void checkEnrollment();
+    return () => { alive = false; };
+  }, [supabase, studentId, courseId]);
 
   const storedChapters = (lessonId?: string): Chapter[] => {
     if (!lessonId) return [];
@@ -250,7 +262,17 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       ))}
                     </ul>
                   )}
-                  {onNavigate && (
+                  {onNavigate && (<>
+                    <div className="cc-enroll">
+                      {enrolled === false && (
+                        <>
+                          <b>🎟️ إنت لسه مش ملتحق بالكورس</b>
+                          <p>التحق مجانًا عشان تقدر تسلّم الواجب وتمتحن وتفتح الكورس اللي بعده.</p>
+                          <button type="button" className="primary" onClick={() => onEnroll?.(course.id)}>التحق بالكورس ←</button>
+                        </>
+                      )}
+                      {enrolled === true && <span className="cc-enrolled">✅ إنت ملتحق بالكورس</span>}
+                    </div>
                     <div className="cc-required">
                       <b>⚡ مطلوب منك في الكورس</b>
                       <p>سلّم الواجب وامتحن الكورس — لازم تجيب ٦٠٪ على الأقل عشان تفتح الكورس اللي بعده وتاخد شهادتك.</p>
@@ -259,7 +281,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                         <button type="button" className="ws-action" onClick={() => onNavigate('exams')}>🧠 امتحن الكورس</button>
                       </div>
                     </div>
-                  )}
+                  </>)}
                 </section>
 
                 <section className="cc-panel">

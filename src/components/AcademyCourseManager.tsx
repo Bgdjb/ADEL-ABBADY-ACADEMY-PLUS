@@ -160,7 +160,7 @@ export default function AcademyCourseManager({ supabase, profileId, role, onMess
       </header>
 
       <div className="cm-actions">
-        <button type="button" className="primary" onClick={() => onNavigate('courses')}><Plus size={16} /> كورس جديد</button>
+        <button type="button" className="primary" onClick={() => onNavigate('course-wizard')}><Plus size={16} /> كورس جديد (معمل الكورس)</button>
         <button type="button" className="ws-action" onClick={() => onNavigate('studio')}>🎬 استوديو المحتوى</button>
         <button type="button" className="ws-action" onClick={() => onNavigate('assignment-studio')}>📝 الواجبات</button>
         <button type="button" className="ws-action" onClick={() => onNavigate('exam-studio')}>🧠 الأسئلة</button>
