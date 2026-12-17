@@ -40,6 +40,7 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
   const [questions, setQuestions] = useState<Question[]>([]);
   const [busy, setBusy] = useState(false);
   const [published, setPublished] = useState(true);
+  const [confirmDelete, setConfirmDelete] = useState('');
   const [courseTitle, setCourseTitle] = useState('');
 
   // فيديوهات
@@ -87,6 +88,15 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
     setPublished(next);
     onMessage(next ? '🚀 الكورس اتنشر — الطلاب هيشوفوه دلوقتي.' : '📝 الكورس رجع مسودة — الطلاب مش هيشوفوه.');
     onChanged();
+  }
+
+  async function removeCourse() {
+    if (!supabase) return;
+    if (confirmDelete.trim() !== 'حذف') { onError('اكتب كلمة «حذف» عشان نتأكد.'); return; }
+    const { error } = await supabase.from('courses').delete().eq('id', courseId);
+    if (error) { onError('مش قادر أحذف الكورس: ' + error.message); return; }
+    onMessage('🗑️ الكورس اتحذف بكل محتواه.');
+    onDeleted();
   }
 
   async function ensureUnit(): Promise<string | null> {
@@ -381,7 +391,15 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
                   {published ? '⏸️ رجّعه مسودة' : '🚀 انشر الكورس'}
                 </button>
               </div>
-              <p className="cce-note">للسعر وحذف الكورس استخدم «إدارة الكورسات»، أو غيّر الهوية والغلاف من هنا فورًا.</p>
+              <p className="cce-note">للسعر استخدم «إدارة الكورسات»، أو غيّر الهوية والغلاف من هنا فورًا.</p>
+              <div className="cce-danger">
+                <b>🗑️ حذف الكورس نهائيًا</b>
+                <small>هيتشال معاه كل الفيديوهات والملفات والواجبات وأسئلة الامتحان. اكتب كلمة <b>حذف</b> للتأكيد.</small>
+                <div className="cce-row">
+                  <input value={confirmDelete} onChange={(event) => setConfirmDelete(event.target.value)} placeholder="اكتب: حذف" />
+                  <button type="button" className="mini danger" onClick={() => { void removeCourse(); }}><Trash2 size={13} /> احذف الكورس</button>
+                </div>
+              </div>
               <div className="cce-row">
                 <button type="button" className="ws-action" onClick={() => { cycleIdentity(courseId); onMessage('🎨 هوية وغلاف جديد للكورس.'); onChanged(); }}>
                   <Wand2 size={14} /> 🎨 غيّر هوية وغلاف الكورس

@@ -6075,3 +6075,28 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
 .pcc-body small{font-size:10.5px;color:#6f83a0}
 .pcc-body em{font-style:normal;font-size:11px;font-weight:900;color:#0c6157;background:#e9f8f4;border:1px solid #bfe6dc;border-radius:99px;padding:3px 9px;justify-self:start;margin-top:4px}
 .public-courses-empty{margin:0;padding:16px;border-radius:14px;background:#fff;border:1px dashed #cfdff2;color:#4c6685;font-size:12.5px}
+.cce-danger{display:grid;gap:7px;padding:11px 13px;border-radius:13px;background:#fff7f5;border:1.5px dashed #f0b4a8}
+.cce-danger b{font-size:12px;color:#b23b2e}
+.cce-danger small{font-size:10.5px;color:#8a5a52;line-height:1.8}
+.cce-danger input{flex:1;min-width:110px;padding:7px 10px;border-radius:9px;border:1.5px solid #f0c8bd;font-family:inherit;font-size:11.5px}
+.app[data-theme="dark"] .cce-danger{background:#31161a;border-color:#7a3a34}
+.app[data-theme="dark"] .cce-danger b{color:#ffb4a8}
+.app[data-theme="dark"] .cce-danger small{color:#e3b0a8}
+/* Pass 34: خيارات أكتر للفيديو */
+.yt-player.theater{margin:0 -18px;padding:0 18px;border-radius:0;background:#06121f}
+.yt-player.theater .yt-frame{border-radius:14px}
+.yt-chapters li{display:flex;align-items:center;gap:6px}
+.yt-chapters li.done>button:first-child{opacity:.62;text-decoration:line-through}
+.yt-chapter-done{border:1px solid #dbe6f3;background:#fff;border-radius:9px;padding:4px 7px;cursor:pointer;font-size:12px;line-height:1;flex:0 0 auto}
+.yt-chapter-done[aria-pressed="true"]{background:#e9f8f4;border-color:#bfe6dc}
+.app[data-theme="dark"] .yt-chapter-done{background:#16294a;border-color:#243a56}
+.cc-notes{display:grid;gap:7px;margin-top:10px;padding:10px 12px;border-radius:13px;background:#f6fffd;border:1px dashed #bfe6dc}
+.cc-notes b{font-size:11.5px;color:#0c6157}
+.cc-notes-add{display:flex;gap:6px;align-items:center}
+.cc-notes-add input{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1.5px solid #dbe6f3;font-family:inherit;font-size:11.5px}
+.cc-notes ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:150px;overflow:auto}
+.cc-notes li{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#22365a;background:#fff;border:1px solid #e6eef8;border-radius:8px;padding:5px 8px}
+.cc-notes li em{font-style:normal;font-size:9.5px;color:#7b8ea6;white-space:nowrap}
+.app[data-theme="dark"] .cc-notes{background:#0f2029;border-color:#1f5e57}
+.app[data-theme="dark"] .cc-notes b{color:#9deee2}
+.app[data-theme="dark"] .cc-notes li{background:#12233c;border-color:#243a56;color:#d7e8fb}

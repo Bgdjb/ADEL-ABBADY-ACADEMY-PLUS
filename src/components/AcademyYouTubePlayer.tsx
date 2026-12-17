@@ -58,16 +58,23 @@ export default function AcademyYouTubePlayer({
   title,
   chapters: givenChapters,
   onNeedChapters,
+  onNext,
 }: {
   url: string;
   title: string;
   chapters?: Chapter[];
   onNeedChapters?: () => void;
+  onNext?: () => void;
 }) {
   const videoId = useMemo(() => youtubeIdOf(url), [url]);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [speed, setSpeed] = useState(1);
   const [active, setActive] = useState(0);
+  const [theater, setTheater] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [savedTime, setSavedTime] = useState(0);
+  const [doneChapters, setDoneChapters] = useState<Record<string, boolean>>({});
   const chapters = givenChapters || [];
 
   const command = useCallback((func: string, args: unknown[] = []) => {
@@ -80,6 +87,77 @@ export default function AcademyYouTubePlayer({
     const timer = window.setTimeout(() => command('setPlaybackRate', [speed]), 900);
     return () => window.clearTimeout(timer);
   }, [videoId, speed, command]);
+
+  // متابعة وقت الفيديو من يوتيوب نفسه (عشان «احفظ اللحظة» و«كمّل من حيث وقفت»)
+  useEffect(() => {
+    function onMessage(event: MessageEvent) {
+      try {
+        const host = new URL(event.origin).hostname.replace(/^www\./, '');
+        if (host !== 'youtube-nocookie.com' && host !== 'youtube.com') return;
+        const payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        const seconds = Number(payload?.info?.currentTime);
+        if (Number.isFinite(seconds)) setCurrentTime(seconds);
+      } catch {
+        /* رسالة مش من يوتيوب */
+      }
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  useEffect(() => {
+    if (!videoId) return;
+    try {
+      const raw = localStorage.getItem('adel-video-mark-v1');
+      const store = raw ? JSON.parse(raw) : {};
+      setSavedTime(Number(store[videoId] || 0));
+    } catch {
+      setSavedTime(0);
+    }
+  }, [videoId]);
+
+  useEffect(() => {
+    if (!videoId) return;
+    try {
+      const raw = localStorage.getItem('adel-chapter-done-v1');
+      const store = raw ? JSON.parse(raw) : {};
+      setDoneChapters((store[videoId] || {}) as Record<string, boolean>);
+    } catch {
+      setDoneChapters({});
+    }
+  }, [videoId]);
+
+  function toggleChapterDone(time: number) {
+    if (!videoId) return;
+    setDoneChapters((current) => {
+      const next = { ...current, [String(time)]: !current[String(time)] };
+      try {
+        const raw = localStorage.getItem('adel-chapter-done-v1');
+        const store = raw ? JSON.parse(raw) : {};
+        store[videoId] = next;
+        localStorage.setItem('adel-chapter-done-v1', JSON.stringify(store));
+      } catch {
+        /* التخزين مقفول */
+      }
+      return next;
+    });
+  }
+
+  function saveMoment() {
+    if (!videoId) return;
+    const seconds = Math.max(0, Math.floor(currentTime));
+    try {
+      const raw = localStorage.getItem('adel-video-mark-v1');
+      const store = raw ? JSON.parse(raw) : {};
+      store[videoId] = seconds;
+      localStorage.setItem('adel-video-mark-v1', JSON.stringify(store));
+    } catch {
+      /* التخزين مقفول */
+    }
+    setSavedTime(seconds);
+  }
+
+  const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
 
   if (!videoId) {
     return (
@@ -94,10 +172,11 @@ export default function AcademyYouTubePlayer({
 
   const embed = `https://www.youtube-nocookie.com/embed/${videoId}` +
     '?rel=0&modestbranding=0&controls=1&fs=1&cc_load_policy=1&iv_load_policy=1&playsinline=1&enablejsapi=1' +
+    (savedTime > 1 ? `&start=${Math.floor(savedTime)}` : '') +
     `&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : '')}`;
 
   return (
-    <section className="yt-player" dir="rtl">
+    <section className={'yt-player' + (theater ? ' theater' : '')} dir="rtl">
       <div className="yt-frame">
         <iframe
           ref={frame}
@@ -129,6 +208,18 @@ export default function AcademyYouTubePlayer({
         <button type="button" onClick={() => command('seekTo', [Math.max(0, chapters[active]?.time || 0), true])}>
           <ListVideo size={15} /> ابدأ الفصل الحالي
         </button>
+        <button type="button" onClick={() => command('seekTo', [Math.max(0, currentTime - 10), true])} aria-label="ارجع ١٠ ثواني">⏪ ١٠ث</button>
+        <button type="button" onClick={() => command('seekTo', [currentTime + 10, true])} aria-label="قدّم ١٠ ثواني">⏩ ١٠ث</button>
+        <button
+          type="button"
+          onClick={() => { const next = !muted; setMuted(next); command(next ? 'mute' : 'unMute'); }}
+        >{muted ? '🔇' : '🔊'} {muted ? 'شغّل الصوت' : 'اكتم'}</button>
+        <button type="button" onClick={() => setTheater((value) => !value)}>{theater ? '📺 وضع عادي' : '🎭 وضع السينما'}</button>
+        <button type="button" onClick={saveMoment}>🔖 احفظ اللحظة ({clock(currentTime)})</button>
+        {savedTime > 1 && (
+          <button type="button" onClick={() => command('seekTo', [savedTime, true])}>⏱ كمّل من {clock(savedTime)}</button>
+        )}
+        {onNext && <button type="button" onClick={onNext}>▶️ الدرس اللي بعده</button>}
         <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noreferrer">
           <Maximize2 size={14} /> افتح على يوتيوب
         </a>
@@ -138,7 +229,7 @@ export default function AcademyYouTubePlayer({
       {chapters.length > 0 ? (
         <ol className="yt-chapters">
           {chapters.map((chapter, index) => (
-            <li key={`${chapter.time}-${index}`}>
+            <li key={`${chapter.time}-${index}`} className={doneChapters[String(chapter.time)] ? 'done' : ''}>
               <button
                 type="button"
                 className={index === active ? 'active' : ''}
@@ -151,6 +242,13 @@ export default function AcademyYouTubePlayer({
                 <span className="yt-stamp">{formatTime(chapter.time)}</span>
                 <span>{chapter.label}</span>
               </button>
+              <button
+                type="button"
+                className="yt-chapter-done"
+                aria-pressed={Boolean(doneChapters[String(chapter.time)])}
+                onClick={() => toggleChapterDone(chapter.time)}
+                title="علّم الفصل ده كمذاكرة"
+              >{doneChapters[String(chapter.time)] ? '✅' : '⬜'}</button>
             </li>
           ))}
         </ol>
