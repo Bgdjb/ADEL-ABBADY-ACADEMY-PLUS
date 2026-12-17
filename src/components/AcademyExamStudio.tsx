@@ -1,0 +1,281 @@
+/**
+ * استوديو أسئلة المستر 🧠 — المستر بيضيف أسئلة MCQs بنفسه، فبتظهر فورًا
+ * في «بنك الامتحانات» عند كل الطلبة (من غير ما يشوفوا الإجابة قبل التسليم).
+ * لو الاتصال بالسحابة مش متاح، الأسئلة بتتحفظ على الجهاز وبتشتغل برضه.
+ */
+import { useEffect, useState } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+type Row = {
+  id: string;
+  prompt: string;
+  options: string[];
+  answer_index: number;
+  explanation: string;
+  skill: string;
+  published: boolean;
+};
+
+const SKILLS = ['قواعد', 'مفردات', 'استخدام'];
+const LOCAL_KEY = 'adel-exam-questions-v1';
+const emptyForm = { prompt: '', options: ['', '', '', ''], answerIndex: 0, explanation: '', skill: 'قواعد' };
+
+type Props = { supabase: SupabaseClient | null; userId?: string; onMessage?: (message: string) => void; onError?: (message: string) => void };
+
+export default function AcademyExamStudio({ supabase, userId, onMessage, onError }: Props) {
+  const [form, setForm] = useState(emptyForm);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+
+  async function load() {
+    setLoading(true);
+    let cloud: Row[] = [];
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('academy_exam_bank')
+        .select('id,prompt,options,answer_index,explanation,skill,published')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (!error && Array.isArray(data)) {
+        cloud = data.map((row: any) => ({
+          id: String(row.id),
+          prompt: String(row.prompt),
+          options: Array.isArray(row.options) ? row.options.map(String) : [],
+          answer_index: Number(row.answer_index) || 0,
+          explanation: String(row.explanation || ''),
+          skill: String(row.skill || 'قواعد'),
+          published: row.published !== false,
+        }));
+      }
+    }
+    let device: Row[] = [];
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      device = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      device = [];
+    }
+    setRows([...cloud, ...device]);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    void load();
+  }, [supabase]);
+
+  function setOption(index: number, value: string) {
+    setForm((current) => {
+      const options = [...current.options];
+      options[index] = value;
+      return { ...current, options };
+    });
+  }
+
+  function validForm() {
+    return (
+      form.prompt.trim().length > 3 &&
+      form.options.every((option) => option.trim().length > 0) &&
+      form.answerIndex >= 0 &&
+      form.answerIndex <= 3
+    );
+  }
+
+  async function saveQuestion(question: { prompt: string; options: string[]; answerIndex: number; explanation: string; skill: string }) {
+    const payload = {
+      prompt: question.prompt.trim(),
+      options: question.options.map((option) => option.trim()),
+      answer_index: question.answerIndex,
+      explanation: question.explanation.trim(),
+      skill: question.skill,
+      difficulty: 2,
+      published: true,
+      created_by: userId || null,
+    };
+    if (supabase) {
+      const { error } = await supabase.from('academy_exam_bank').insert(payload);
+      if (!error) return true;
+      if (onError) onError('السحابة رفضت الحفظ: ' + error.message);
+    }
+    return false;
+  }
+
+  function saveOnDevice(question: { prompt: string; options: string[]; answerIndex: number; explanation: string; skill: string }) {
+    const next: Row[] = [
+      {
+        id: `local-${Date.now()}`,
+        prompt: question.prompt.trim(),
+        options: question.options.map((option) => option.trim()),
+        answer_index: question.answerIndex,
+        explanation: question.explanation.trim(),
+        skill: question.skill,
+        published: true,
+      },
+      ...rows.filter((row) => row.id.startsWith('local-')),
+    ];
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+    } catch {
+      /* التخزين مقفول */
+    }
+  }
+
+  async function submitForm() {
+    if (!validForm() || saving) return;
+    setSaving(true);
+    const saved = await saveQuestion(form);
+    if (!saved) saveOnDevice(form);
+    setSaving(false);
+    setForm(emptyForm);
+    await load();
+    if (onMessage) onMessage(saved ? 'تم حفظ السؤال وظهوره في بنك الطلبة ✅' : 'تم حفظ السؤال على هذا الجهاز ✅');
+  }
+
+  async function importLines() {
+    const lines = importText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    let saved = 0;
+    for (const line of lines) {
+      const parts = line.split('|').map((part) => part.trim());
+      if (parts.length < 6) continue;
+      const question = {
+        prompt: parts[0],
+        options: [parts[1], parts[2], parts[3], parts[4]],
+        answerIndex: Math.max(0, Math.min(3, Number(parts[5]) || 0)),
+        explanation: parts[6] || '',
+        skill: SKILLS.includes(parts[7] || '') ? (parts[7] as string) : 'قواعد',
+      };
+      const ok = await saveQuestion(question);
+      if (!ok) saveOnDevice(question);
+      saved += 1;
+    }
+    setImportText('');
+    setImportOpen(false);
+    await load();
+    if (onMessage) onMessage(`تمت إضافة ${saved} سؤال ✅`);
+  }
+
+  async function remove(row: Row) {
+    if (row.id.startsWith('local-')) {
+      const next = rows.filter((item) => item.id !== row.id);
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(next.filter((item) => item.id.startsWith('local-'))));
+      } catch {
+        /* التخزين مقفول */
+      }
+      setRows(next);
+      return;
+    }
+    if (!supabase) return;
+    const { error } = await supabase.from('academy_exam_bank').delete().eq('id', row.id);
+    if (error) {
+      if (onError) onError(error.message);
+      return;
+    }
+    setRows((current) => current.filter((item) => item.id !== row.id));
+  }
+
+  async function togglePublish(row: Row) {
+    if (!supabase || row.id.startsWith('local-')) return;
+    const { error } = await supabase.from('academy_exam_bank').update({ published: !row.published }).eq('id', row.id);
+    if (error) {
+      if (onError) onError(error.message);
+      return;
+    }
+    setRows((current) => current.map((item) => (item.id === row.id ? { ...item, published: !item.published } : item)));
+  }
+
+  return (
+    <div className="academy-exam-studio" dir="rtl">
+      <header className="es-head">
+        <div>
+          <span className="eyebrow">QUESTION STUDIO</span>
+          <h3>أسئلة المستر 🧠</h3>
+          <p>أضف سؤال، ويظهر تلقائي في بنك الامتحانات عند الطلبة.</p>
+        </div>
+        <div className="es-head-stats">
+          <b>{rows.filter((row) => row.published).length}</b>
+          <small>سؤال منشور</small>
+        </div>
+      </header>
+
+      <section className="es-form">
+        <label className="es-field">
+          <span>السؤال</span>
+          <input dir="ltr" value={form.prompt} onChange={(event) => setForm({ ...form, prompt: event.target.value })} placeholder="She ___ to school every day." />
+        </label>
+        <div className="es-options">
+          {form.options.map((option, index) => (
+            <label key={index} className={'es-option' + (form.answerIndex === index ? ' is-answer' : '')}>
+              <input
+                type="radio"
+                name="answer"
+                checked={form.answerIndex === index}
+                onChange={() => setForm({ ...form, answerIndex: index })}
+                aria-label={`الإجابة الصح ${String.fromCharCode(65 + index)}`}
+              />
+              <b>{String.fromCharCode(65 + index)}</b>
+              <input dir="ltr" value={option} onChange={(event) => setOption(index, event.target.value)} placeholder="الاختيار" />
+            </label>
+          ))}
+        </div>
+        <div className="es-two">
+          <label className="es-field">
+            <span>المهارة</span>
+            <select value={form.skill} onChange={(event) => setForm({ ...form, skill: event.target.value })}>
+              {SKILLS.map((skill) => <option key={skill} value={skill}>{skill}</option>)}
+            </select>
+          </label>
+          <label className="es-field">
+            <span>الشرح (يظهر بعد التسليم)</span>
+            <input value={form.explanation} onChange={(event) => setForm({ ...form, explanation: event.target.value })} placeholder="ليه دي الإجابة الصح؟" />
+          </label>
+        </div>
+        <div className="es-actions">
+          <button type="button" className="primary" onClick={() => { void submitForm(); }} disabled={!validForm() || saving}>
+            {saving ? 'جارٍ الحفظ…' : '➕ أضف السؤال'}
+          </button>
+          <button type="button" className="secondary" onClick={() => setImportOpen((open) => !open)}>📥 إضافة سريعة</button>
+        </div>
+        {importOpen && (
+          <div className="es-import">
+            <p>كل سطر: <b dir="ltr">السؤال | A | B | C | D | رقم الصح (0-3) | الشرح | المهارة</b></p>
+            <textarea dir="ltr" rows={4} value={importText} onChange={(event) => setImportText(event.target.value)} placeholder="He ___ TV now. | watch | watches | is watching | watched | 2 | present continuous | قواعد" />
+            <button type="button" className="primary" onClick={() => { void importLines(); }} disabled={!importText.trim()}>أضف السطور</button>
+          </div>
+        )}
+      </section>
+
+      <section className="es-list">
+        <b>أسئلتك ({rows.length})</b>
+        {loading ? (
+          <p className="es-empty">جارٍ التحميل…</p>
+        ) : rows.length === 0 ? (
+          <p className="es-empty">مفيش أسئلة لسه — أضف أول سؤال من الفورم فوق.</p>
+        ) : (
+          <ul>
+            {rows.map((row) => (
+              <li key={row.id} className={row.published ? '' : 'is-draft'}>
+                <div className="es-row-main">
+                  <b dir="ltr">{row.prompt}</b>
+                  <small>{row.skill} · الصح: <b dir="ltr">{row.options[row.answer_index] || '—'}</b></small>
+                </div>
+                <div className="es-row-actions">
+                  {!row.id.startsWith('local-') && (
+                    <button type="button" onClick={() => { void togglePublish(row); }}>{row.published ? '👁️ منشور' : '🙈 مخفي'}</button>
+                  )}
+                  <button type="button" className="danger" onClick={() => { void remove(row); }}>🗑️</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

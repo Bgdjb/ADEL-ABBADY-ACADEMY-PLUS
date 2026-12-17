@@ -4,10 +4,12 @@
  * كل حاجة بتتخزن على الجهاز — مفيش بيانات بتطلع برّه.
  */
 import { useEffect, useMemo, useState } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { speak } from '../lib/speech';
 
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
+type Item = { id?: string; q: string; options: string[]; a: number; why: string; skill: Skill };
 
 const QUESTIONS: Question[] = [
   { q: 'She ___ to school every day.', options: ['go', 'goes', 'going', 'gone'], a: 1, why: 'المضارع البسيط مع he/she/it بنضيف s للفعل.', skill: 'قواعد' },
@@ -53,8 +55,10 @@ const QUESTIONS: Question[] = [
 const EXAM_SIZE = 10;
 const PASS = 60;
 const ATTEMPTS_KEY = 'adel-exam-attempts-v1';
+const LOCAL_QUESTIONS_KEY = 'adel-exam-questions-v1';
 
 type Attempt = { date: string; skill: string; score: number; total: number };
+type GradedRow = { question_id: string; correct: boolean; answer_index: number; explanation: string | null };
 
 function shuffle<T>(items: T[], seed: number): T[] {
   let state = seed || 13;
@@ -70,13 +74,42 @@ function shuffle<T>(items: T[], seed: number): T[] {
   return copy;
 }
 
-export default function AcademyExamBank({ studentName }: { studentName?: string }) {
+function toSkill(value: unknown): Skill {
+  const text = String(value || '').toLowerCase();
+  if (text.includes('مفردات') || text.includes('vocab')) return 'مفردات';
+  if (text.includes('استخدام') || text.includes('usage') || text.includes('prep')) return 'استخدام';
+  return 'قواعد';
+}
+
+function localBank(): Item[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_QUESTIONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((row: any): Item | null => {
+        const options = Array.isArray(row?.options) ? row.options.map(String) : [];
+        if (!row?.q || options.length !== 4) return null;
+        return { q: String(row.q), options, a: Number(row.a) || 0, why: String(row.why || ''), skill: toSkill(row.skill) };
+      })
+      .filter((row): row is Item => Boolean(row));
+  } catch {
+    return [];
+  }
+}
+
+export default function AcademyExamBank({ studentName, supabase }: { studentName?: string; supabase?: SupabaseClient | null }) {
   const [skill, setSkill] = useState<'الكل' | Skill>('الكل');
   const [seed, setSeed] = useState(() => (Date.now() % 100000) + 1);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState(studentName || '');
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [remotePool, setRemotePool] = useState<Item[]>([]);
+  const [result, setResult] = useState<{ correct: number; total: number } | null>(null);
+  const [grading, setGrading] = useState(false);
+  const [gradingError, setGradingError] = useState('');
+  const [grades, setGrades] = useState<Record<string, { answer_index: number; explanation: string }>>({});
 
   useEffect(() => {
     try {
@@ -88,14 +121,42 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
     }
   }, []);
 
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      const device = localBank();
+      let fromCloud: Item[] = [];
+      if (supabase) {
+        const { data, error } = await supabase.from('academy_exam_public').select('id,prompt,options,skill').limit(300);
+        if (!error && Array.isArray(data)) {
+          fromCloud = data
+            .map((row: any): Item | null => {
+              const options = Array.isArray(row?.options) ? row.options.map(String) : [];
+              if (!row?.prompt || options.length !== 4) return null;
+              return { id: String(row.id), q: String(row.prompt), options, a: -1, why: '', skill: toSkill(row.skill) };
+            })
+            .filter((row): row is Item => Boolean(row));
+        }
+      }
+      if (alive) setRemotePool([...fromCloud, ...device]);
+    }
+    void load();
+    return () => {
+      alive = false;
+    };
+  }, [supabase]);
+
   const exam = useMemo(() => {
-    const pool = skill === 'الكل' ? QUESTIONS : QUESTIONS.filter((question) => question.skill === skill);
-    return shuffle(pool, seed).slice(0, Math.min(EXAM_SIZE, pool.length));
-  }, [skill, seed]);
+    const pick = (pool: Item[]) => (skill === 'الكل' ? pool : pool.filter((question) => question.skill === skill));
+    const cloud = pick(remotePool);
+    if (cloud.length >= EXAM_SIZE) return shuffle(cloud, seed).slice(0, EXAM_SIZE);
+    const builtIn: Item[] = QUESTIONS.map((question) => ({ ...question }));
+    return shuffle(pick(builtIn), seed).slice(0, Math.min(EXAM_SIZE, pick(builtIn).length));
+  }, [skill, seed, remotePool]);
 
   const answered = Object.keys(answers).length;
-  const correct = exam.reduce((total, question, position) => total + (answers[position] === question.a ? 1 : 0), 0);
-  const percent = exam.length ? Math.round((correct / exam.length) * 100) : 0;
+  const correct = result?.correct ?? 0;
+  const percent = result && result.total ? Math.round((result.correct / result.total) * 100) : 0;
   const passed = percent >= PASS;
   const serial = useMemo(() => `AEA-${String(seed).padStart(5, '0')}-${exam.length}`, [seed, exam.length]);
 
@@ -104,14 +165,12 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
     setAnswers((current) => ({ ...current, [position]: option }));
   }
 
-  function submit() {
-    if (answered < exam.length) return;
-    setSubmitted(true);
+  function saveAttempt(score: number, total: number) {
     const attempt: Attempt = {
       date: new Date().toLocaleDateString('ar-EG'),
       skill: skill === 'الكل' ? 'شامل' : skill,
-      score: correct,
-      total: exam.length,
+      score,
+      total,
     };
     const next = [attempt, ...attempts].slice(0, 8);
     setAttempts(next);
@@ -122,11 +181,48 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
     }
   }
 
+  async function submit() {
+    if (answered < exam.length || grading) return;
+    setGradingError('');
+    const remoteIds = exam.map((item) => item.id).filter(Boolean) as string[];
+    if (remoteIds.length === exam.length && supabase) {
+      setGrading(true);
+      const payload: Record<string, number> = {};
+      exam.forEach((item, position) => {
+        payload[item.id as string] = answers[position] ?? -1;
+      });
+      const { data, error } = await supabase.rpc('academy_exam_grade', { p_answers: payload });
+      setGrading(false);
+      if (error || !Array.isArray(data)) {
+        setGradingError('مش قادرين نصّحح من السحابة دلوقتي — اتأكد من الإنترنت وجرّب تاني.');
+        return;
+      }
+      const rows = data as GradedRow[];
+      const nextGrades: Record<string, { answer_index: number; explanation: string }> = {};
+      rows.forEach((row) => {
+        nextGrades[row.question_id] = { answer_index: Number(row.answer_index), explanation: row.explanation || '' };
+      });
+      setGrades(nextGrades);
+      const score = rows.filter((row) => row.correct).length;
+      setResult({ correct: score, total: exam.length });
+      setSubmitted(true);
+      saveAttempt(score, exam.length);
+      return;
+    }
+    const score = exam.reduce((total, question, position) => total + (answers[position] === question.a ? 1 : 0), 0);
+    setResult({ correct: score, total: exam.length });
+    setSubmitted(true);
+    saveAttempt(score, exam.length);
+  }
+
   function restart(nextSkill: 'الكل' | Skill = skill) {
     setSkill(nextSkill);
     setSeed((Date.now() % 100000) + 1);
     setAnswers({});
     setSubmitted(false);
+    setResult(null);
+    setGrades({});
+    setGradingError('');
   }
 
   function printCertificate() {
@@ -150,6 +246,7 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
         <div className="ex-hero-stats">
           <div><b>{exam.length}</b><small>سؤال في الامتحان</small></div>
           <div><b>{PASS}%</b><small>درجة النجاح</small></div>
+          {remotePool.length > 0 && <div><b>{remotePool.length}</b><small>سؤال من المستر 🎓</small></div>}
         </div>
       </header>
 
@@ -161,8 +258,11 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
       <ol className="ex-list">
         {exam.map((question, position) => {
           const chosen = answers[position];
-          const isRight = submitted && chosen === question.a;
-          const isWrong = submitted && chosen !== undefined && chosen !== question.a;
+          const graded = question.id ? grades[question.id] : undefined;
+          const correctIndex = submitted ? (graded ? graded.answer_index : question.a) : -2;
+          const explain = graded?.explanation || question.why;
+          const isRight = submitted && chosen === correctIndex;
+          const isWrong = submitted && chosen !== undefined && chosen !== correctIndex;
           return (
             <li key={`${question.q}-${position}`} className={isRight ? 'ex-item right' : isWrong ? 'ex-item wrong' : 'ex-item'}>
               <div className="ex-q">
@@ -174,12 +274,12 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
                 {question.options.map((option, optionIndex) => (
                   <button
                     type="button"
-                    key={option}
+                    key={`${option}-${optionIndex}`}
                     className={
                       'ex-option' +
                       (chosen === optionIndex ? ' chosen' : '') +
-                      (submitted && optionIndex === question.a ? ' answer' : '') +
-                      (submitted && chosen === optionIndex && optionIndex !== question.a ? ' missed' : '')
+                      (submitted && optionIndex === correctIndex ? ' answer' : '') +
+                      (submitted && chosen === optionIndex && optionIndex !== correctIndex ? ' missed' : '')
                     }
                     onClick={() => choose(position, optionIndex)}
                     aria-pressed={chosen === optionIndex}
@@ -193,8 +293,8 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
               {submitted && (
                 <p className="ex-why">
                   {isRight ? '✅ صح — ' : '❌ الصح: '}
-                  {isRight ? '' : <b dir="ltr">{question.options[question.a]}</b>}
-                  {' '}{question.why}
+                  {isRight ? '' : <b dir="ltr">{correctIndex >= 0 ? question.options[correctIndex] : '—'}</b>}
+                  {' '}{explain}
                 </p>
               )}
             </li>
@@ -202,10 +302,12 @@ export default function AcademyExamBank({ studentName }: { studentName?: string 
         })}
       </ol>
 
+      {gradingError && <p className="ex-error">⚠️ {gradingError}</p>}
+
       {!submitted ? (
         <div className="ex-submit">
-          <button type="button" className="primary" onClick={submit} disabled={answered < exam.length}>
-            {answered < exam.length ? `جاوب الباقي (${exam.length - answered})` : 'سلّم الامتحان ✅'}
+          <button type="button" className="primary" onClick={() => { void submit(); }} disabled={answered < exam.length || grading}>
+            {grading ? 'جارٍ التصحيح…' : answered < exam.length ? `جاوب الباقي (${exam.length - answered})` : 'سلّم الامتحان ✅'}
           </button>
         </div>
       ) : (
