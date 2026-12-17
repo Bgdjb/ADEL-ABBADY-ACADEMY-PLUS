@@ -10,6 +10,7 @@ const worker = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8
 
 test('registration and splash screens use the supplied academy artwork', () => {
   assert.match(app, /className="auth-academy-art"/);
+  assert.match(app, /className="public-brain-visual"><img src="\.\/academy-icon\.webp"/);
   assert.match(app, /src="\.\/academy-icon\.webp"/);
   assert.match(splash, /const HERO='\.\/academy-icon\.webp'/);
 });
