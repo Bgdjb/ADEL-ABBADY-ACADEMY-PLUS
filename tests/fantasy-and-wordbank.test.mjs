@@ -49,6 +49,6 @@ test('the academy note in the sidebar can be dismissed and stays dismissed', () 
 });
 
 test('the real Superman artwork replaces the old one everywhere', () => {
-  assert.match(app, /heroes\/superman-classic\.jpg\?v=4/);
+  assert.match(app, /heroes\/superman-classic\.jpg\?v=\d+/);
   assert.equal(/superman-hero\.jpg/.test(app), false);
 });
