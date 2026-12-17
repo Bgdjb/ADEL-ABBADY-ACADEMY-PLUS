@@ -78,13 +78,13 @@ npm run build                    # للرابط القديم على github.io (�
 
 - **اسم الموقع على جوجل:** «أكاديمية عادل العبادي | ADEL ABBADY ENGLISH ACADEMY».
 - **الاسم المختصر (تطبيق الموبايل والتابلت):** «عادل العبادي».
-- **الأيقونة:** حرف **A** ذهبي + نجمة + كتاب مفتوح على خلفية كحلي/تركواز، بمقاسات:
-  - `academy-icon-512.png` (الأساسية — دي اللي جوجل بياخدها)
-  - `academy-icon-192.png` · `academy-icon-180.png` (آيفون) · `favicon-96.png` · `favicon-48.png`
-  - `academy-icon-maskable-512.png` (أندرويد)
-  - `favicon.svg` + `academy-icon.svg` (نسخة متجهة بتفضل حادة في أي مقاس)
+- **الأيقونة مأخوذة من لوجو الأكاديمية** (الكأس الذهبي + الكتب + المخ + اللابتوب + النجوم) على خلفية كحلي/تركواز:
+  - `academy-icon-512.png` (الأساسية — دي اللي جوجل بياخدها) · `academy-icon-192.png` · `academy-icon-180.png` (آيفون)
+  - `academy-icon-maskable-512.png` (أندرويد — اللوجو جوه المنطقة الآمنة)
+  - `favicon-96.png` · `favicon-48.png` · `favicon.svg` · `academy-icon.svg` — نسخة مبسّطة (كأس + نجمة) عشان تفضل واضحة في حجم صغير
+  - `academy-icon.webp` للاستخدام جوه واجهة الموقع
   - `academy-social.png` (١٢٠٠×٦٣٠ لمشاركة اللينك على واتساب/فيسبوك/تليجرام)
-- **ملفات SVG الأصلية** في `public/` — لو عايز تعدّل اللون أو الحرف، عدّل `academy-icon.svg` وأعد التصدير.
+- **الملفات الأصلية:** اللوجو الماستر في `docs/brand/academy-logo-master.png`، وصورة المشاركة المصدر في `docs/brand/academy-social.svg`، وسكربت التصدير في `scripts/brand/` (التفاصيل في `scripts/brand/README.md`).
 
 ### إزاي تخلي الاسم والأيقونة يظهروا على جوجل فعليًا
 1. افتح [Google Search Console](https://search.google.com/search-console) واختار الـproperty بتاعت الأكاديمية.

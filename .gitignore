@@ -5,3 +5,5 @@ coverage/
 .env.local
 .env.*.local
 .DS_Store
+# Local, one-off brand asset workspace (generated rasters, fonts)
+.brandtmp/
