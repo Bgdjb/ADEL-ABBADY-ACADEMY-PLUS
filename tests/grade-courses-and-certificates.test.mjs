@@ -15,8 +15,9 @@ const workspace = await readFile(new URL('../src/components/AcademyWorkspace.tsx
 test('the phrase the owner asked to remove is gone and the class courses take its place', () => {
   assert.doesNotMatch(motivation, /الثبات أهم من السرعة/);
   assert.doesNotMatch(app, /الثبات أهم من السرعة/);
-  assert.match(motivation, /كورسات صفك/);
-  assert.match(motivation, /gradeCourses/);
+  assert.doesNotMatch(motivation, /كورسات صفك/);
+  assert.match(motivation, /تقدمك النهاردة/);
+  assert.doesNotMatch(motivation, /gradeCourses/);
   assert.match(app, /<AcademyMotivationBar studentId=\{profile\.id\} supabase=\{supabase\} onOpen=\{setTab\} gradeLevel=\{profile\.grade_level\} courses=/);
 });
 
