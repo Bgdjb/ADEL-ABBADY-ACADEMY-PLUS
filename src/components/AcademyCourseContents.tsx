@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { gateStateFor, recordGate } from '../lib/courseGate';
+import { gateStateFor, pathStateFor, recordGate, sortCoursesForPath } from '../lib/courseGate';
 import { identityFor } from '../lib/courseIdentity';
 import CourseCoverArt from './CourseCoverArt';
 import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTubePlayer';
@@ -104,6 +104,8 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<Record<string, string>>({});
   const [savingAssignment, setSavingAssignment] = useState('');
+  const [noteText, setNoteText] = useState('');
+  const [savedNotes, setSavedNotes] = useState<Array<{ id: string; text: string; at: string }>>([]);
 
   useEffect(() => {
     let alive = true;
@@ -159,11 +161,37 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
 
 
 
+  useEffect(() => {
+    if (!courseId) return;
+    try {
+      const raw = localStorage.getItem('adel-course-notes-v1');
+      const store = raw ? JSON.parse(raw) : {};
+      setSavedNotes((store[courseId] || []) as Array<{ id: string; text: string; at: string }>);
+      setNoteText('');
+    } catch {
+      setSavedNotes([]);
+    }
+  }, [courseId]);
+
+  function addCourseNote() {
+    const text = noteText.trim();
+    if (!text) return;
+    const entry = { id: Math.random().toString(36).slice(2), text, at: new Date().toISOString() };
+    const next = [entry, ...savedNotes].slice(0, 60);
+    setSavedNotes(next);
+    setNoteText('');
+    try {
+      const raw = localStorage.getItem('adel-course-notes-v1');
+      const store = raw ? JSON.parse(raw) : {};
+      store[courseId] = next;
+      localStorage.setItem('adel-course-notes-v1', JSON.stringify(store));
+    } catch {
+      /* التخزين مقفول */
+    }
+  }
+
   // ترتيب المسار: الأقدم الأول، والقفل بيتحرّك مع التقدّم (آخر كورس هو المقفول)
-  const pathCourses = useMemo(
-    () => [...courses].sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))),
-    [courses],
-  );
+  const pathCourses = useMemo(() => sortCoursesForPath(courses), [courses]);
 
   const courseQuestions = useMemo(() => questions.filter((question) => question.course_id === courseId), [questions, courseId]);
 
@@ -383,12 +411,30 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                           title={currentVideo.title || 'درس'}
                           chapters={[...parseChapters((currentVideo as { content?: string | null }).content), ...storedChapters(currentVideo.id)].filter((chapter, index, list) => list.findIndex((row) => row.time === chapter.time) === index).sort((a, b) => a.time - b.time)}
                           onNeedChapters={() => setChapterDraft({ lessonId: currentVideo.id, text: '' })}
+                          onNext={(() => {
+                            const index = playableVideos.findIndex((lesson) => lesson.id === currentVideo.id);
+                            const following = index >= 0 ? playableVideos[index + 1] : null;
+                            return following ? () => setWatching(following.id) : undefined;
+                          })()}
                         />
                       ) : currentVideo ? (
                         <a className="cc-video-open" href={currentVideo.media_path || '#'} target="_blank" rel="noreferrer">
                           ▶️ شغّل «{currentVideo.title}» في تاب جديد
                         </a>
                       ) : null}
+                      <div className="cc-notes">
+                        <b>📝 ملاحظاتي على الكورس</b>
+                        <div className="cc-notes-add">
+                          <input value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="اكتب ملاحظة أو كلمة جديدة حفظتها…" />
+                          <button type="button" className="ws-action" onClick={addCourseNote}>➕ ضيف</button>
+                        </div>
+                        {savedNotes.length > 0 && (
+                          <ul>
+                            {savedNotes.map((note) => <li key={note.id}><span>{note.text}</span><em>{new Date(note.at).toLocaleDateString('ar-EG')}</em></li>)}
+                          </ul>
+                        )}
+                      </div>
+
                       <ul className="cc-video-list">
                         {data.videos.map((lesson) => (
                           <li key={lesson.id} className={lesson.id === currentVideo?.id ? 'active' : ''}>

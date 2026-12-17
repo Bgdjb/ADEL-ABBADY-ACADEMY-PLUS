@@ -100,3 +100,24 @@ export function gateStateFor(courseId: string, previousIds: string[]): GateState
         : 'فاضل تسليم الواجب.',
   };
 }
+
+/**
+ * ترتيب المسار: الأقدم أولًا — يعني الكورس الجديد هو اللي بيتقفل
+ * لحد ما الطالب يخلّص اللي قبله. الترتيب ثابت في كل الشاشات.
+ */
+export function sortCoursesForPath<T extends { created_at?: string | null; grade_level?: string | null }>(list: T[]): T[] {
+  return [...list].sort((a, b) => {
+    const grade = String(a.grade_level || '').localeCompare(String(b.grade_level || ''));
+    if (grade !== 0) return grade;
+    return String(a.created_at || '').localeCompare(String(b.created_at || ''));
+  });
+}
+
+/** هل الكورس ده هو التالي المتاح للطالب؟ (الكورس الجديد مقفول لحد ما اللي قبله ينجح) */
+export function pathStateFor<T extends { id: string }>(list: T[]): Array<{ course: T; gate: GateState }> {
+  const ordered = sortCoursesForPath(list as unknown as Array<T & { created_at?: string | null }>);
+  return ordered.map((course, index) => ({
+    course,
+    gate: gateStateFor(course.id, ordered.slice(0, index).map((row) => row.id)),
+  }));
+}
