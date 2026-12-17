@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { BookOpen, CheckCircle2, FileText, ListChecks, Plus, Rocket, Trash2, Video, Wand2 } from 'lucide-react';
 import CourseCoverArt from './CourseCoverArt';
 import {
-  craftCourseDescription, craftCourseTagline, craftLessonDescription, craftQualityNotes,
+  craftLessonDescription, craftQualityNotes, craftRichDescription,
   craftTranscriptStub, parseLessonLink, smartCourseDefaults,
 } from '../lib/smartCourse';
 
@@ -124,7 +124,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
   const fileList = lines(filesText);
   const questions = useMemo(() => parseExamQuestions(examText, examKey), [examText, examKey]);
   const description = useMemo(
-    () => (title.trim().length > 3 ? craftCourseDescription({ title, gradeLevel: yearLabel, subject: auto.subject }) + '\n\n' + craftCourseTagline(title) : ''),
+    () => (title.trim().length > 3 ? craftRichDescription({ title, gradeLevel: yearLabel, subject: auto.subject }) : ''),
     [title, yearLabel, auto.subject],
   );
 

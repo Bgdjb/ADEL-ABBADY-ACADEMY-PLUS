@@ -212,3 +212,67 @@ export function smartCourseDefaults(title: string): {
           : 'english';
   return { educationStage, schoolYear, subject };
 }
+
+/** وصف أغنى: استهداف + مكسب واضح + التزام وقت + سطر إنجليزي. */
+export function craftRichDescription({ title, gradeLevel, subject }: CourseSeedInput): string {
+  const seed = seedOf(`${title}:rich`);
+  const clean = (title || 'الكورس').trim();
+  const grade = gradeLevel ? ` (${gradeLevel})` : '';
+  const bullets = [0, 1, 2, 3].map((index) => pick(seed, GOAL_TEMPLATES, index + 1));
+  const unique = [...new Set(bullets)];
+  return [
+    `**${clean}**${grade} — ${pick(seed, AR_OPENERS, 2)}.`,
+    `${pick(seed, AR_PROMISES, 3)}`,
+    '',
+    '**هتطلع من الكورس قادر على:**',
+    ...unique.map((goal) => `• ${goal}`),
+    '',
+    `**الوقت المقترح:** ${10 + (seed % 8)} دقيقة يوميًا · ${4 + (seed % 4)} دروس في الأسبوع.`,
+    `_English micro-goal:_ ${pick(seed, EN_PROMISES, 1)}`,
+    `**لمين؟** ${gradeLevel ? `لطلاب ${gradeLevel}` : 'لأي طالب عايز يبدأ صح'} — من الأول أو للمراجعة قبل الامتحان.`,
+    craftCourseTagline(title),
+  ].join('\n');
+}
+
+/** برومبت جاهز للمدرس يلصقه في أي ذكاء اصطناعي لتوليد درس كامل. */
+export function craftLessonPrompt(lessonTitle: string, courseTitle: string, gradeLevel?: string | null): string {
+  const seed = seedOf(`${courseTitle}:${lessonTitle}:prompt`);
+  const style = pick(seed, ['مثال واقعي من حياة الطالب', 'حوار قصير بين طالبين', 'قصة قصيرة من ٣ سطور', 'مقارنة بين حالتين'], 0);
+  return [
+    `أنت مدرس إنجليزي خبير في أكاديمية عادل العبادي. اكتب درسًا كاملًا جاهزًا للنشر.`,
+    `الكورس: ${courseTitle || 'كورس الأكاديمية'}`,
+    `الدرس: ${lessonTitle || 'الدرس'}`,
+    gradeLevel ? `المرحلة: ${gradeLevel}` : '',
+    `أسلوب الشرح: ${style}.`,
+    '',
+    'اعطني بالترتيب:',
+    '1) هدف الدرس في سطر واحد.',
+    '2) شرح مبسّط بالعربي المصرية في ٥ نقاط قصيرة.',
+    '3) جدول كلمات/تعبيرات (إنجليزي — معنى — مثال).',
+    '4) ٣ أمثلة إنجليزية متدرجة من السهل للصعب.',
+    '5) أشهر ٣ أخطاء للطلاب وتصحيحها.',
+    '6) فصول الفيديو بصيغة: 00:00 مقدمة / 01:30 … (٥ فصول).',
+    '7) ٥ أسئلة اختيار من متعدد بصيغة: السؤال | A | B | C | D | B.',
+    '8) نموذج إجابة الواجب في ٣ أسطر.',
+    '',
+    'شروط: لغة بسيطة، بدون حشو، بدون معلومات غير مؤكدة، وكل مثال بالإنجليزي مع ترجمة عربية قصيرة.',
+  ].filter(Boolean).join('\n');
+}
+
+/** برومبت كامل لتوليد خطة كورس (وحدات + دروس + واجب + امتحان). */
+export function craftCoursePrompt(courseTitle: string, gradeLevel?: string | null): string {
+  return [
+    `أنت مصمم مناهج في أكاديمية عادل العبادي (إنجليزي للمرحلة ${gradeLevel || 'الإعدادية/الثانوية'}).`,
+    `صمّم كورسًا كاملًا عنوانه: ${courseTitle || 'كورس جديد'}.`,
+    '',
+    'المطلوب:',
+    '1) وصف تسويقي جذاب في ٤ سطور + جملة تشويقية.',
+    '2) ٤ أهداف تعليمية قابلة للقياس.',
+    '3) ٤ وحدات، كل وحدة ٣ دروس، ولكل درس: عنوان + هدف + فكرة تطبيقية.',
+    '4) واجب واحد لكل وحدة + نموذج إجابته.',
+    '5) امتحان نهائي ١٠ أسئلة اختيار من متعدد بصيغة: السؤال | A | B | C | D | الإجابة.',
+    '6) معايير الجودة: مستوى الصعوبة، طول الفيديو المقترح، وملف مراجعة مطلوب.',
+    '',
+    'اكتب بالعربية المصرية الواضحة مع المصطلحات الإنجليزية بين قوسين.',
+  ].join('\n');
+}
