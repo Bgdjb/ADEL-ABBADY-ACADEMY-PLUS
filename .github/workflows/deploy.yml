@@ -50,9 +50,13 @@ jobs:
                   json.dump(entries, output, ensure_ascii=False, separators=(",", ":"))
           print(f"Prepared {len(entries)} dictionary entries in FUNNY and standalone dictionary")
           PY
+      - name: Point every link at the live site URL
+        id: site
+        run: node scripts/site-url.mjs
       - name: Build
         run: npm run build
         env:
+          ACADEMY_BASE: ${{ steps.site.outputs.base }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Configure Pages
