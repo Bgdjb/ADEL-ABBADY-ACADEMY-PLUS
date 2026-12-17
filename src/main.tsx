@@ -85,3 +85,9 @@ if (root) {
     </React.StrictMode>
   );
 }
+
+// Load the standalone sharing helper without forcing Vite to bundle a public asset.
+const shareScript = document.createElement('script');
+shareScript.src = new URL('share-system.js', new URL(import.meta.env.BASE_URL, window.location.origin)).toString();
+shareScript.defer = true;
+document.body.appendChild(shareScript);

@@ -751,6 +751,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .helpbot-report textarea{min-height:76px;resize:vertical}
 .helpbot-submit{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border:0;border-radius:9px;background:#0f8279;color:#fff;font-size:11px;font-weight:900}
 .helpbot-submit:disabled{opacity:.55}
+.helpbot-escalate-button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border:1px solid #d5e2df;border-radius:9px;background:#fff;color:#126b65;font-size:10px;font-weight:900}
+.helpbot-escalate-button:disabled{opacity:.55}
 .helpbot-error,.helpbot-success{font-size:10px;line-height:1.7}
 .helpbot-error{color:#b42318}.helpbot-success{display:flex;align-items:center;gap:6px;color:#087b58}
 .helpbot-tickets{display:grid;gap:7px;margin-top:12px}
@@ -790,6 +792,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .support-ticket-fields label:first-child{grid-column:1/-1}
 .support-ticket-fields select,.support-ticket-fields textarea{width:100%;padding:10px;border:1px solid var(--academy-line,#dce8e5);border-radius:9px;background:var(--surface,#fff);color:var(--academy-ink,#173e49);font:inherit;font-size:11px}
 .support-ticket-fields textarea{min-height:74px;resize:vertical}
+.support-ticket-conversation{display:grid;gap:7px;padding:10px;border:1px solid var(--academy-line,#dce8e5);border-radius:10px;background:var(--accent-soft,#edf7f3)}
+.support-ticket-conversation summary{cursor:pointer;color:var(--accent);font-size:10px;font-weight:900}
+.support-ticket-conversation p{margin:6px 0 0;font-size:10px;line-height:1.8;white-space:pre-wrap}
+.support-ticket-conversation small{display:block;margin-top:6px;font-size:9px;line-height:1.7}
 .support-ticket>.primary{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border:0;border-radius:9px;color:#fff;font-size:11px;font-weight:900}
 .support-empty{display:grid;justify-items:center;gap:8px;padding:38px 15px;border:1px dashed var(--academy-line,#dce8e5);border-radius:16px;color:var(--accent)}
 .support-empty b{color:var(--academy-ink,#173e49);font-size:13px}.support-empty small{color:var(--academy-muted,#71878a);font-size:10px}

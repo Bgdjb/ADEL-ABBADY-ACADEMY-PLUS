@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {QrCode,X,Download,Copy,Check,ExternalLink} from 'lucide-react';
-const academyUrl='https://bgdjb.github.io/adel-abbady-academy-Public/';
+const academyUrl='https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/';
 const qrPngUrl='https://api.qrserver.com/v1/create-qr-code/?size=588x588&margin=12&format=png&data='+encodeURIComponent(academyUrl);
 const qrSvgUrl='https://api.qrserver.com/v1/create-qr-code/?size=588x588&margin=12&format=svg&data='+encodeURIComponent(academyUrl);
 export default function AcademyQR(){

@@ -27,5 +27,5 @@ test('Iron Man is displayed beside the games and in the quick-action header', ()
 
 test('the games iframe respects the configured deployment base path', () => {
   assert.match(games, /new URL\('funny\/index\.html',new URL\(import\.meta\.env\.BASE_URL,window\.location\.origin\)\)/);
-  assert.doesNotMatch(games, /src="\/adel-abbady-academy-Public\/funny\/index\.html"/);
+  assert.doesNotMatch(games, /src="\/ADEL-ABBADY-ACADEMY-PLUS\/funny\/index\.html"/);
 });

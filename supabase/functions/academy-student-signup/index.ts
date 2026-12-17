@@ -90,23 +90,16 @@ Deno.serve(async (req: Request) => {
     const phoneHash = await hash(phone);
     const ip = (req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "unknown").split(",")[0].trim();
     const ipHash = await hash(ip + "|adel-account-signup");
-    const since = new Date(Date.now() - 20 * 60 * 1000).toISOString();
-
-    const [{ count: phoneAttempts, error: phoneRateError }, { count: ipAttempts, error: ipRateError }] = await Promise.all([
-      admin.from("academy_signup_attempts").select("id", { count: "exact", head: true }).eq("phone_hash", phoneHash).gte("created_at", since),
-      admin.from("academy_signup_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since),
-    ]);
-    if (phoneRateError || ipRateError) {
-      console.error("Signup rate limit lookup failed.", phoneRateError ?? ipRateError);
-      return json({ error: "تعذر إتمام التسجيل حاليًا. حاول بعد قليل." }, 503);
-    }
-    if ((phoneAttempts ?? 0) >= 3 || (ipAttempts ?? 0) >= 10) {
-      return json({ error: "محاولات التسجيل كثيرة في وقت قصير. جرّب بعد شوية." }, 429);
-    }
-    const { error: attemptError } = await admin.from("academy_signup_attempts").insert({ phone_hash: phoneHash, ip_hash: ipHash });
+    const { data: attemptAllowed, error: attemptError } = await admin.rpc("record_academy_signup_attempt", {
+      p_phone_hash: phoneHash,
+      p_ip_hash: ipHash,
+    });
     if (attemptError) {
-      console.error("Signup attempt could not be recorded.", attemptError);
+      console.error("Signup rate limit could not be recorded.", attemptError);
       return json({ error: "تعذر إتمام التسجيل حاليًا." }, 503);
+    }
+    if (attemptAllowed !== true) {
+      return json({ error: "محاولات التسجيل كثيرة في وقت قصير. جرّب بعد شوية." }, 429);
     }
 
     const { data: existing, error: existingError } = await admin

@@ -99,10 +99,11 @@ test('admin account manager approves pending accounts only through the guarded r
   assert.match(manager, /الطلب مرفوض؛ يلزم طلب جديد/);
 });
 
-test('account export produces real CSV line breaks and a UTF-8 BOM', async () => {
+test('account export uses the shared CSV writer with safe BOM and download handling', async () => {
   const manager = await readFile(new URL('../src/components/AcademyAccountManager.tsx', import.meta.url), 'utf8');
-  assert.match(manager, /const csv='\\uFEFF'/);
-  assert.match(manager, /\.join\('\\n'\)/);
+  assert.match(manager, /import \{downloadCsv\} from '\.\.\/lib\/csv'/);
+  assert.match(manager, /downloadCsv\('adel-academy-accounts\.csv',rows\)/);
+  assert.doesNotMatch(manager, /URL\.revokeObjectURL/);
 });
 
 
@@ -138,6 +139,14 @@ test('login role selector maps phone numbers to the matching internal account al
   assert.match(app, /teachers\.adelabbady\.invalid/);
   assert.match(app, /parents\.adelabbady\.invalid/);
   assert.match(app, /students\.adelabbady\.invalid/);
+  assert.match(app, /requestedRole==='teacher'\?\['teacher\.','student\.','parent\.'\]/);
+});
+
+test('profile loading failures show the error and offer retry and sign-out actions', () => {
+  assert.match(app, /تعذر تجهيز حسابك/);
+  assert.match(app, /className="error" role="alert">\{error\}/);
+  assert.match(app, /void loadProfile\(\)\}\}>إعادة المحاولة/);
+  assert.match(app, /className="secondary" onClick=\{signout\}>تسجيل الخروج/);
 });
 
 test('admins can promote active student accounts through the guarded role-review RPC', async () => {

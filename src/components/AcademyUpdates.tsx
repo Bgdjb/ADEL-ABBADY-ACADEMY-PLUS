@@ -1,8 +1,8 @@
 import {useCallback,useEffect,useState} from 'react';
 import {BellRing,CalendarClock,ExternalLink,RefreshCw,Sparkles,GitCommit,Info} from 'lucide-react';
 type Entry={sha:string;html_url:string;commit:{message:string;author?:{date?:string;name?:string}}};
-const API='https://api.github.com/repos/Bgdjb/adel-abbady-academy-Public/commits?per_page=12';
-const CACHE='adel-academy-updates-v1';
+const API='https://api.github.com/repos/Bgdjb/ADEL-ABBADY-ACADEMY-PLUS/commits?per_page=12';
+const CACHE='adel-academy-updates-v2';
 function dateLabel(value?:string){if(!value)return'التاريخ غير متاح';const d=new Date(value);return Number.isNaN(d.getTime())?'التاريخ غير متاح':d.toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}
 export default function AcademyUpdates(){
  const [items,setItems]=useState<Entry[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[updatedAt,setUpdatedAt]=useState(''),[cached,setCached]=useState(false);

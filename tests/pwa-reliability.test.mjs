@@ -16,7 +16,7 @@ test('production app registers the service worker under the configured Vite base
 });
 
 test('PWA manifest keeps its entry point and scope inside the GitHub Pages project path', () => {
-  const basePath = '/adel-abbady-academy-Public/';
+  const basePath = '/ADEL-ABBADY-ACADEMY-PLUS/';
   assert.equal(manifest.scope, basePath);
   assert.ok(manifest.start_url.startsWith(basePath));
   assert.ok(manifest.icons.every((icon) => icon.src.startsWith(basePath)));
@@ -46,7 +46,7 @@ test('mobile academy navigation and account access remain reachable on small scr
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v24/);
+  assert.match(worker, /adel-academy-shell-v26/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });
@@ -126,6 +126,13 @@ test('universal share inbox supports shared files, selected text, links and erro
   assert.match(shareSystem, /usImport/);
   assert.match(shareSystem, /share-error/);
   assert.match(worker, /share-target/);
+});
+
+test('shared inbox links allow only HTTP(S) URLs and never assign raw shared URLs', () => {
+  assert.match(shareSystem, /safeSharedUrl/);
+  assert.match(shareSystem, /url\.protocol==='https:'\|\|url\.protocol==='http:'/);
+  assert.match(shareSystem, /a\.href=sharedUrl/);
+  assert.doesNotMatch(shareSystem, /a\.href=item\.url/);
 });
 
 test('offline cache preloads games and dictionary as separate navigation documents', () => {

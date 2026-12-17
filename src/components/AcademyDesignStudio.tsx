@@ -2,11 +2,12 @@ import {useEffect,useState} from 'react';
 import {Palette,PanelsTopLeft,LayoutGrid,Sun,Moon,Check,Eye,MonitorSmartphone,Sparkles,Image,BookOpen,GraduationCap} from 'lucide-react';
 type Props={accent:string;onAccent:(id:string)=>void;theme:'light'|'dark';onTheme:(v:'light'|'dark')=>void};
 const palettes=[{id:'teal',name:'تركواز أكاديمي',hex:'#0f8b83'},{id:'blue',name:'أزرق احترافي',hex:'#2563eb'},{id:'violet',name:'بنفسجي إبداعي',hex:'#7c3aed'},{id:'emerald',name:'أخضر هادئ',hex:'#059669'},{id:'rose',name:'وردي حيوي',hex:'#e11d48'},{id:'amber',name:'ذهبي دافئ',hex:'#c27a16'},{id:'indigo',name:'نيلي عميق',hex:'#4f46e5'}];
+function storedPreference(key:string){try{return localStorage.getItem(key)}catch{return null}}
 export default function AcademyDesignStudio({accent,onAccent,theme,onTheme}:Props){
- const [density,setDensity]=useState<'comfortable'|'compact'>(()=>localStorage.getItem('adel-design-density')==='compact'?'compact':'comfortable');
- const [radius,setRadius]=useState<'soft'|'sharp'>(()=>localStorage.getItem('adel-design-radius')==='sharp'?'sharp':'soft');
- const [motion,setMotion]=useState(localStorage.getItem('adel-design-motion')!=='off');
- useEffect(()=>{document.documentElement.dataset.designDensity=density;document.documentElement.dataset.designRadius=radius;document.documentElement.dataset.designMotion=motion?'on':'off';localStorage.setItem('adel-design-density',density);localStorage.setItem('adel-design-radius',radius);localStorage.setItem('adel-design-motion',motion?'on':'off')},[density,radius,motion]);
+ const [density,setDensity]=useState<'comfortable'|'compact'>(()=>storedPreference('adel-design-density')==='compact'?'compact':'comfortable');
+ const [radius,setRadius]=useState<'soft'|'sharp'>(()=>storedPreference('adel-design-radius')==='sharp'?'sharp':'soft');
+ const [motion,setMotion]=useState(storedPreference('adel-design-motion')!=='off');
+ useEffect(()=>{document.documentElement.dataset.designDensity=density;document.documentElement.dataset.designRadius=radius;document.documentElement.dataset.designMotion=motion?'on':'off';try{localStorage.setItem('adel-design-density',density);localStorage.setItem('adel-design-radius',radius);localStorage.setItem('adel-design-motion',motion?'on':'off')}catch{/* Preferences remain active for this session when storage is unavailable. */}},[density,radius,motion]);
  return <section className="academy-design-studio">
  <header className="design-studio-hero"><div><span className="design-studio-kicker"><Sparkles size={15}/> ADEL ACADEMY · VISUAL LAB</span><h2>استوديو تصميم الأكاديمية</h2><p>خصص الهوية البصرية، جرّب شكل البطاقات والقوائم، وشاهد معاينة مباشرة قبل اعتماد اختياراتك على هذا الجهاز.</p><div className="design-tags"><span><MonitorSmartphone size={14}/> هاتف وكمبيوتر</span><span><Eye size={14}/> معاينة مباشرة</span><span><Palette size={14}/> 7 ألوان</span></div></div><div className="design-hero-art"><div className="design-orbit"/><div className="design-hero-mark"><GraduationCap size={48}/></div><span>LEARN · PRACTICE · GROW</span></div></header>
  <div className="design-studio-grid">

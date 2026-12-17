@@ -39,3 +39,9 @@ test('video player explains browser capture limits instead of promising screen-r
  assert.match(player,/controlsList="nodownload/);
  assert.match(player,/visibilitychange/);
 });
+
+test('My Learning renders the dedicated student room without duplicating the legacy workspace',()=>{
+ assert.match(app,/\['studio','assignment-studio','question-bank','attendance','my-assignments','exams'\]\.includes\(tab\)/);
+ assert.doesNotMatch(app,/attendance','my-learning','my-assignments/);
+ assert.match(app,/tab==='my-learning'&&role==='student'&&profile&&supabase&&<AcademyStudentLearning/);
+});

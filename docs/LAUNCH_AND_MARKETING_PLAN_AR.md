@@ -36,16 +36,16 @@
 بدأت ADEL ABBADY ENGLISH ACADEMY — ENGLISH MAN.
 مساحة تعليمية تجمع الشرح والتدريب ومراجعة الأخطاء وتنظيم المذاكرة في مكان واحد.
 ابدأ بمقال تعليمي مجاني، وتعرّف على أدوات الأكاديمية:
-https://bgdjb.github.io/adel-abbady-academy-Public/
+https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/
 
 ### منشور تعليمي
 هل كل صفة مركبة لازم يكون بينها hyphen؟
 مش بالضرورة. مكان التعبير في الجملة ووظيفته هما اللي يحددوا طريقة كتابته. اقرأ الشرح والأمثلة هنا:
-https://bgdjb.github.io/adel-abbady-academy-Public/learn/english-grammar.html
+https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/learn/english-grammar.html
 
 ### منشور للمذاكرة
 بدل ما تعيد قراءة نفس الدرس عشر مرات، اقفل الكتاب وحاول تسترجع القاعدة من ذاكرتك، وبعدها حل سؤالًا جديدًا. اقرأ خطوات عملية لتثبيت الإنجليزي:
-https://bgdjb.github.io/adel-abbady-academy-Public/learn/how-to-study-english.html
+https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/learn/how-to-study-english.html
 
 ## تحسين محركات البحث
 - صفحات المقالات تستخدم عنوانًا ووصفًا فريدين ورابطًا canonical وبيانات Article المنظمة.
@@ -57,7 +57,7 @@ https://bgdjb.github.io/adel-abbady-academy-Public/learn/how-to-study-english.ht
 - لا توجد ضمانة للترتيب الأول. تجنب شراء روابط أو حشو الكلمات أو نشر تقييمات وهمية.
 
 ## إجراءات خارجية تحتاج صاحب الحساب
-1. إنشاء/تأكيد ملكية الموقع في Google Search Console ثم إضافة Sitemap: `https://bgdjb.github.io/adel-abbady-academy-Public/sitemap.xml`.
+1. إنشاء/تأكيد ملكية الموقع في Google Search Console ثم إضافة Sitemap: `https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/sitemap.xml`.
 2. إضافة الموقع إلى Google Analytics أو أداة تحليلات بعد مراجعة إشعار الخصوصية وموافقة المستخدمين.
 3. تأكيد صفحات التواصل الرسمية وإضافتها للموقع بعد تزويدنا بروابطها الصحيحة.
 4. إن رغبت في عنوان احترافي مستقل، شراء نطاق باسم الأكاديمية وربطه بـ GitHub Pages؛ لا يوجد نطاق مخصص مؤكد حاليًا.

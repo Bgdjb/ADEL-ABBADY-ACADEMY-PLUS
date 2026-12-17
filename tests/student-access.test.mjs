@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const workspace = readFileSync(new URL('../src/components/AcademyWorkspace.tsx', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261214190000_restrict_student_courses_and_enrollment_by_grade.sql', import.meta.url), 'utf8');
 const assignmentPolicies = readFileSync(new URL('../supabase/migrations/20261208215831_tighten_student_grade_and_assignment_access.sql', import.meta.url), 'utf8');
 
@@ -23,4 +24,16 @@ test('database restricts student course reads and self-enrollment to the matchin
   for (const year of ['first_prep','second_prep','third_prep','first_secondary','second_secondary','third_secondary','first_baccalaureate','second_baccalaureate']) {
     assert.ok(migration.includes(year), 'missing grade mapping: ' + year);
   }
+});
+
+test('student quiz delivery uses the answer-safe view instead of the question bank table', () => {
+  assert.match(workspace, /from\('academy_exam_questions'\)/);
+  assert.match(workspace, /select\('id,course_id,lesson_id,skill,question_type,prompt,options,difficulty'\)/);
+});
+
+test('student quiz attempts submit the same capped selection shown in the UI', () => {
+  assert.match(workspace, /examQuestionsForSelection=examQuestions\.filter\(/);
+  assert.match(workspace, /\)\.slice\(0,50\)/);
+  assert.match(workspace, /async function submitExam[\s\S]*?const questions=examQuestionsForSelection;/);
+  assert.match(workspace, /بحد أقصى 50 سؤالًا في المحاولة/);
 });

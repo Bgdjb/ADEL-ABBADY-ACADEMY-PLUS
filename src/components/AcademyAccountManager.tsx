@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
+import {downloadCsv} from '../lib/csv';
 import {Ban,CheckCircle2,RefreshCw,Search,ShieldCheck,Unlock,Users} from 'lucide-react';
 
 type Role='student'|'teacher'|'parent'|'admin';
@@ -44,9 +45,7 @@ export default function AcademyAccountManager({profile,supabase,onMessage,onErro
  function exportAccounts(){
   if(!admin)return;
   const rows=[['الاسم','الدور','الحالة','رقم الهاتف','هاتف ولي الأمر','الصف','تاريخ التسجيل','معرّف الحساب'],...visible.map(p=>[p.full_name,p.academy_role,p.account_status,p.phone||'',p.parent_phone||'',p.grade_level||'',p.created_at||'',p.id])];
-  const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='adel-academy-accounts.csv';a.click();URL.revokeObjectURL(url);
+  downloadCsv('adel-academy-accounts.csv',rows);
  }
 
  async function approvePending(p:Person){

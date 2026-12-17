@@ -17,7 +17,7 @@ test('teacher launchpad distinguishes unavailable data from a real zero count',(
 });
 
 test('teacher and admin can open launchpad actions from the academy overview',()=>{
- assert.match(app,/import AcademyTeacherLaunchpad/);
+ assert.match(app,/AcademyTeacherLaunchpad = lazyAcademy/);
  assert.match(app,/\(role==='admin'\|\|role==='teacher'\)&&<AcademyTeacherLaunchpad/);
  for(const tab of ['courses','studio','question-bank','assignment-studio','groups'])assert.ok(launchpad.includes("tab:'"+tab+"'"));
 });
