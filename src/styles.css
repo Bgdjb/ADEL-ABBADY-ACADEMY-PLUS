@@ -6209,3 +6209,48 @@ html body .app .ws-row small,html body .app .muted{color:#6f83a0 !important}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
   .academy-section-skeleton .sk-card{animation:none;background:#e8f1f8}
 }
+/* ===== Pass 39: من صورة إلى نص (OCR) ===== */
+.img2text{border:1px solid #dce9f1;border-radius:16px;padding:13px;background:linear-gradient(160deg,#fbfdff,#f3faf8);color:#0b1e3a;margin:10px 0}
+.img2text-head b{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#0b1e3a}
+.img2text-head small{display:block;font-size:10.5px;color:#5a7793;font-weight:700;margin-top:5px;line-height:1.7}
+.img2text-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.img2text-actions .ws-action{display:inline-flex;align-items:center;gap:6px}
+.img2text-reset{display:inline-flex;align-items:center;gap:5px;border:1px solid #d7e4ee;background:#fff;color:#3d5673;font-size:11px;font-weight:800;border-radius:10px;padding:7px 10px;cursor:pointer}
+.img2text-spin{animation:img2text-rotate .9s linear infinite}
+@keyframes img2text-rotate{to{transform:rotate(360deg)}}
+.img2text-error{display:flex;align-items:center;gap:6px;margin:9px 0 0;font-size:11.5px;font-weight:800;color:#9b2c2c;background:#fff1f1;border:1px solid #f3c9c9;border-radius:10px;padding:8px 10px;line-height:1.7}
+.img2text-body{display:grid;gap:11px;margin-top:11px}
+.img2text-preview{max-width:190px;width:100%;border-radius:12px;border:1px solid #dbe7f0;object-fit:cover}
+.img2text-review label{display:grid;gap:6px;font-size:11.5px;font-weight:800;color:#33475f}
+.img2text-review textarea{width:100%;border:1px solid #d6e4ef;border-radius:12px;padding:10px;font-size:12.5px;line-height:1.9;font-family:inherit;color:#0b1e3a;background:#fff;resize:vertical}
+.img2text-confirm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.img2text-confirm .primary{display:inline-flex;align-items:center;gap:7px}
+.img2text-confirm small{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#5f7a94;font-weight:800}
+.img2text-count{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#0c6157;margin:0 0 8px}
+.img2text-questions{display:grid;gap:7px;max-height:290px;overflow:auto;padding-inline-end:3px}
+.img2text-q{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid #e4edf3;border-radius:12px;padding:9px 11px;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+.img2text-q.picked{border-color:#8fd7c6;box-shadow:0 6px 16px rgba(15,139,131,.1)}
+.img2text-q input{margin-top:3px;accent-color:#0f8b83}
+.img2text-q b{display:block;font-size:12px;color:#0b1e3a;line-height:1.8}
+.img2text-q small{display:block;font-size:10.5px;font-weight:700;color:#5a7793;margin-top:3px;line-height:1.7}
+.img2text-options{color:#0c6157}
+.img2text-answer{color:#8a5a00}
+.img2text-explain{color:#64798f}
+.app[data-theme="dark"] .img2text{background:linear-gradient(160deg,#0f2035,#0e2a2a);border-color:#243a56}
+.app[data-theme="dark"] .img2text-head b,.app[data-theme="dark"] .img2text-q b{color:#fff}
+.app[data-theme="dark"] .img2text-head small,.app[data-theme="dark"] .img2text-q small{color:#a9c4dd}
+.app[data-theme="dark"] .img2text-review textarea,.app[data-theme="dark"] .img2text-q{background:#0d1c2e;border-color:#23374f;color:#eaf3ff}
+.app[data-theme="dark"] .img2text-reset{background:#0d1c2e;border-color:#23374f;color:#a9c4dd}
+.app[data-theme="dark"] .img2text-error{background:#2a1416;border-color:#5d2427;color:#ffb4b4}
+/* Pass 39: شارات صعوبة الأسئلة */
+.cc-diff{display:inline-block;margin-inline-start:7px;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;vertical-align:middle;border:1px solid transparent}
+.cc-diff.d1{background:#e9f8ee;color:#137a3f;border-color:#bfe6cd}
+.cc-diff.d2{background:#fff6e0;color:#8a5a00;border-color:#f0d9a4}
+.cc-diff.d3{background:#ffeceb;color:#a12a22;border-color:#f5c2bf}
+.app[data-theme="dark"] .cc-diff.d1{background:#0f2e21;color:#8ee7b0;border-color:#1f5c3c}
+.app[data-theme="dark"] .cc-diff.d2{background:#2e2410;color:#ffd98a;border-color:#5c4a1d}
+.app[data-theme="dark"] .cc-diff.d3{background:#2e1412;color:#ffb0aa;border-color:#5c221e}
+/* Pass 39: اختيار عدد أسئلة الامتحان */
+.ex-size-picker{display:inline-flex;align-items:center;gap:6px;margin-inline-start:6px}
+.ex-size-picker small{font-size:10.5px;font-weight:800;color:#5a7793}
+.ex-size-picker button{min-width:38px;padding:7px 10px;font-size:11.5px}

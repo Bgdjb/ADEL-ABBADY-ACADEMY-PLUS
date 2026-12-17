@@ -22,7 +22,7 @@ const dictionaryRounds:Round[]=[
 ];
 
 const levelOptions:(WordLevel|'all')[]=['all','A1','A2','B1','B2','C1'];
-const countOptions=[5,10,15,20];
+const countOptions=[5,10,15,20,25,30];
 
 type Stats=Record<SkillId,{right:number;total:number}>;
 
