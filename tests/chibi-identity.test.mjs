@@ -27,11 +27,11 @@ test('student home keeps a simple welcome and a single course list', () => {
   assert.doesNotMatch(app, /AcademyShowcase/);
 });
 test('student navigation restores overview and language skills while adding notes', () => {
-  assert.match(app, /\['notes','الملاحظات',PenLine\]/);
+  assert.match(app, /\['notes','ملاحظاتك',PenLine\]/);
   assert.match(app, /const defaultHiddenNavIds:string\[\]=\[\]/);
   assert.doesNotMatch(app, /overviewIndex=nav\.findIndex/);
   assert.match(app, /\['skills','مهارات اللغة الإنجليزية',Brain\]/);
-  assert.match(app, /<AcademyNotes studentId=\{profile\.id\}/);
+  assert.match(app, /<AcademyNotes studentId=\{profile\?\.id\|\|'guest'\}/);
 });
 
 test('student notes support multiple organized lists with search and editing', () => {

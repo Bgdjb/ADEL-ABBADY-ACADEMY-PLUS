@@ -4402,3 +4402,102 @@ html[data-visual-style="comic"] body .app .sai-lookup b{color:#eaf2ff}
 html[data-visual-style="comic"] .account-hint{background:#0d2436;border-color:#2b5273;color:#dbe9f7}
 html[data-visual-style="comic"] .account-hint span{color:#a9c1d8}
 html[data-visual-style="comic"] .account-empty{background:#1a2233;border-color:#6b5a2a;color:#f2e6c8}
+
+/* ============================================================
+   SIDEBAR — automatic colours per theme (light ⇄ dark)
+   ============================================================ */
+html body .app[data-theme="dark"] .sidebar{
+  background:linear-gradient(168deg,#0a1622 0%,#0d2132 58%,#08182a 100%)!important;
+  color:#e8f2fb!important;border-left:1px solid #1c3446!important;
+  box-shadow:8px 0 28px #00000055!important}
+html body .app[data-theme="dark"] .sidebar .brand b,
+html body .app[data-theme="dark"] .sidebar .brand small,
+html body .app[data-theme="dark"] .sidebar .brand-word b{color:#eef7ff!important}
+html body .app[data-theme="dark"] .sidebar .brand small{color:#8fa9bf!important}
+html body .app[data-theme="dark"] .sidebar .nav-search{background:#0f2433!important;border-color:#1e3a4d!important}
+html body .app[data-theme="dark"] .sidebar .nav-search input,
+html body .app[data-theme="dark"] .sidebar .nav-search input::placeholder{color:#b9cfe0!important}
+html body .app[data-theme="dark"] .sidebar .nav-search svg,
+html body .app[data-theme="dark"] .sidebar .nav-search button{color:#8fb0c8!important}
+html body .app[data-theme="dark"] .sidebar .side-label,
+html body .app[data-theme="dark"] .sidebar .nav-group-toggle,
+html body .app[data-theme="dark"] .sidebar .nav-group-toggle span{color:#cfe2f2!important;background:#11293b!important}
+html body .app[data-theme="dark"] .sidebar .nav-group-note{color:#9db6cb!important}
+html body .app[data-theme="dark"] .sidebar .nav-group .nav-item,
+html body .app[data-theme="dark"] .sidebar .nav-group .nav-item span{color:#e2eef9!important;text-shadow:none!important}
+html body .app[data-theme="dark"] .sidebar .nav-group .nav-item svg{color:#7fe3d6!important;background:#12303f!important}
+html body .app[data-theme="dark"] .sidebar .nav-group .nav-item:hover{background:#14334a!important;border-color:#24506b!important}
+html body .app[data-theme="dark"] .sidebar .nav-group .nav-item:hover span{color:#ffffff!important}
+html body .app[data-theme="dark"] .sidebar .nav-group .nav-item.active,
+html body .app[data-theme="dark"] .sidebar .nav-group .nav-item.active span{background:linear-gradient(105deg,#0f8b83,#0b6d7c)!important;color:#ffffff!important}
+html body .app[data-theme="dark"] .sidebar .sidebar-notes{background:#0f2433!important;border-color:#1e3a4d!important}
+html body .app[data-theme="dark"] .sidebar .sidebar-notes p{color:#c3d8e8!important}
+html body .app[data-theme="dark"] .sidebar .sidebar-notes-close{background:#132a3a!important;color:#94b0c6!important;border-color:#25445c!important}
+html body .app[data-theme="dark"] .sidebar .sidebar-account b{color:#eef7ff!important}
+html body .app[data-theme="dark"] .sidebar .sidebar-account small{color:#93aec4!important}
+html body .app[data-theme="dark"] .sidebar .nav-level-row,
+html body .app[data-theme="dark"] .sidebar .nav-level-row span{color:#a9c1d5!important}
+
+/* emoji never collides with labels */
+.nav-emoji{display:inline-block;font-size:13px;line-height:1.15;margin-inline-end:7px;vertical-align:-1px}
+.nav-item>span{display:inline-flex;align-items:center;gap:3px;line-height:1.4}
+.mobile-app-nav span .nav-emoji{font-size:11px;margin-inline-end:3px}
+.mobile-app-nav span{line-height:1.3}
+
+/* ============================================================
+   HOME MOTION — hero cards and the big Superman artwork
+   ============================================================ */
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-7px) rotate(-1.1deg)}}
+@keyframes cardRise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes heroDashIn{0%{opacity:0;transform:translate(-40px,26px) rotate(-9deg) scale(.86)}60%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes artGlow{0%,100%{filter:drop-shadow(0 12px 26px #0b172833)}50%{filter:drop-shadow(0 18px 34px #0b172855)}}
+
+.home-heroes-grid .home-hero-card{animation:cardRise .55s cubic-bezier(.2,.7,.3,1) both}
+.home-heroes-grid .home-hero-card:nth-child(1){animation-delay:.05s}
+.home-heroes-grid .home-hero-card:nth-child(2){animation-delay:.13s}
+.home-heroes-grid .home-hero-card:nth-child(3){animation-delay:.21s}
+.home-heroes-grid .home-hero-card:nth-child(4){animation-delay:.29s}
+.home-heroes-grid .home-hero-card img{animation:heroFloat 6.5s ease-in-out infinite}
+.home-heroes-grid .home-hero-card:nth-child(2) img{animation-delay:.9s}
+.home-heroes-grid .home-heroes-grid .home-hero-card:nth-child(3) img{animation-delay:1.6s}
+.home-heroes-grid .home-hero-card:nth-child(4) img{animation-delay:2.3s}
+.home-heroes-grid .home-hero-card:hover{transform:translateY(-6px) scale(1.015)}
+
+/* the big English/Superman stage breathes a little */
+.english-man-hero .english-man-art-main{animation:heroFloat 7s ease-in-out infinite,artGlow 9s ease-in-out infinite}
+.english-man-hero:hover .english-man-art-main{animation-play-state:paused}
+
+/* section change artwork sweeps in */
+.page-transition-hero{object-fit:cover;object-position:center 26%;border-radius:18px;border:2px solid #ffffff44;box-shadow:0 18px 40px #07152b66;animation:heroDashIn .5s cubic-bezier(.2,.8,.25,1) both}
+
+@media(prefers-reduced-motion:reduce){
+  .home-heroes-grid .home-hero-card,
+  .home-heroes-grid .home-hero-card img,
+  .english-man-hero .english-man-art-main,
+  .page-transition-hero{animation:none!important;transition:none!important}
+}
+
+/* ---- conversation coach + full text fixer ---- */
+.sai-chat{display:grid;gap:8px;max-height:340px;overflow:auto;padding:4px}
+.sai-chat article{display:grid;gap:3px;padding:10px 12px;border-radius:12px;max-width:min(560px,100%)}
+.sai-chat article.bot{background:#f1ecff;border:1px solid #d9ccf6;justify-self:start}
+.sai-chat article.me{background:#eef7ff;border:1px solid #cfe0f2;justify-self:end}
+.sai-chat article.fix{background:#eafaf5;border:1px solid #bfe8dc;justify-self:end}
+.sai-chat article b{font-size:10px;letter-spacing:.06em;color:#6d28d9}
+.sai-chat article.me b{color:#1d4ed8}
+.sai-chat article.fix b{color:#0f6f59}
+.sai-chat article p{margin:0;font-size:12.5px;line-height:1.8;color:#10203a;direction:ltr;text-align:left}
+.sai-chat article small{font-size:10.5px;color:#0f6f6a}
+.sai-chat article button{justify-self:start;border:1px solid #d7c8f2;background:#fff;color:#5b21b6;border-radius:8px;padding:3px 8px;font-size:10.5px;font-weight:800;cursor:pointer;display:flex;gap:4px;align-items:center}
+.sai-chat-turn{display:grid;gap:6px}
+html[data-visual-style="comic"] body .app .sai-chat article.bot{background:#191338;border-color:#3b2b6b}
+html[data-visual-style="comic"] body .app .sai-chat article.me{background:#0d2036;border-color:#2b4257}
+html[data-visual-style="comic"] body .app .sai-chat article.fix{background:#0c2b26;border-color:#1f5a4e}
+html[data-visual-style="comic"] body .app .sai-chat article p{color:#eaf2ff}
+
+/* ---- always-visible staff account button in the top bar ---- */
+.top-accounts{display:inline-flex;align-items:center;gap:6px;border:1px solid #d8b45c;background:linear-gradient(105deg,#0f8b83,#12707c);color:#fff;border-radius:11px;padding:8px 12px;font:800 11.5px inherit;cursor:pointer;box-shadow:0 6px 16px #0f8b8333}
+.top-accounts:hover{filter:brightness(1.06)}
+.top-accounts span{font-weight:900}
+html body .app[data-theme="light"] .top-accounts{background:linear-gradient(105deg,#0f8b83,#0f6f79);color:#fff!important}
+@media(max-width:760px){.top-accounts span{display:none}.top-accounts{padding:8px}}
