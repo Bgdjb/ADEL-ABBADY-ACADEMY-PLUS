@@ -36,6 +36,7 @@ test('Spider-Man cheer is interactive and Joker cycles through 300 messages', ()
   assert.match(app, /length:300/);
   assert.match(app, /jokerOpeners/);
   assert.match(app, /setJokerQuoteIndex\(v=>\(v\+1\)%jokerQuotes\.length\)/);
+  assert.ok(app.indexOf('const jokerQuotesLegacy') < app.indexOf('const jokerQuotes=Array.from'), 'Joker messages must be initialized before use');
 });
 
 test('mobile artwork is smaller and advanced admin sections stay hidden by default', () => {
