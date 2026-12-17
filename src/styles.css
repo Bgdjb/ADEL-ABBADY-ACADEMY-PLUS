@@ -3305,4 +3305,24 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 .english-man-mister-tag,.english-man-mister-seal{border-color:#5eead488!important;color:#99f6e4!important}
 .english-man-seal{color:#99f6e4}
 @media(max-width:700px){.english-man-hero{min-height:460px}.english-man-art{object-position:64% center}.english-man-copy{padding:30px 20px 85px}}
+
+/* Chibi hero identity and skill selector */
+.chibi-hero-avatar{display:inline-block;flex:none;width:64px;height:64px;background-repeat:no-repeat;background-size:500% 700%;background-color:#fff;border:2px solid #5eead4;border-radius:18px 14px 20px 13px;box-shadow:4px 4px 0 #071c2b20;overflow:hidden}
+.hero-avatar.chibi-hero-avatar{width:72px;height:72px}
+.skill-hero-selector{position:relative;margin:0 auto 20px;padding:18px;border:2px solid #5eead4;border-radius:22px 17px 25px 16px;background:linear-gradient(125deg,#071c2b,#123b5a 52%,#312e81);box-shadow:7px 8px 0 #071c2b25;color:#fff;overflow:hidden}
+.skill-hero-selector:before{content:"";position:absolute;width:180px;height:180px;left:-50px;top:-70px;border-radius:50%;background:#5eead412;box-shadow:0 0 0 22px #5eead408,0 0 0 44px #5eead405;pointer-events:none}
+.skill-hero-selector-heading{position:relative;text-align:center;margin-bottom:14px}
+.skill-hero-selector-heading h2{margin:5px 0;color:#cffafe;font-size:clamp(21px,3vw,30px)}
+.skill-hero-selector-heading p{margin:0;color:#c4b5fd;font-size:12px;line-height:1.8}
+.skill-hero-selector-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.skill-hero-selector-grid>button{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #5eead466;border-radius:16px 12px 18px 11px;background:#ffffff0c;color:#fff;text-align:right;transition:transform .2s,background .2s,border-color .2s}
+.skill-hero-selector-grid>button:hover{transform:translateY(-3px) rotate(-.4deg);background:#ffffff18;border-color:#5eead4}
+.skill-hero-selector-grid .chibi-hero-avatar{width:58px;height:58px}
+.skill-hero-copy{display:grid;gap:4px;min-width:0;flex:1}
+.skill-hero-copy b{color:#cffafe;font-size:14px}
+.skill-hero-copy small{color:#c4b5fd;font-size:9px;line-height:1.5}
+.skill-hero-action{display:flex;align-items:center;gap:2px;color:#5eead4}
+@media(max-width:900px){.skill-hero-selector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.skill-hero-selector{padding:13px}.skill-hero-selector-grid{gap:7px}.skill-hero-selector-grid>button{padding:8px;gap:6px}.skill-hero-selector-grid .chibi-hero-avatar{width:46px;height:46px}.skill-hero-copy b{font-size:12px}.skill-hero-copy small{font-size:8px}.skill-hero-action{display:none}}
+@media(prefers-reduced-motion:reduce){.skill-hero-selector-grid>button{transition:none}}
 @media(prefers-reduced-motion:reduce){.public-feature-card{animation:none!important}.public-feature-art,.public-feature-art i{animation:none!important}.public-feature-card{transition:none}}

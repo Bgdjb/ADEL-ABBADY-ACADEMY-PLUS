@@ -4,11 +4,13 @@ import { readFile } from 'node:fs/promises';
 
 const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const games = await readFile(new URL('../src/components/ElAbbadyFunny.tsx', import.meta.url), 'utf8');
+const chibi = await readFile(new URL('../src/components/ChibiHero.tsx', import.meta.url), 'utf8');
 const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 
-test('Spider-Man artwork is attached to both public and signed-in academy marks', () => {
-  assert.ok((app.match(/heroes\/spider-hero\.svg/g) || []).length >= 2);
+test('Spider-Man artwork and the chibi hero sprite are attached to academy marks', () => {
   assert.match(app, /className="spider-drop spider-drop-art"/);
+  assert.match(app, /<ChibiHeroIcon index=\{indexes\[hero\]\?\?30\}/);
+  assert.match(chibi, /heroes\/chibi-heroes\.webp/);
 });
 
 test('Superman motion follows the actual menu open state', () => {
