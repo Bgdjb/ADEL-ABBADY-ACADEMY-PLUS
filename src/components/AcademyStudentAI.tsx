@@ -1,7 +1,8 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {ArrowLeft,BookOpen,CalendarDays,CheckCircle2,FileText,Gauge,PenLine,Printer,Sparkles,Speech,Volume2,WandSparkles} from 'lucide-react';
 import {dictionaryWords,searchDictionary,themeLabel,type DictWord} from '../data/academyDictionary';
 import {speak} from '../lib/speech';
+import {searchImportedDictionary} from '../lib/dictionaryStore';
 import AiToolArt,{type AiMotif} from './AiToolArt';
 import AcademyGrammarCoach from './AcademyGrammarCoach';
 import AcademyStoryStudio from './AcademyStoryStudio';
@@ -146,6 +147,20 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
   if(exact.length)return exact.slice(0,4);
   return dictionaryWords.filter(w=>w.en.toLowerCase().startsWith(query.slice(0,3))).slice(0,4);
  },[lookupWord]);
+ const [remoteLookup,setRemoteLookup]=useState<DictWord[]>([]);
+ useEffect(()=>{
+  const term=lookupWord.trim();
+  if(term.length<2){setRemoteLookup([]);return}
+  let alive=true;
+  const timer=window.setTimeout(()=>{
+   void searchImportedDictionary(term,8).then(rows=>{if(!alive)return;setRemoteLookup(rows)}).catch(()=>{if(alive)setRemoteLookup([])});
+  },260);
+  return ()=>{alive=false;window.clearTimeout(timer)};
+ },[lookupWord]);
+ const lookupAll=useMemo(()=>{
+  const seen=new Set(lookup.map(w=>w.en.toLowerCase()));
+  return [...lookup,...remoteLookup.filter(w=>!seen.has(w.en.toLowerCase()))].slice(0,8);
+ },[lookup,remoteLookup]);
  const fixedText=useMemo(()=>text.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).filter(Boolean).map(chunk=>doctor(chunk).fixed).join(' '),[text]);
  const fixCount=useMemo(()=>text.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).filter(Boolean).reduce((n,chunk)=>n+doctor(chunk).issues.filter(issue=>issue.title!=='مفيش أخطاء شائعة').length,0),[text]);
  const cardWords=useMemo(()=>searchDictionary('',dictionaryWords.filter(w=>w.theme===worksheetTheme)).slice(0,12),[worksheetTheme]);
@@ -238,7 +253,7 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
   {tool==='lookup'&&<section className="sai-panel">
    <h3><BookOpen size={18}/> قاموس لحظي</h3>
    <div className="sai-form"><label>اكتب كلمة إنجليزي<input value={lookupWord} onChange={e=>setLookupWord(e.target.value)} placeholder="achieve" dir="ltr"/></label></div>
-   <div className="sai-lookup">{lookup.length?lookup.map(w=><article key={w.en}><b>{w.en}</b><small>{w.ar}</small><em>{themeLabel(w.theme)}</em><button type="button" onClick={()=>speak(w.en)}><Volume2 size={14}/></button></article>):<p className="sai-muted">مفيش نتيجة — جرّب أول ٣ حروف من الكلمة.</p>}</div>
+   <div className="sai-lookup">{lookupAll.length?lookupAll.map(w=><article key={w.en}><b>{w.en}</b><small>{w.ar||'—'}</small><em>{themeLabel(w.theme)}</em><button type="button" onClick={()=>speak(w.en)}><Volume2 size={14}/></button></article>):<p className="sai-muted">مفيش نتيجة — جرّب أول ٣ حروف من الكلمة. القاموس بيبحث كمان في اللي رفعه المستر.</p>}</div>
    <button type="button" className="primary" onClick={()=>onNavigate?.('dictionary')}>افتح القاموس الكامل <ArrowLeft size={15}/></button>
   </section>}
 

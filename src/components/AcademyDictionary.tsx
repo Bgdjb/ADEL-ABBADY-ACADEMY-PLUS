@@ -1,16 +1,18 @@
-import {useEffect,useMemo,useState} from 'react';
-import {BookOpen,Check,Search,Sparkles,Star,Trash2,Volume2,X} from 'lucide-react';
+import {useCallback,useEffect,useMemo,useState} from 'react';
+import {BookOpen,Check,Database,Search,Sparkles,Star,Trash2,UploadCloud,Volume2,X} from 'lucide-react';
+import AcademyDictionaryImport from './AcademyDictionaryImport';
+import {dictionaryStats,searchImportedDictionary} from '../lib/dictionaryStore';
 import {dictionaryWords,dictionaryLevels,dictionaryThemes,searchDictionary,themeLabel,themeLabelEmoji,wordOfTheDay,type DictWord,type WordLevel} from '../data/academyDictionary';
 import {speak} from '../lib/speech';
 
-type Props={onNavigate?:(tab:string)=>void};
+type Props={onNavigate?:(tab:string)=>void;role?:string;onMessage?:(s:string)=>void;onError?:(s:string)=>void};
 const STORAGE_KEY='adel-saved-words-v1';
 
 function loadSaved():string[]{
  try{const raw=localStorage.getItem(STORAGE_KEY);const parsed=raw?JSON.parse(raw):[];return Array.isArray(parsed)?parsed.filter((w:any)=>typeof w==='string'):[]}catch{return[]}
 }
 
-export default function AcademyDictionary({onNavigate}:Props){
+export default function AcademyDictionary({onNavigate,role,onMessage,onError}:Props){
  const [query,setQuery]=useState('');
  const [theme,setTheme]=useState('all');
  const [level,setLevel]=useState<WordLevel|'all'>('all');
@@ -18,6 +20,27 @@ export default function AcademyDictionary({onNavigate}:Props){
  const [onlySaved,setOnlySaved]=useState(false);
  const [active,setActive]=useState<DictWord|null>(null);
  const daily=useMemo(()=>wordOfTheDay(),[]);
+ const [importOpen,setImportOpen]=useState(false);
+ const [remote,setRemote]=useState<DictWord[]>([]);
+ const [remoteTotal,setRemoteTotal]=useState(0);
+ const staff=role==='admin'||role==='teacher';
+
+ const loadStats=useCallback(async()=>{
+  const stats=await dictionaryStats();
+  setRemoteTotal(stats?.total||0);
+ },[]);
+
+ useEffect(()=>{void loadStats()},[loadStats]);
+
+ useEffect(()=>{
+  const term=query.trim();
+  if(term.length<1){setRemote([]);return}
+  let alive=true;
+  const timer=window.setTimeout(()=>{
+   void searchImportedDictionary(term,24).then(rows=>{if(alive)setRemote(rows)}).catch(()=>{if(alive)setRemote([])});
+  },220);
+  return ()=>{alive=false;window.clearTimeout(timer)};
+ },[query]);
 
  useEffect(()=>{setSaved(loadSaved())},[]);
  useEffect(()=>{
@@ -29,8 +52,11 @@ export default function AcademyDictionary({onNavigate}:Props){
   if(theme!=='all')pool=pool.filter(w=>w.theme===theme);
   if(level!=='all')pool=pool.filter(w=>w.level===level);
   if(onlySaved)pool=pool.filter(w=>saved.includes(w.en));
-  return searchDictionary(query,pool).slice(0,60);
- },[query,theme,level,onlySaved,saved]);
+  const local=searchDictionary(query,pool).slice(0,60);
+  if(!query.trim()||onlySaved||theme!=='all'||level!=='all')return local;
+  const seen=new Set(local.map(w=>w.en.toLowerCase()));
+  return [...local,...remote.filter(w=>!seen.has(w.en.toLowerCase()))].slice(0,80);
+ },[query,theme,level,onlySaved,saved,remote]);
 
  const toggleSave=(word:string)=>setSaved(current=>current.includes(word)?current.filter(w=>w!==word):[...current,word]);
  const isSaved=(word:string)=>saved.includes(word);
@@ -44,7 +70,8 @@ export default function AcademyDictionary({onNavigate}:Props){
     <div className="dict-hero-actions">
      <button type="button" onClick={()=>onNavigate?.('practice')}><Sparkles size={16}/> امتحن نفسك في المفردات</button>
      <button type="button" onClick={()=>onNavigate?.('funny')}><BookOpen size={16}/> العب بالكلمات</button>
-     <span className="dict-count">{dictionaryWords.length} كلمة جاهزة · {saved.length} محفوظة</span>
+     <span className="dict-count">{(dictionaryWords.length+remoteTotal).toLocaleString('ar-EG')} كلمة في القاموس · {saved.length} محفوظة</span>
+     {staff&&<button type="button" className="dict-import-open" onClick={()=>setImportOpen(v=>!v)}><UploadCloud size={16}/> {importOpen?'إغلاق مركز الرفع':'ارفع قاموسك (٨٥٠٠٠ كلمة+)'}</button>}
     </div>
    </div>
    <article className="dict-daily"><img className="dict-hero-art" src="./heroes/batman-hero.jpg?v=3" alt="باتمان — فارس الكلمات" loading="lazy"/>
@@ -54,6 +81,8 @@ export default function AcademyDictionary({onNavigate}:Props){
     <div><button type="button" onClick={()=>speak(daily.en)}><Volume2 size={15}/> اسمع</button><button type="button" onClick={()=>toggleSave(daily.en)}>{isSaved(daily.en)?<Check size={15}/>:<Star size={15}/>} {isSaved(daily.en)?'محفوظة':'احفظها'}</button></div>
    </article>
   </header>
+
+  {staff&&importOpen&&<AcademyDictionaryImport role={role} onMessage={onMessage} onError={onError} onImported={()=>void loadStats()}/>}
 
   <div className="dict-search">
    <label className="dict-search-box">
@@ -99,7 +128,7 @@ export default function AcademyDictionary({onNavigate}:Props){
       <div><dt>المستوى</dt><dd>{active.level}</dd></div>
       <div><dt>الموضوع</dt><dd>{themeLabel(active.theme)}</dd></div>
      </dl>
-     <p className="dict-example">{active.example}</p>
+     <p className="dict-example">{active.example||(active.theme==='imported'?'كلمة من القاموس المرفوع — اكتب انت جملة عليها ويبقى عندك مثال جاهز.':'')}</p>
      <div className="dict-detail-actions">
       <button type="button" className={isSaved(active.en)?'saved':''} onClick={()=>toggleSave(active.en)}>{isSaved(active.en)?<Check size={15}/>:<Star size={15}/>} {isSaved(active.en)?'في كلماتي':'احفظ الكلمة'}</button>
       <button type="button" onClick={()=>onNavigate?.('practice')}>تدرّب عليها <Sparkles size={15}/></button>
