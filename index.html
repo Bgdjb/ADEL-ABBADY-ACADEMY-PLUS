@@ -68,6 +68,31 @@
         }
       });
     </script>
+    <script>
+      (function () {
+        if (!('serviceWorker' in navigator) || !('caches' in window) return;
+        const resetKey = 'adel-sw-reset-v39';
+        try {
+          if (localStorage.getItem(resetKey) === '1') return;
+          navigator.serviceWorker.getRegistrations().then(async function (registrations) {
+            const old = registrations.filter(function (registration) {
+              return registration.scope.includes('adel-abbady');
+            });
+            if (!old.length) {
+              localStorage.setItem(resetKey, '1');
+              return;
+            }
+            await Promise.all(old.map(function (registration) { return registration.unregister(); }));
+            const keys = await caches.keys();
+            await Promise.all(keys.filter(function (key) {
+              return key.startsWith('adel-academy-');
+            }).map(function (key) { return caches.delete(key); }));
+            localStorage.setItem(resetKey, '1');
+            window.location.reload();
+          }).catch(function () {});
+        } catch (error) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root">

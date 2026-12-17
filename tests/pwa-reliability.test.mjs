@@ -47,7 +47,7 @@ test('mobile academy navigation and account access remain reachable on small scr
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v39/);
+  assert.match(worker, /adel-academy-shell-v40/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });
@@ -80,6 +80,7 @@ test('service worker never handles cross-origin requests or non-GET requests', (
 
 test('stale academy workers are reset once and the old static fallback is removed', () => {
   assert.match(main, /adel-sw-reset-v39/);
+  assert.match(indexHtml, /registration\.scope\.includes\('adel-abbady'\)/);
   assert.match(main, /oldRegistrations\.map\(\(registration\) => registration\.unregister\(\)\)/);
   assert.match(main, /key\.startsWith\('adel-academy-'\)/);
   assert.doesNotMatch(indexHtml, /ADEL ABBADY ENGLISH ACADEMY · ENGLISH MAN/);
