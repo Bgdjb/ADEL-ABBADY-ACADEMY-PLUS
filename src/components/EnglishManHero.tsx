@@ -1,10 +1,9 @@
 import React from 'react';
 import {ArrowLeft,BookOpen,Brain,GraduationCap,Sparkles,Trophy} from 'lucide-react';
-
-const HERO='./english-man-hero.webp';
+import {ChibiHeroIcon} from './ChibiHero';
 export default function EnglishManHero({name,onStart,onExplore}:{name?:string;onStart:()=>void;onExplore:()=>void}){
  return <section className="english-man-hero" dir="rtl">
-  <img className="english-man-art english-man-forward" src={HERO} alt="English Man and The Mister masked mentors in an original noir comic-book world" fetchPriority="high"/>
+  <div className="english-man-chibi-stage english-man-forward" aria-label="أبطال الأكاديمية"><ChibiHeroIcon index={0} label="Iron Man" className="english-man-chibi english-man-chibi-side"/><ChibiHeroIcon index={30} label="Captain Marvel" className="english-man-chibi english-man-chibi-main"/><ChibiHeroIcon index={4} label="Spider-Man" className="english-man-chibi english-man-chibi-side"/></div>
   <div className="english-man-shade"/>
   <div className="english-man-copy">
    <span className="english-man-kicker"><Sparkles size={14}/> ADEL ACADEMY · THE HERO UNIVERSE</span><span className="english-man-mister-tag">THE MISTER · THE MASKED MENTOR</span>

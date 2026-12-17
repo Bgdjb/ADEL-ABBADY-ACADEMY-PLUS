@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Activity, Award, BookOpen, Bot, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, GraduationCap, Lightbulb, Play, Rocket, ShieldCheck, Sparkles, Target, Trophy, Users, WandSparkles, Zap } from 'lucide-react';
+import { Activity, Award, BookOpen, Bot, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, GraduationCap, Lightbulb, Play, Rocket, Send, ShieldCheck, Sparkles, Target, Trophy, Users, WandSparkles, Zap } from 'lucide-react';
 import { ChibiHeroIcon, chibiHeroIndexes } from './ChibiHero';
 import { cumulativePlan, dailyImprovement, essayFeedback, extractKeyPoints, generatePractice, gradeAnswer, prioritizeTasks, simplifyText } from '../lib/academyAutomation';
 
 type Props = { supabase: SupabaseClient; userId: string; role?: 'admin'|'teacher'|'student'; onError: (message:string)=>void; onMessage: (message:string)=>void };
 type Agent = { id: string; name: string; detail: string; action: 'simplify-teacher'|'simplify-student'|'questions'|'grade'|'essay'|'extract'|'prioritize'|'cumulative' };
+type ChatMessage = { role: 'user' | 'model'; text: string; source?: 'ai' | 'local' };
 
 const agents: Agent[] = [
   { id:'teacher-simplify', name:'مبسّط المدرس', detail:'يبسّط المعلومة للمدرس مع مثال وتطبيق.', action:'simplify-teacher' },
@@ -51,6 +53,14 @@ function AvengersGallery() {
   return <div className="avengers-gallery" aria-label="كل أبطال الأكاديمية">{entries.map(([name, index]) => <ChibiHeroIcon key={name} index={index} label={name} />)}</div>;
 }
 
+function localBotAnswer(message: string, grade: string, seed: number) {
+  if (/لم|تراكم|خطة|مذاكرة|مراجعة/i.test(message)) return cumulativePlan(grade);
+  if (/لخص|تلخيص|نقاط|أهم/i.test(message)) return extractKeyPoints(message);
+  if (/رتب|أولويات|مهام/i.test(message)) return prioritizeTasks(message);
+  if (/أسئلة|سؤال|تدريب|اختبار/i.test(message) && message.length > 80) return generatePractice(message, grade, seed);
+  return simplifyText(message, 'student');
+}
+
 export default function AcademyAITeam({ supabase, userId, role = 'teacher', onError, onMessage }: Props) {
   const [selected, setSelected] = useState('question-generator');
   const [generationSeed, setGenerationSeed] = useState(0);
@@ -60,6 +70,9 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
   const [busy, setBusy] = useState(false);
   const [saveNote, setSaveNote] = useState('');
   const [queue, setQueue] = useState<any[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatBusy, setChatBusy] = useState(false);
   const active = useMemo(() => agents.find((agent) => agent.id === selected) || agents[0], [selected]);
 
   const loadQueue = useCallback(async () => {
@@ -67,6 +80,18 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
     if (!response.error) setQueue(response.data || []);
   }, [supabase, userId]);
   useEffect(() => { void loadQueue(); }, [loadQueue]);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('adel-bot-chat-' + userId);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setChatMessages(parsed.slice(-30).filter(message => message && (message.role === 'user' || message.role === 'model') && typeof message.text === 'string'));
+      }
+    } catch {}
+  }, [userId]);
+  useEffect(() => {
+    try { localStorage.setItem('adel-bot-chat-' + userId, JSON.stringify(chatMessages.slice(-30))); } catch {}
+  }, [chatMessages, userId]);
 
   async function run() {
     setBusy(true); setSaveNote('');
@@ -91,9 +116,53 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
     } finally { setBusy(false); }
   }
 
+  async function askAbbadyBot(event: FormEvent) {
+    event.preventDefault();
+    const message = chatInput.trim();
+    if (!message || chatBusy) return;
+    const next: ChatMessage[] = [...chatMessages, { role: 'user', text: message }];
+    setChatMessages(next);
+    setChatInput('');
+    setChatBusy(true);
+    const useLocalFallback = () => {
+      const fallback = localBotAnswer(message, grade, generationSeed);
+      setGenerationSeed(value => value + 1);
+      setChatMessages([...next, { role: 'model', source: 'local', text: `${fallback.title}\n${fallback.output}\n\nالرد التوليدي غير متاح الآن، لذلك استخدمت أدوات الأكاديمية المحلية.` }]);
+    };
+    try {
+      const response = await supabase.functions.invoke('academy-ai-chat', {
+        body: {
+          agentId: 'student',
+          message,
+          history: chatMessages.slice(-8).map(({ role, text }) => ({ role, text })),
+          pageKey: 'ai-team',
+          grade,
+        },
+      });
+      const answer = typeof response.data?.answer === 'string' ? response.data.answer.trim() : '';
+      if (!response.error && answer) setChatMessages([...next, { role: 'model', source: 'ai', text: answer }]);
+      else useLocalFallback();
+    } catch {
+      useLocalFallback();
+    } finally {
+      setChatBusy(false);
+    }
+  }
+
   return <section className="automation-center" dir="rtl">
-    <header className="automation-hero"><div><span className="eyebrow">EL ABBADY AUTOMATION</span><h2><Bot size={24} /> فريق العبادي الذكي</h2><p>30 مساعدًا محليًا للتبسيط والتوليد والتصحيح والتنظيم، و5 وكلاء لتحسين المنصة يوميًا. النتائج إرشادية وتحتاج مراجعة المدرس.</p></div><WandSparkles size={42} /></header>
-    <div className="automation-agents" role="list" aria-label="اختار المساعد">{agents.map((agent) => <button type="button" key={agent.id} className={selected === agent.id ? 'active' : ''} onClick={() => { setSelected(agent.id); setResult(null); }}><Bot size={15} /><span>{agent.name}</span></button>)}</div>
+    <header className="automation-hero"><div><span className="eyebrow">EL ABBADY BOT</span><h2><Bot size={24} /> العبادي بوت</h2><p>مساعد الطالب للشرح والتبسيط ولمّ التراكم وتوليد التدريبات وترتيب المهام من مكان واحد. راجع الإجابات التعليمية مع مدرسك.</p></div><WandSparkles size={42} /></header>
+    <section className="abbady-bot-chat" aria-label="محادثة العبادي بوت">
+      <div className="abbady-bot-chat-head"><div><Bot size={21} /><span><b>اسأل العبادي بوت</b><small>اكتب الدرس أو سؤالك، والمحادثة محفوظة على جهازك.</small></span></div><div className="abbady-bot-chat-actions"><label>الصف<select aria-label="المرحلة الدراسية للعبادي بوت" value={grade} onChange={(event) => setGrade(event.target.value)}>{gradeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><span className="pill">شرح · مراجعة · تدريب</span>{chatMessages.length > 0 && <button type="button" onClick={() => { setChatMessages([]); try { localStorage.removeItem('adel-bot-chat-' + userId); } catch {} }}>مسح المحادثة</button>}</div></div>
+      <div className="abbady-bot-messages" aria-live="polite">
+        {!chatMessages.length && <div className="abbady-bot-welcome"><b>أنا جاهز أساعدك خطوة بخطوة.</b><p>مثال: «بسّط لي قاعدة Present Perfect» أو «اعمل لي خطة لمّ التراكم».</p></div>}
+        {chatMessages.map((message, index) => <article className={'abbady-bot-message ' + message.role} key={`${message.role}-${index}`}><b>{message.role === 'user' ? 'أنت' : message.source === 'ai' ? 'العبادي بوت · ذكاء اصطناعي' : 'العبادي بوت · مساعدة محلية'}</b><p dir="auto">{message.text}</p></article>)}
+        {chatBusy && <p className="abbady-bot-thinking">جارٍ تجهيز الإجابة…</p>}
+      </div>
+      <div className="abbady-bot-prompts"><button type="button" onClick={() => setChatInput('بسّط لي الدرس التالي: ')}>تبسيط درس</button><button type="button" onClick={() => setChatInput('اعمل لي خطة لمّ التراكم لهذا الأسبوع')}>لمّ التراكم</button><button type="button" onClick={() => setChatInput('رتب لي مهامي:\nمراجعة القواعد\nواجب الإنجليزي\nحفظ 10 كلمات')}>ترتيب المهام</button></div>
+      <form onSubmit={askAbbadyBot} className="abbady-bot-form"><label>سؤالك أو محتوى الدرس<textarea rows={4} maxLength={4000} value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="اكتب سؤالك أو الصق الجزء اللي محتاج تفهمه…" required /></label><button className="primary" disabled={chatBusy || !chatInput.trim()}><Send size={16} />{chatBusy ? 'جارٍ الإجابة…' : 'إرسال للعبادي بوت'}</button></form>
+      <small className="automation-local-note"><ShieldCheck size={14} /> مفتاح الذكاء الاصطناعي مركزي من إدارة الأكاديمية وليس مطلوبًا من أي طالب. عند عدم إعداده يستخدم البوت أدوات محلية ويوضح ذلك بجوار الإجابة.</small>
+    </section>
+    <div className="automation-agents" role="list" aria-label="اختار أداة من أدوات العبادي بوت">{agents.map((agent) => <button type="button" key={agent.id} className={selected === agent.id ? 'active' : ''} onClick={() => { setSelected(agent.id); setResult(null); }}><Bot size={15} /><span>{agent.name}</span></button>)}</div>
     <div className="automation-workspace">
       <div className="automation-agent-detail"><b>{active.name}</b><p>{active.detail}</p></div>
       <label>المرحلة الدراسية<select value={grade} onChange={(event) => setGrade(event.target.value)}>{gradeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>

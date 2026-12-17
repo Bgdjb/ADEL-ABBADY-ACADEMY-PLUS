@@ -3,35 +3,45 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 
 const component = await readFile(new URL('../src/components/ChibiHero.tsx', import.meta.url), 'utf8');
-const showcase = await readFile(new URL('../src/components/AcademyShowcase.tsx', import.meta.url), 'utf8');
 const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+const notes = await readFile(new URL('../src/components/AcademyNotes.tsx', import.meta.url), 'utf8');
 
-test('chibi sprite uses the attached 5-column by 7-row hero artwork', async () => {
-  const info = await stat(new URL('../public/heroes/chibi-heroes.webp', import.meta.url));
-  assert.ok(info.isFile() && info.size > 0);
-  assert.match(component, /index % 5/);
-  assert.match(component, /Math\.floor\(index \/ 5\)/);
-  assert.match(component, /column \* 25/);
-  assert.match(component, /row \* 16\.666667/);
-  assert.match(styles, /background-size:500% 700%/);
+test('chibi artwork uses individual full-frame hero images without sprite cropping', async () => {
+  for (let index = 0; index < 35; index += 1) {
+    const info = await stat(new URL(`../public/heroes/hero-${index}.webp`, import.meta.url));
+    assert.ok(info.isFile() && info.size > 0, 'missing hero image: ' + index);
+  }
+  assert.match(component, /heroes\/hero-\$\{index\}\.webp/);
+  assert.match(component, /loading="lazy"/);
+  assert.doesNotMatch(component, /backgroundPosition/);
+  assert.match(styles, /object-fit:contain/);
 });
 
-test('skill selector is restored with reading, grammar, speaking and El Abbady practice', () => {
-  assert.match(component, /اختار مهارتك وابدأ/);
-  assert.match(component, /اقرأ/);
-  assert.match(component, /افهم القواعد/);
-  assert.match(component, /اتكلم/);
-  assert.match(component, /العبادي/);
-  assert.match(app, /<SkillHeroSelector onNavigate=\{setTab\}/);
+test('student home uses a simple welcome without the skill selector or available-course list', () => {
+  assert.match(app, /className="student-welcome"/);
+  assert.doesNotMatch(app, /<SkillHeroSelector onNavigate=\{setTab\}/);
+  assert.match(app, /\{role!=='student'&&<><div className="section-head"><div><span className="eyebrow">CONTINUE LEARNING<\/span><h3>كورساتك<\/h3>/);
+  assert.doesNotMatch(app, /الكورسات المتاحة/);
   assert.doesNotMatch(app, /AcademyShowcase/);
 });
 
-test('student navigation removes overview and language skills while adding notes', () => {
+test('student navigation restores overview and language skills while adding notes', () => {
   assert.match(app, /\['notes','الملاحظات',PenLine\]/);
-  assert.match(app, /overviewIndex=nav\.findIndex/);
-  assert.doesNotMatch(app, /\['skills','مهارات اللغة الإنجليزية',Brain\]/);
+  assert.match(app, /const defaultHiddenNavIds:string\[\]=\[\]/);
+  assert.doesNotMatch(app, /overviewIndex=nav\.findIndex/);
+  assert.match(app, /\['skills','مهارات اللغة الإنجليزية',Brain\]/);
   assert.match(app, /<AcademyNotes studentId=\{profile\.id\}/);
+});
+
+test('student notes support multiple organized lists with search and editing', () => {
+  assert.match(notes, /noteLists/);
+  assert.match(notes, /كلمات ومفردات/);
+  assert.match(notes, /أخطاء أراجعها/);
+  assert.match(notes, /أفكار وأسئلة/);
+  assert.match(notes, /activeList/);
+  assert.match(notes, /نقل إلى قائمة/);
+  assert.match(styles, /\.academy-notes-lists/);
 });
 
 test('mission avatars use the same chibi identity', () => {
@@ -48,14 +58,15 @@ test('Spider-Man cheer is interactive and Joker cycles through 300 messages', ()
   assert.ok(app.indexOf('const jokerQuotesLegacy') < app.indexOf('const jokerQuotes=Array.from'), 'Joker messages must be initialized before use');
 });
 
-test('mobile artwork is smaller and advanced admin sections stay hidden by default', () => {
+test('mobile artwork is smaller and advanced admin sections remain registered', () => {
   assert.match(app, /'question-bank','assignment-studio','account-requests'/);
   assert.match(styles, /@media\(max-width:600px\)\{\s*\.auth-academy-art\{width:min\(52vw,170px\)/);
   assert.match(styles, /\.english-man-hero\{min-height:380px/);
 });
 
-test('Superman cape shrinks when closed and course creation continues into content studio', () => {
-  assert.match(styles, /cape-closed \.superman-hero-art\{transform:translateY\(-2px\) scale\(\.65\)/);
+test('menu uses a neutral label and course creation continues into content studio', () => {
+  assert.match(app, /className="hero-menu-hero"/);
+  assert.doesNotMatch(app, /heroes\/superman-hero\.svg|سوبرمان|باتمان/);
   assert.match(app, /setTab\('studio'\);setMessage\('تم إنشاء الكورس كمسودة\. كمل الآن الوحدات والفيديو وملفات PDF والمرفقات والواجبات والامتحانات ونماذج الإجابة\.'\)/);
   assert.match(app, /course-create-next/);
 });

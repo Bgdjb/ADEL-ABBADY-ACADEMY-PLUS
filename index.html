@@ -70,7 +70,7 @@
     </script>
     <script>
       (function () {
-        if (!('serviceWorker' in navigator) || !('caches' in window) return;
+        if (!('serviceWorker' in navigator) || !('caches' in window)) return;
         const resetKey = 'adel-sw-reset-v39';
         try {
           if (localStorage.getItem(resetKey) === '1') return;

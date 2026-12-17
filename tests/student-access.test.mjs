@@ -6,6 +6,7 @@ const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const workspace = readFileSync(new URL('../src/components/AcademyWorkspace.tsx', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261214190000_restrict_student_courses_and_enrollment_by_grade.sql', import.meta.url), 'utf8');
 const assignmentPolicies = readFileSync(new URL('../supabase/migrations/20261208215831_tighten_student_grade_and_assignment_access.sql', import.meta.url), 'utf8');
+const libraryMigration = readFileSync(new URL('../supabase/migrations/20261217050401_grade_resource_library.sql', import.meta.url), 'utf8');
 
 test('student course loading maps the selected grade to the course school year', () => {
   assert.match(app, /schoolYearForStudentGrade/);
@@ -36,4 +37,24 @@ test('student quiz attempts submit the same capped selection shown in the UI', (
   assert.match(workspace, /\)\.slice\(0,50\)/);
   assert.match(workspace, /async function submitExam[\s\S]*?const questions=examQuestionsForSelection;/);
   assert.match(workspace, /بحد أقصى 50 سؤالًا في المحاولة/);
+});
+
+test('grade library automatically includes course resources and lesson PDFs', () => {
+  assert.match(workspace, /tab==='resources'\?await supabase\.from\('courses'\)/);
+  assert.match(workspace, /lessonFileResources/);
+  assert.match(workspace, /resource-course-group/);
+  assert.match(workspace, /student-resource-library-/);
+  assert.match(workspace, /table:'course_resources'/);
+  assert.match(workspace, /table:'lessons'/);
+});
+
+test('grade library RLS is limited to published courses for the student year', () => {
+  assert.match(libraryMigration, /resources_student_grade_read/);
+  assert.match(libraryMigration, /units_student_grade_read/);
+  assert.match(libraryMigration, /lessons_student_grade_read/);
+  assert.match(libraryMigration, /c\.published = true/);
+  assert.match(libraryMigration, /p\.account_status = 'active'/);
+  for (const year of ['first_prep','second_prep','third_prep','first_secondary','second_secondary','third_secondary','first_baccalaureate','second_baccalaureate']) {
+    assert.ok(libraryMigration.includes(year), 'missing library grade mapping: ' + year);
+  }
 });

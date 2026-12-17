@@ -57,11 +57,24 @@ test('cumulative plan and five daily improvement agents are available', () => {
   assert.match(daily.output, /وكيل المحتوى/);
 });
 
-test('30 assistants and all hero characters are rendered with Superman page transitions', () => {
+test('30 assistants and all hero characters are rendered with neutral page transitions', () => {
   assert.match(component, /daily-improver/);
   assert.match(component, /Object\.entries\(chibiHeroIndexes\)/);
   assert.match(app, /pageTransition/);
-  assert.match(styles, /@keyframes supermanCarry/);
-  const hidden = app.match(/const defaultHiddenNavIds=\[(.*?)\];/s)[1];
-  assert.doesNotMatch(hidden, /fantasy-league|ai-team/);
+  assert.match(app, /className="page-transition-hero"/);
+  assert.match(styles, /@keyframes heroCarry/);
+  const hidden = app.match(/const defaultHiddenNavIds:string\[\]=\[(.*?)\];/s)[1];
+  assert.equal(hidden.trim(), '');
+});
+
+test('El Abbady Bot unifies AI chat, cumulative review and honest local fallbacks', () => {
+  assert.match(app, /\['ai-team','العبادي بوت',Bot\]/);
+  assert.match(component, /محادثة العبادي بوت/);
+  assert.match(component, /agentId: 'student'/);
+  assert.match(component, /localBotAnswer/);
+  assert.match(component, /cumulativePlan\(grade\)/);
+  assert.match(component, /مساعدة محلية/);
+  assert.match(component, /مفتاح الذكاء الاصطناعي مركزي/);
+  assert.match(component, /adel-bot-chat-/);
+  assert.match(component, /مسح المحادثة/);
 });

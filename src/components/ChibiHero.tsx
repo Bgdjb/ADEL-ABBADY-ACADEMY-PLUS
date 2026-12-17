@@ -39,16 +39,13 @@ export const chibiHeroIndexes = {
 } as const;
 
 export function ChibiHeroIcon({ index, label, className = '' }: { index: number; label: string; className?: string }) {
-  const column = index % 5;
-  const row = Math.floor(index / 5);
-  return <span
+  return <img
     className={`chibi-hero-avatar ${className}`}
-    role="img"
-    aria-label={label}
-    style={{
-      backgroundImage: `url(${import.meta.env.BASE_URL}heroes/chibi-heroes.webp)`,
-      backgroundPosition: `${column * 25}% ${row * 16.666667}%`,
-    }}
+    src={`${import.meta.env.BASE_URL}heroes/hero-${index}.webp`}
+    alt={label}
+    loading="lazy"
+    decoding="async"
+    draggable={false}
   />;
 }
 

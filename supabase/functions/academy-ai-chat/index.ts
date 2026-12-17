@@ -53,6 +53,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Message must contain between 1 and 12000 characters." }, 400);
     }
     const history = cleanHistory(body.history);
+    const grade = String(body.grade ?? "").trim().slice(0, 60);
     const apiKey = Deno.env.get("GEMINI_API_KEY");
     if (!apiKey) {
       return json({
@@ -64,7 +65,7 @@ Deno.serve(async (req: Request) => {
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
     const system = agentId === "help"
       ? `أنت مساعد دعم لمنصة تعليم إنجليزية عربية. أجب بالعربية المصرية البسيطة بخطوات آمنة ومحددة. لا تطلب كلمات مرور أو رموز استعادة أو بيانات دفع، ولا تدّع فحص الحساب أو الجهاز. إذا لم تكن الإجابة مؤكدة أو كانت المشكلة تحتاج وصولًا للحساب أو قاعدة البيانات، ابدأ الرد بالعبارة NEEDS_HUMAN_REVIEW فقط دون تخمين.`
-      : `أنت مساعد تعليمي وتقني لمنصة ADEL ABBADY ENGLISH ACADEMY. أجب بالعربية الواضحة مع أمثلة إنجليزية عند الحاجة. لا تخترع بيانات عن الطلاب ولا تدّع تنفيذ تغييرات أو فحص ملفات لم تُرسل. الدرجات والتصحيح والقرارات الإدارية تحتاج مراجعة بشرية.`;
+      : `أنت «العبادي بوت»، مساعد تعليمي لمنصة ADEL ABBADY ENGLISH ACADEMY. ساعد الطالب في الفهم والتبسيط ولمّ التراكم والتدريب وترتيب المهام. أجب بالعربية المصرية الواضحة مع أمثلة إنجليزية عند الحاجة، وقسّم الشرح إلى خطوات قابلة للتنفيذ. ${grade ? `المرحلة الدراسية للطالب: ${grade}.` : ""} لا تخترع بيانات عن الطلاب ولا تدّع تنفيذ تغييرات أو فحص ملفات لم تُرسل. الدرجات والتصحيح والقرارات الإدارية تحتاج مراجعة بشرية.`;
 
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",

@@ -63,5 +63,7 @@ test('AI edge function authenticates requests and escalates instead of guessing 
   assert.match(aiFunction, /needsHuman: agentId === "help"/);
   assert.match(aiFunction, /NEEDS_HUMAN_REVIEW/);
   assert.match(aiFunction, /x-goog-api-key/);
+  assert.match(aiFunction, /العبادي بوت/);
+  assert.match(aiFunction, /المرحلة الدراسية للطالب/);
   assert.doesNotMatch(aiFunction, /apiKey=|key=\$\{apiKey\}/);
 });

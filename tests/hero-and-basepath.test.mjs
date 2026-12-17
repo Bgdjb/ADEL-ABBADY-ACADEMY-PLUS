@@ -10,15 +10,14 @@ const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8'
 test('Spider-Man artwork and the chibi hero sprite are attached to academy marks', () => {
   assert.match(app, /className="spider-drop spider-drop-art"/);
   assert.match(app, /<ChibiHeroIcon index=\{indexes\[hero\]\?\?30\}/);
-  assert.match(chibi, /heroes\/chibi-heroes\.webp/);
+  assert.match(chibi, /heroes\/hero-\$\{index\}\.webp/);
 });
 
-test('Superman motion follows the actual menu open state', () => {
+test('menu state remains interactive without Superman or Batman artwork', () => {
   assert.match(app, /hero-menu-wrap "\+\(menuOpen\?"menu-is-open":"menu-is-closed"\)/);
-  assert.match(app, /heroes\/superman-hero\.svg/);
-  assert.match(css, /\.hero-menu-wrap\.menu-is-open \.superman-hero-art\{transform:/);
-  assert.match(css, /\.hero-menu-wrap\.menu-is-closed \.superman-hero-art\{transform:/);
-  assert.match(css, /\.hero-menu-wrap \.superman-hero-art\{animation:none!important;/);
+  assert.match(app, /className="hero-menu-hero"/);
+  assert.match(css, /\.hero-menu-toggle\{position:absolute/);
+  assert.doesNotMatch(app, /heroes\/superman-hero\.svg|سوبرمان|باتمان/);
 });
 
 test('Iron Man is displayed beside the games and in the quick-action header', () => {

@@ -44,7 +44,7 @@ export default function AcademyWidgets({userId,courseCount,assignmentCount,onNav
  const [value,setValue]=useState(defaults);
  useEffect(()=>{let live=true;void readWidgets(userId).then(v=>{if(live)setValue(v)});return()=>{live=false}},[userId]);
  return <section className="academy-widgets" aria-label="الويدجتات الشخصية">
-  {value.courses&&<button className="academy-widget-card" onClick={()=>onNavigate('courses')}><span className="academy-widget-icon"><BookOpen size={19}/></span><span><b>الكورسات المتاحة</b><strong>{courseCount}</strong><small>استكشف مسارات التعلم</small></span></button>}
+  {value.courses&&<button className="academy-widget-card" onClick={()=>onNavigate('courses')}><span className="academy-widget-icon"><BookOpen size={19}/></span><span><b>كورساتك</b><strong>{courseCount}</strong><small>استكشف مسارات التعلم</small></span></button>}
   {value.assignments&&<button className="academy-widget-card" onClick={()=>onNavigate('assignments')}><span className="academy-widget-icon"><ClipboardList size={19}/></span><span><b>الواجبات المنشورة</b><strong>{assignmentCount}</strong><small>تابع تدريباتك القادمة</small></span></button>}
   {value['quick-actions']&&<button className="academy-widget-card" onClick={()=>onNavigate('study-plan')}><span className="academy-widget-icon"><Target size={19}/></span><span><b>ابدأ جلسة تركيز</b><strong>25:00</strong><small>خطوة صغيرة نحو هدفك</small></span></button>}
   {value.focus&&<button className="academy-widget-card" onClick={()=>onNavigate('practice')}><span className="academy-widget-icon"><Sparkles size={19}/></span><span><b>رسالة اليوم</b><strong>ابدأ الآن</strong><small>التقدم يأتي من الاستمرار</small></span></button>}

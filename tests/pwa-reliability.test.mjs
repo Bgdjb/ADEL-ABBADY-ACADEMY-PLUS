@@ -47,7 +47,7 @@ test('mobile academy navigation and account access remain reachable on small scr
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v44/);
+  assert.match(worker, /adel-academy-shell-v48/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });
@@ -100,6 +100,13 @@ test('existing installed clients reload once after a new worker takes control', 
 });
 
 import { Script } from 'node:vm';
+
+test('inline bootstrap scripts parse before the app loads', () => {
+  const scripts = [...indexHtml.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
+    .filter(([, attributes]) => !attributes.includes('src=') && !attributes.includes('application/ld+json'));
+  assert.ok(scripts.length >= 2);
+  for (const [, , source] of scripts) assert.doesNotThrow(() => new Script(source));
+});
 
 const funnyPage = await readFile(new URL('../public/funny/index.html', import.meta.url), 'utf8');
 const funnyComponent = await readFile(new URL('../src/components/ElAbbadyFunny.tsx', import.meta.url), 'utf8');

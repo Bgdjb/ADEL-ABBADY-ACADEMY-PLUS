@@ -3307,7 +3307,7 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 @media(max-width:700px){.english-man-hero{min-height:460px}.english-man-art{object-position:64% center}.english-man-copy{padding:30px 20px 85px}}
 
 /* Chibi hero identity and skill selector */
-.chibi-hero-avatar{display:inline-block;flex:none;width:64px;height:64px;background-repeat:no-repeat;background-size:500% 700%;background-color:#fff;border:2px solid #5eead4;border-radius:18px 14px 20px 13px;box-shadow:4px 4px 0 #071c2b20;overflow:hidden}
+.chibi-hero-avatar{display:inline-block;flex:none;width:64px;height:64px;background-repeat:no-repeat;background-size:100% 100%;background-color:#fff;border:2px solid #5eead4;border-radius:18px 14px 20px 13px;box-shadow:4px 4px 0 #071c2b20;overflow:hidden;object-fit:contain}
 .hero-avatar.chibi-hero-avatar{width:72px;height:72px}
 .skill-hero-selector{position:relative;margin:0 auto 16px;padding:12px;border:2px solid #5eead4;border-radius:22px 17px 25px 16px;background:linear-gradient(125deg,#071c2b,#123b5a 52%,#312e81);box-shadow:7px 8px 0 #071c2b25;color:#fff;overflow:hidden}
 .skill-hero-selector:before{content:"";position:absolute;width:180px;height:180px;left:-50px;top:-70px;border-radius:50%;background:#5eead412;box-shadow:0 0 0 22px #5eead408,0 0 0 44px #5eead405;pointer-events:none}
@@ -3414,8 +3414,12 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 .page-transition>span{position:absolute;bottom:16%;padding:9px 15px;border:2px solid #5eead4;border-radius:12px;background:#071c2b;color:#99f6e4;font-size:14px;font-weight:900;box-shadow:5px 5px 0 #071c2b40}
 @keyframes pageTransitionIn{from{opacity:0}to{opacity:1}}
 @keyframes supermanCarry{from{transform:translateX(35vw) rotate(8deg)}to{transform:translateX(0) rotate(-3deg)}}
-@media(prefers-reduced-motion:reduce){.page-transition,.page-transition>img{animation:none!important}}
-.page-transition-hero{width:min(42vw,210px);height:min(42vw,210px);max-height:55vh;object-fit:contain;filter:drop-shadow(0 14px 22px #0006);animation:supermanCarry .55s ease both}
+@media(prefers-reduced-motion:reduce){.page-transition,.page-transition-symbol{animation:none!important}}
+.student-welcome{padding:22px;border:1px solid #5eead466;border-radius:18px;background:linear-gradient(125deg,#071c2b,#123b5a);color:#fff}
+.student-welcome h2{margin:6px 0;color:#cffafe;font-size:clamp(22px,3vw,30px)}
+.student-welcome p{margin:0;color:#d1fae5;line-height:1.8}
+.page-transition-symbol{display:grid;place-items:center;width:92px;height:92px;border:2px solid #5eead4;border-radius:24px 18px 28px 16px;background:#5eead416;color:#99f6e4;font-size:52px;box-shadow:6px 6px 0 #071c2b40;animation:supermanCarry .55s ease both}
+.superman-cape-label{display:inline-grid;place-items:center;min-width:44px;min-height:28px;padding:4px 8px;border:1px solid #5eead466;border-radius:8px;background:#071c2b;color:#99f6e4;font-size:10px;font-weight:900}
 
 /* Distinct colors for each learning skill card */
 .skill-hero-selector-grid>button:nth-child(1){background:#5eead414;border-color:#5eead4}
@@ -3458,3 +3462,111 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
  .skill-hero-copy small{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){.public-feature-card{animation:none!important}.public-feature-art,.public-feature-art i{animation:none!important}.public-feature-card{transition:none}}
+
+/* Visual academy guide */
+.guide-hero{grid-template-columns:210px 1fr;border:1px solid #5eead455;background:linear-gradient(125deg,#071c2b,#123b5a 58%,#312e81);box-shadow:8px 9px 0 #071c2b18}
+.guide-hero-art{display:grid}
+.guide-hero-image{width:180px;height:170px;object-fit:contain;filter:drop-shadow(0 12px 16px #0005)}
+.guide-step{align-items:center;border-color:#dce8ee;box-shadow:0 8px 24px #102d3110}
+.guide-step-visual{position:relative;width:64px;flex:0 0 64px;align-self:flex-start}
+.guide-step-visual .chibi-hero-avatar{width:62px;height:72px;border:1px solid #d6e5ed;border-radius:18px;background-color:#eef5ff}
+.guide-step-visual .guide-step-icon{position:absolute;bottom:-5px;left:-5px;width:30px;height:30px;min-width:30px;border:2px solid #fff;border-radius:10px;box-shadow:0 3px 8px #102d3120}
+.guide-step-visual .guide-step-icon svg{width:16px;height:16px}
+
+/* Student-selected text color; buttons retain their accessible component colors. */
+.personalizer-colors .font-color-reset{width:auto;padding:0 10px;border-radius:9px;background:#fff;color:#173437;font-size:11px;font-weight:800}
+html[data-font-color-custom="on"] .app .content :where(h1,h2,h3,h4,h5,p,li,label,small,b,strong){color:var(--adel-user-font-color)!important}
+
+/* El Abbady Bot: one place for guided AI and local learning tools. */
+.abbady-bot-chat{display:grid;gap:14px;padding:18px;border:1px solid #5eead466;border-radius:20px;background:linear-gradient(145deg,#f0fdfa,#eef5ff);box-shadow:0 12px 30px #123b5a12}
+.abbady-bot-chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.abbady-bot-chat-head>div{display:flex;align-items:center;gap:10px;color:#0f766e}
+.abbady-bot-chat-head>div>span{display:grid;gap:3px}
+.abbady-bot-chat-head b{color:#123b5a}
+.abbady-bot-chat-head small{color:#527083;line-height:1.7}
+.abbady-bot-messages{display:grid;gap:10px;max-height:380px;overflow:auto;padding:4px}
+.abbady-bot-welcome{padding:16px;border:1px dashed #5eead4;border-radius:14px;background:#fff;color:#315b96}
+.abbady-bot-welcome p{margin:5px 0 0;line-height:1.8}
+.abbady-bot-message{max-width:88%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;line-height:1.9}
+.abbady-bot-message b{display:block;margin-bottom:5px;font-size:11px}
+.abbady-bot-message p{margin:0;white-space:pre-wrap}
+.abbady-bot-message.user{justify-self:start;background:#123b5a;color:#fff;border-bottom-left-radius:4px}
+.abbady-bot-message.model{justify-self:end;background:#fff;color:#173437;border:1px solid #d7e9e7;border-bottom-right-radius:4px}
+.abbady-bot-thinking{margin:0;color:#0f766e;font-weight:800}
+.abbady-bot-prompts{display:flex;gap:7px;flex-wrap:wrap}
+.abbady-bot-prompts button{padding:7px 10px;border:1px solid #99f6e4;border-radius:9px;background:#fff;color:#0f766e;font-size:11px;font-weight:800;cursor:pointer}
+.abbady-bot-form{display:grid;gap:10px}
+.abbady-bot-form label{display:grid;gap:6px;color:#123b5a;font-weight:800}
+.abbady-bot-form textarea{width:100%;resize:vertical;padding:12px;border:1px solid #b8d9df;border-radius:12px;background:#fff;color:#173437;font:inherit;line-height:1.8}
+.abbady-bot-form .primary{justify-self:start}
+
+/* Full-score Leader Certificate unlock. */
+.leader-certificate-unlock{display:flex;align-items:center;gap:16px;padding:20px;border-radius:20px;border:1px solid #e7b65a66;background:linear-gradient(125deg,#fff8e7,#fff);box-shadow:0 10px 26px #14274610}
+.leader-certificate-unlock.locked{border-style:dashed;background:linear-gradient(125deg,#f4f7fb,#fff)}
+.leader-certificate-emblem{display:grid;place-items:center;width:64px;height:64px;flex:0 0 64px;border-radius:20px;background:#e7b65a;color:#17263f}
+.leader-certificate-unlock.locked .leader-certificate-emblem{background:#e3eaf2;color:#71809a}
+.leader-certificate-unlock h3{margin:4px 0;color:#17263f}
+.leader-certificate-unlock p{margin:0;color:#60738f;line-height:1.8}
+.leader-certificate-requirement{padding:8px 11px;border-radius:10px;background:#e3eaf2;color:#52637a;font-size:11px;font-weight:900;white-space:nowrap}
+@media(max-width:700px){.guide-hero{grid-template-columns:1fr}.guide-hero-art{justify-items:start}.guide-hero-image{width:130px;height:120px}.guide-step{padding:13px}.abbady-bot-message{max-width:96%}.leader-certificate-unlock{align-items:flex-start;flex-wrap:wrap}.leader-certificate-unlock .primary{width:100%;justify-content:center}}
+@media print{.guide-hero-image{width:120px;height:110px}.guide-step-visual .chibi-hero-avatar{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Platform-matched learning shortcuts */
+.public-quick-grid button{grid-template-columns:56px 1fr;min-height:88px;padding:12px 14px;border:2px solid #5eead466;border-radius:18px 14px 20px 13px;background:linear-gradient(135deg,#ffffff,#f0fdfa);box-shadow:4px 5px 0 #071c2b12;transition:transform .2s,border-color .2s,box-shadow .2s}
+.public-quick-grid button:hover{transform:translateY(-3px) rotate(-.3deg);border-color:#0f766e;box-shadow:5px 7px 0 #071c2b18}
+.public-quick-grid .quick-skill-hero{grid-row:auto;width:54px;height:62px;border-radius:15px;background-color:#071c2b}
+.quick-skill-copy{display:grid;gap:4px;min-width:0}
+.public-quick-grid .quick-skill-copy b{font-size:13px;color:#123b5a}
+.public-quick-grid .quick-skill-copy small{font-size:10px;color:#527083}
+.public-quick-grid .quick-skill-reading{background:linear-gradient(135deg,#f0fdfa,#ecfeff);border-color:#5eead4}
+.public-quick-grid .quick-skill-grammar{background:linear-gradient(135deg,#faf5ff,#f3e8ff);border-color:#a78bfa}
+.public-quick-grid .quick-skill-speaking{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-color:#38bdf8}
+.public-quick-grid .quick-skill-funny{background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#fbbf24}
+@media(max-width:600px){.public-quick-grid button{grid-template-columns:44px 1fr;min-height:76px;padding:9px}.public-quick-grid .quick-skill-hero{width:42px;height:50px}.public-quick-grid .quick-skill-copy b{font-size:11px}.public-quick-grid .quick-skill-copy small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.public-quick-grid button{transition:none}}
+
+/* Automatic grade-based resource library */
+.resource-course-group{display:grid;gap:12px;padding:16px;border:1px solid #dce8ee;border-radius:18px;background:linear-gradient(135deg,#f8fbff,#f0fdfa)}
+.resource-course-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.resource-course-heading h3{margin:4px 0;color:#123b5a}
+.resource-course-heading small{color:#60738f}
+.resource-file-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.resource-file-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:13px;border:1px solid #dce8ee;border-radius:14px;background:#fff;box-shadow:0 5px 16px #123b5a0c}
+.resource-file-card>div{display:grid;gap:4px;min-width:0}
+.resource-file-card b{color:#173437;overflow-wrap:anywhere}
+.resource-file-card small{color:#71809a}
+.resource-file-card .ws-action{grid-column:1/-1;justify-self:start}
+.resource-file-type{display:grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border-radius:12px;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:900;text-transform:uppercase}
+@media(max-width:700px){.resource-file-grid{grid-template-columns:1fr}}
+
+/* Existing chibi artwork replaces every Superman-like illustration. */
+.hero-menu-toggle{position:absolute;z-index:86;right:5px;top:-24px;width:70px;height:84px;padding:0;border:0;background:transparent;display:grid;place-items:start center;cursor:pointer;overflow:visible}
+.hero-menu-toggle:focus-visible{outline:2px solid #5eead4;outline-offset:3px;border-radius:12px}
+.hero-menu-toggle .hero-menu-hero{position:relative;z-index:2;width:58px;height:66px;transition:transform .35s ease}
+.hero-menu-toggle>span{display:inline-grid;place-items:center;padding:2px 7px;border:1px solid #5eead466;border-radius:7px;background:#071c2b;color:#99f6e4;font-size:9px;font-weight:900}
+.hero-menu-toggle.cape-open .hero-menu-hero{transform:translateY(2px) rotate(-4deg)}
+.hero-menu-toggle.cape-closed .hero-menu-hero{transform:translateY(-2px) scale(.82)}
+.page-transition-hero{width:min(42vw,190px);height:min(46vw,210px);max-height:55vh;background-color:#fff;animation:heroCarry .55s ease both}
+@keyframes heroCarry{from{transform:translateX(35vw) rotate(5deg)}to{transform:translateX(0) rotate(-2deg)}}
+.guide-hero-chibi{width:160px;height:180px;background-color:#fff}
+.english-man-chibi-stage{position:absolute;z-index:-2;left:0;top:0;bottom:0;width:49%;display:flex;direction:ltr;align-items:center;justify-content:center;gap:10px;padding:24px;pointer-events:none}
+.english-man-chibi{flex:none;background-color:#fff}
+.english-man-chibi-main{width:210px;height:240px}
+.english-man-chibi-side{width:135px;height:155px}
+@keyframes englishManForward{0%{transform:translateX(-1%)}100%{transform:translateX(1%)}}
+@media(max-width:900px){.sidebar .hero-menu-toggle{position:relative;z-index:86;pointer-events:auto}}
+@media(max-width:700px){.hero-menu-toggle .hero-menu-hero{width:48px;height:56px}.guide-hero-chibi{width:130px;height:145px}.english-man-chibi-stage{width:100%;opacity:.38;padding:20px 12px 90px;align-items:flex-end}.english-man-chibi-main{width:135px;height:155px}.english-man-chibi-side{width:88px;height:102px}}
+@media(prefers-reduced-motion:reduce){.hero-menu-toggle .hero-menu-hero,.page-transition-hero{animation:none!important;transition:none!important}}
+@media print{.guide-hero-chibi{width:120px;height:135px}}
+
+/* Multiple organized student note lists */
+.academy-notes-lists{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 8px}
+.academy-notes-lists button{display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 11px;border:1px solid #dce8ee;border-radius:11px;background:#fff;color:#315b96;font-size:11px;font-weight:800;cursor:pointer}
+.academy-notes-lists button.active{border-color:#0f766e;background:#e0f2fe;color:#0f5661}
+.academy-notes-lists button span{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:8px;background:#071c2b12;font-size:9px}
+.academy-notes-add select,.academy-note form select{min-width:145px;padding:11px;border:1px solid #dce8ee;border-radius:10px;background:#fff;color:#173437;font:inherit}
+@media(max-width:650px){.academy-notes-add select{width:100%}}
+.abbady-bot-chat-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.abbady-bot-chat-actions label{display:flex;align-items:center;gap:6px;color:#315b96;font-size:10px;font-weight:800}
+.abbady-bot-chat-actions select{max-width:170px;padding:7px 9px;border:1px solid #b8d9df;border-radius:9px;background:#fff;color:#173437;font:inherit}
+.abbady-bot-chat-actions>button{padding:7px 9px;border:1px solid #fecaca;border-radius:9px;background:#fff;color:#b42318;font-size:10px;font-weight:800;cursor:pointer}
