@@ -9,10 +9,12 @@ const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 test('pass35: مفيش أي عنصر في القائمة بيودّي لصفحة فاضية', () => {
-  assert.doesNotMatch(app, /\['finance','الإدارة المالية',Wallet\]/);
-  assert.doesNotMatch(app, /\['groups','المجموعات وأولياء الأمور',Users\]/);
+  // المالية والمجموعات والشهادات ليها صفحات حقيقية في AcademyOperations
+  assert.match(app, /\['finance','الإدارة المالية والمدفوعات',Wallet\]/);
+  assert.match(app, /\['groups','المجموعات',Users\]/);
   assert.match(app, /'parent-reports','أولياء الأمور والتقارير'/);
-  assert.match(app, /'pricing','الإدارة المالية',Wallet\]/);
+  assert.match(app, /\['pricing','تسعير الكورسات'/);
+  assert.match(app, /\['groups','finance','notifications','certificates'\]\.includes\(tab\)/);
   assert.doesNotMatch(app, /Users\] as any,,\[/);
 });
 
@@ -31,5 +33,5 @@ test('pass35: زرار اختبار مفتاح الذكاء الاصطناعي',
 
 test('pass35: الامتحان بيظهر فورًا بعد التسجيل التلقائي', () => {
   assert.match(contents, /setReloadToken\(\(value\) => value \+ 1\);/);
-  assert.match(sw, /adel-academy-shell-v71/);
+  assert.match(sw, /adel-academy-shell-v72/);
 });
