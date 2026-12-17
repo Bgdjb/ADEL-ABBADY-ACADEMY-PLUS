@@ -13,11 +13,12 @@ test('Spider-Man artwork and the chibi hero sprite are attached to academy marks
   assert.match(chibi, /heroes\/hero-\$\{index\}\.webp/);
 });
 
-test('menu state remains interactive without Superman or Batman artwork', () => {
+test('menu state remains interactive with the Superman, Iron Man, Batman and Deadpool artwork', () => {
   assert.match(app, /hero-menu-wrap "\+\(menuOpen\?"menu-is-open":"menu-is-closed"\)/);
   assert.match(app, /className="hero-menu-hero"/);
   assert.match(css, /\.hero-menu-toggle\{position:absolute/);
-  assert.doesNotMatch(app, /heroes\/superman-hero\.svg|سوبرمان|باتمان/);
+  assert.match(app, /const menuHeroes=\[/);
+  assert.match(app, /setMenuHero\(i=>\(i\+1\)%menuHeroes\.length\)/);
 });
 
 test('Iron Man is displayed beside the games and in the quick-action header', () => {

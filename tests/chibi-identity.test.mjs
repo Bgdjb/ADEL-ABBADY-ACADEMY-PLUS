@@ -18,14 +18,14 @@ test('chibi artwork uses individual full-frame hero images without sprite croppi
   assert.match(styles, /object-fit:contain/);
 });
 
-test('student home uses a simple welcome without the skill selector or available-course list', () => {
+test('student home keeps a simple welcome and a single course list', () => {
   assert.match(app, /className="student-welcome"/);
   assert.doesNotMatch(app, /<SkillHeroSelector onNavigate=\{setTab\}/);
-  assert.match(app, /\{role!=='student'&&<><div className="section-head"><div><span className="eyebrow">CONTINUE LEARNING<\/span><h3>كورساتك<\/h3>/);
+  assert.match(app, /className="academy-my-courses-first"/);
+  assert.doesNotMatch(app, /CONTINUE LEARNING/);
   assert.doesNotMatch(app, /الكورسات المتاحة/);
   assert.doesNotMatch(app, /AcademyShowcase/);
 });
-
 test('student navigation restores overview and language skills while adding notes', () => {
   assert.match(app, /\['notes','الملاحظات',PenLine\]/);
   assert.match(app, /const defaultHiddenNavIds:string\[\]=\[\]/);
@@ -64,9 +64,12 @@ test('mobile artwork is smaller and advanced admin sections remain registered', 
   assert.match(styles, /\.english-man-hero\{min-height:380px/);
 });
 
-test('menu uses a neutral label and course creation continues into content studio', () => {
+test('menu shows the rotating hero roster and course creation continues into content studio', () => {
   assert.match(app, /className="hero-menu-hero"/);
-  assert.doesNotMatch(app, /heroes\/superman-hero\.svg|سوبرمان|باتمان/);
+  assert.match(app, /className="hero-menu-name"/);
+  for (const hero of ['superman-hero.jpg', 'ironman-hero.jpg', 'batman-hero.jpg', 'deadpool-hero.jpg']) {
+    assert.ok(app.includes(hero), 'menu hero artwork missing: ' + hero);
+  }
   assert.match(app, /setTab\('studio'\);setMessage\('تم إنشاء الكورس كمسودة\. كمل الآن الوحدات والفيديو وملفات PDF والمرفقات والواجبات والامتحانات ونماذج الإجابة\.'\)/);
   assert.match(app, /course-create-next/);
 });
