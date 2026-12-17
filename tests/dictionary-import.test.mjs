@@ -20,8 +20,8 @@ test('the dictionary store parses csv, tsv, json, jsonl and plain word lists', (
 });
 
 test('large dictionaries upload in guarded batches through the import RPC', () => {
-  assert.match(store, /const batchSize=1500/);
-  assert.match(store, /rpc\('academy_import_dictionary',\{p_rows:slice,p_source:/);
+  assert.match(store, /let batchSize=1500/);
+  assert.match(store, /rpc\('academy_import_dictionary',\{p_rows:raw\.map/);
   assert.match(store, /rpc\('academy_search_dictionary',\{p_query:term,p_limit:limit\}\)/);
   assert.match(store, /rpc\('academy_dictionary_stats'\)/);
   assert.match(store, /rpc\('academy_clear_imported_dictionary'/);
@@ -42,7 +42,7 @@ test('the import centre is a full drag-and-drop flow with mapping and progress',
 test('the dictionary page and the AI lookup search the uploaded dictionary too', () => {
   assert.match(dict, /searchImportedDictionary\(term,24\)/);
   assert.match(dict, /const \[remote,setRemote\]/);
-  assert.match(dict, /staff&&importOpen&&<AcademyDictionaryImport/);
+  assert.match(dict, /importOpen&&<AcademyDictionaryImport/);
   assert.match(dict, /dictionaryWords\.length\+remoteTotal/);
   assert.match(ai, /searchImportedDictionary\(term,8\)/);
   assert.match(ai, /const lookupAll=useMemo/);

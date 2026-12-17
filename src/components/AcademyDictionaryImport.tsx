@@ -1,61 +1,88 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {AlertTriangle,CheckCircle2,Database,FileUp,Loader2,RefreshCw,Trash2,UploadCloud,X} from 'lucide-react';
-import {applyColumnMap,clearImportedDictionary,dictionaryStats,importDictionaryRows,importedDictionaryReady,parseDictionaryFile,type ColumnMap,type DictionaryStats,type ImportProgress,type ParsedDictionary} from '../lib/dictionaryStore';
+import {AlertTriangle,CheckCircle2,Database,Download,FileUp,Loader2,RefreshCw,ShieldAlert,Trash2,UploadCloud,X} from 'lucide-react';
+import {
+ applyColumnMap,clearImportedDictionary,currentStaffRole,describeDictionaryError,dictionaryStats,
+ dictionaryTemplateCsv,importDictionaryRows,importedDictionaryReady,parseDictionaryFile,
+ type ColumnMap,type DictionaryStats,type ImportProgress,type ParsedDictionary
+} from '../lib/dictionaryStore';
 
 type Props={role?:string;onMessage?:(s:string)=>void;onError?:(s:string)=>void;onImported?:()=>void};
 
 const FIELDS=[{key:'word' as const,label:'الكلمة الإنجليزية',required:true},{key:'meaning' as const,label:'المعنى بالعربي'},{key:'pos' as const,label:'نوع الكلمة'},{key:'phonetic' as const,label:'النطق'},{key:'example' as const,label:'مثال'},{key:'level' as const,label:'المستوى'}];
 
+const roleLabel:Record<string,string>={'admin':'مدير الأكاديمية','teacher':'مدرس','student':'طالب','parent':'ولي أمر'};
+
+function looksBinary(bytes:Uint8Array):string{
+ if(bytes.length>=4&&bytes[0]===0x50&&bytes[1]===0x4b)return 'xlsx';
+ if(bytes.length>=4&&bytes[0]===0x25&&bytes[1]===0x50&&bytes[2]===0x44&&bytes[3]===0x46)return 'pdf';
+ return '';
+}
+
 export default function AcademyDictionaryImport({role,onMessage,onError,onImported}:Props){
  const [stats,setStats]=useState<DictionaryStats|null>(null);
+ const [dbRole,setDbRole]=useState<string|null>(null);
+ const [roleChecked,setRoleChecked]=useState(false);
  const [parsed,setParsed]=useState<ParsedDictionary|null>(null);
  const [fileName,setFileName]=useState('');
  const [busy,setBusy]=useState(false);
  const [progress,setProgress]=useState<ImportProgress|null>(null);
- const [result,setResult]=useState<{saved:number;batches:number}|null>(null);
+ const [result,setResult]=useState<{saved:number;batches:number;failed:number;mode:string;lastError?:string}|null>(null);
  const [dragging,setDragging]=useState(false);
  const [pasteOpen,setPasteOpen]=useState(false);
  const [pasteText,setPasteText]=useState('');
  const [source,setSource]=useState('adel-dictionary');
+ const [problem,setProblem]=useState('');
  const cancelRef=useRef<{cancelled:boolean}>({cancelled:false});
  const admin=role==='admin';
+ const allowed=dbRole==='admin'||dbRole==='teacher';
 
  const refresh=useCallback(async()=>{
-  const next=await dictionaryStats();
-  setStats(next);
- },[setStats]);
+  const [next,dbRoleValue]=await Promise.all([dictionaryStats(),currentStaffRole()]);
+  setStats(next);setDbRole(dbRoleValue);setRoleChecked(true);
+ },[]);
 
  useEffect(()=>{void refresh()},[refresh]);
 
  function reset(){
-  setParsed(null);setFileName('');setResult(null);setProgress(null);
+  setParsed(null);setFileName('');setResult(null);setProgress(null);setProblem('');
+ }
+
+ function fail(message:string){
+  setProblem(message);
+  onError?.(message);
  }
 
  async function handleFile(file:File){
   if(!file)return;
-  if(file.size>45*1024*1024){onError?.('الملف أكبر من 45 ميجا. قسّمه لملفين وارفعهم ورا بعض.');return}
-  setBusy(true);setResult(null);
+  setProblem('');setResult(null);
+  if(file.size>45*1024*1024){fail('الملف أكبر من ٤٥ ميجا. قسّمه لملفين وارفعهم ورا بعض.');return}
+  const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  const binary=looksBinary(head);
+  if(binary==='xlsx'){fail('الملف ده Excel (xlsx) والمتصفح مش بيقراه كنص. افتحه في إكسل → Save As → CSV UTF-8، وبعدين ارفع ملف الـCSV.');return}
+  if(binary==='pdf'){fail('الملف ده PDF ومينفعش يترفع. حوّله لـCSV أو انسخ الكلمات والصقها من زر «أو الصق الكلمات».');return}
+  if(!file.size){fail('الملف فاضي.');return}
+  setBusy(true);
   try{
    const text=await file.text();
    const next=parseDictionaryFile(text,file.name);
-   if(!next.rows.length){onError?.('مفيش كلمات اتقرأت من الملف. اتأكد إن كل سطر فيه الكلمة ومعناها.');setBusy(false);return}
+   if(!next.rows.length){fail('مفيش كلمات اتقرأت من الملف. اتأكد إن كل سطر فيه الكلمة ومعناها مفصولين بفاصلة أو Tab.');setBusy(false);return}
    setParsed(next);setFileName(file.name);
    onMessage?.(`تم قراءة ${next.rows.length.toLocaleString('ar-EG')} كلمة من الملف${next.skipped?` — و${next.skipped} سطر اتجاهل`:''}.`);
   }catch(err){
-   onError?.(err instanceof Error?err.message:'مقدرناش نقرأ الملف.');
+   fail(err instanceof Error?(describeDictionaryError(err.message)):'مقدرناش نقرأ الملف.');
   }finally{setBusy(false)}
  }
 
  async function handlePaste(){
-  if(pasteText.trim().length<3){onError?.('الصق الكلمات الأول.');return}
-  setBusy(true);setResult(null);
+  if(pasteText.trim().length<3){fail('الصق الكلمات الأول.');return}
+  setBusy(true);setProblem('');setResult(null);
   try{
    const next=parseDictionaryFile(pasteText,'latin.txt');
-   if(!next.rows.length){onError?.('مفيش كلمات واضحة في النص.');setBusy(false);return}
+   if(!next.rows.length){fail('مفيش كلمات واضحة في النص. كل سطر: الكلمة ثم فاصلة ثم المعنى.');setBusy(false);return}
    setParsed(next);setFileName('كلمات ملصقة يدويًا');setPasteOpen(false);
    onMessage?.(`تم قراءة ${next.rows.length.toLocaleString('ar-EG')} كلمة من النص الملصوق.`);
   }catch(err){
-   onError?.(err instanceof Error?err.message:'مقدرناش نقرأ النص.');
+   fail(err instanceof Error?describeDictionaryError(err.message):'مقدرناش نقرأ النص.');
   }finally{setBusy(false)}
  }
 
@@ -67,33 +94,47 @@ export default function AcademyDictionaryImport({role,onMessage,onError,onImport
 
  async function startImport(){
   if(!parsed||!parsed.rows.length)return;
-  if(!importedDictionaryReady()){onError?.('خدمة القاموس مش متصلة.');return}
+  if(!importedDictionaryReady()){fail('خدمة القاموس مش متصلة من السيرفر.');return}
+  if(roleChecked&&!allowed){fail('الحساب اللي داخل بيه ('+(dbRole?roleLabel[dbRole]||dbRole:'مش معروف')+') مش مسموح له يرفع القاموس. ادخل بحساب المستر أو رقّي حسابك لمدرس من «إدارة الحسابات».');return}
   cancelRef.current={cancelled:false};
-  setBusy(true);setProgress({done:0,total:parsed.rows.length,percent:0,saved:0});setResult(null);
+  setBusy(true);setProgress({done:0,total:parsed.rows.length,percent:0,saved:0,failed:0});setResult(null);setProblem('');
   try{
    const out=await importDictionaryRows(parsed.rows,source||'import',setProgress,cancelRef.current);
    setResult(out);
-   onMessage?.(`تم رفع ${out.saved.toLocaleString('ar-EG')} كلمة للقاموس — بقت متاحة للبحث لكل الطلبة.`);
+   if(out.saved>0)onMessage?.(`تم رفع ${out.saved.toLocaleString('ar-EG')} كلمة للقاموس — بقت متاحة لكل الطلبة.`);
+   if(out.failed>0)fail(describeDictionaryError(out.lastError||'')+' (فشل '+out.failed.toLocaleString('ar-EG')+' كلمة)');
    await refresh();
    onImported?.();
   }catch(err){
-   onError?.(err instanceof Error?err.message:'الرفع وقف في النص. جرّب تاني — اللي اترفع محفوظ.');
+   fail(err instanceof Error?describeDictionaryError(err.message):'الرفع وقف في النص. جرّب تاني — اللي اترفع محفوظ.');
   }finally{
    setBusy(false);
   }
  }
 
  async function clearAll(){
-  if(!admin){onError?.('مسح القاموس صلاحية المدير فقط.');return}
+  if(!admin){fail('مسح القاموس صلاحية المدير فقط.');return}
   if(!window.confirm('مسح كل الكلمات المرفوعة؟ القاموس الأساسي مش هيتأثر.'))return;
-  setBusy(true);
+  setBusy(true);setProblem('');
   try{
    const removed=await clearImportedDictionary();
    onMessage?.(`تم مسح ${removed.toLocaleString('ar-EG')} كلمة مرفوعة.`);
    await refresh();onImported?.();
   }catch(err){
-   onError?.(err instanceof Error?err.message:'مقدرناش نمسح القاموس.');
+   fail(err instanceof Error?err.message:'مقدرناش نمسح القاموس.');
   }finally{setBusy(false)}
+ }
+
+ function downloadTemplate(){
+  try{
+   const blob=new Blob([dictionaryTemplateCsv()],{type:'text/csv;charset=utf-8'});
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(blob);
+   link.download='adel-dictionary-template.csv';
+   link.click();
+   window.setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+   onMessage?.('تم تحميل نموذج CSV — افتحه في إكسل واملأ الكلمات.');
+  }catch{fail('مقدرناش ننزّل النموذج من المتصفح ده. جرّب متصفح تاني.')}
  }
 
  return <section className="dict-import" dir="rtl">
@@ -107,12 +148,27 @@ export default function AcademyDictionaryImport({role,onMessage,onError,onImport
    </div>
   </header>
 
+  <div className={'dict-import-status '+(allowed?'ok':'bad')}>
+   <span><b>حالة الرفع:</b> {roleChecked?(allowed?'جاهز للرفع ✅':'مرفوض — الصلاحية مش كافية ❌'):'بنتأكد من صلاحيتك…'}</span>
+   <span className="pill">حسابك في قاعدة البيانات: {dbRole?(roleLabel[dbRole]||dbRole):'—'}</span>
+   <span className="pill">{importedDictionaryReady()?'متصل بالسيرفر':'السيرفر مش متاح'}</span>
+   {roleChecked&&!allowed&&<div className="dict-import-block">
+    <ShieldAlert size={16}/>
+    <p>الرفع مسموح للمدرس والمدير بس، والحساب اللي داخل بيه دلوقتي <b>{dbRole?(roleLabel[dbRole]||dbRole):'غير معروف'}</b>. ادخل بحساب المستر (Hamo) أو رقّي حسابك من <b>إدارة الحسابات → تغيير صلاحية الحساب → مدرس</b>، وبعدها ارجع هنا.</p>
+   </div>}
+  </div>
+
+  {problem&&<div className="dict-import-error" role="alert"><AlertTriangle size={16}/><div><b>الرفع مرفوض</b><span>{problem}</span></div><button type="button" onClick={()=>{void navigator.clipboard?.writeText(problem);onMessage?.('تم نسخ نص المشكلة')}}>نسخ الرسالة</button></div>}
+
   {!parsed&&<div className="dict-import-drop" onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);const file=e.dataTransfer.files?.[0];if(file)void handleFile(file)}} data-dragging={dragging?'true':'false'}>
    <UploadCloud size={30}/>
    <b>اسحب ملف القاموس هنا أو اختار ملف</b>
    <small>CSV · TSV · JSON · JSONL · نص «word - meaning» — حتى ٤٥ ميجا في الملف</small>
-   <label className="dict-import-pick"><FileUp size={16}/> اختار ملف<input type="file" accept=".csv,.tsv,.txt,.json,.jsonl,text/csv,application/json" onChange={e=>{const file=e.target.files?.[0];if(file)void handleFile(file);e.target.value=''}} hidden/></label>
-   <button type="button" className="ws-action" onClick={()=>setPasteOpen(v=>!v)}>{pasteOpen?'إغلاق اللصق':'أو الصق الكلمات'}</button>
+   <div className="dict-import-drop-actions">
+    <label className="dict-import-pick"><FileUp size={16}/> اختار ملف<input type="file" accept=".csv,.tsv,.txt,.json,.jsonl,text/csv,application/json" onChange={e=>{const file=e.target.files?.[0];if(file)void handleFile(file);e.target.value=''}} hidden/></label>
+    <button type="button" className="ws-action" onClick={()=>setPasteOpen(v=>!v)}>{pasteOpen?'إغلاق اللصق':'أو الصق الكلمات'}</button>
+    <button type="button" className="ws-action" onClick={downloadTemplate}><Download size={14}/> نزّل نموذج CSV</button>
+   </div>
    {busy&&<span className="dict-import-loading"><Loader2 size={15} className="spin"/> بنقرأ الملف…</span>}
    {pasteOpen&&<div className="dict-import-paste"><textarea value={pasteText} onChange={e=>setPasteText(e.target.value)} rows={5} placeholder={'word,meaning\nachieve,يحقق\nimprove,يحسّن'} dir="ltr"/><button type="button" className="primary" onClick={()=>void handlePaste()} disabled={busy}>اقرأ النص</button></div>}
   </div>}
@@ -152,18 +208,22 @@ export default function AcademyDictionaryImport({role,onMessage,onError,onImport
 
    {progress&&<div className="dict-import-progress" role="status">
     <div className="bar"><span style={{width:progress.percent+'%'}}/></div>
-    <small>{progress.percent}% — {progress.done.toLocaleString('ar-EG')} من {progress.total.toLocaleString('ar-EG')} · محفوظ {progress.saved.toLocaleString('ar-EG')}</small>
+    <small>{progress.percent}% — {progress.done.toLocaleString('ar-EG')} من {progress.total.toLocaleString('ar-EG')} · محفوظ {progress.saved.toLocaleString('ar-EG')}{progress.failed?` · فشل ${progress.failed}`:''}</small>
    </div>}
 
-   {result&&<p className="dict-import-done"><CheckCircle2 size={15}/> تم حفظ {result.saved.toLocaleString('ar-EG')} كلمة في {result.batches} دفعة. القاموس محدّث لكل الطلبة.</p>}
+   {result&&<p className={'dict-import-done'+(result.failed?' warn':'')}>
+    {result.failed?<AlertTriangle size={15}/>:<CheckCircle2 size={15}/>}
+    تم حفظ {result.saved.toLocaleString('ar-EG')} كلمة في {result.batches} دفعة{result.failed?` — وفشل ${result.failed.toLocaleString('ar-EG')} كلمة`:''} · الطريقة: {result.mode==='rpc'?'الدالة المحمية':'جدول مباشر'}
+   </p>}
   </>}
 
   <div className="dict-import-tips">
    <b>إزاي تجهز الملف في دقيقة؟</b>
    <ul>
-    <li>الأسهل: ملف CSV بعمودين — العمود الأول الكلمة الإنجليزية والتاني المعنى بالعربي، وسطر عنوان في الأول: <code dir="ltr">word,meaning</code></li>
-    <li>لو عندك JSON: <code dir="ltr">[{'{'}"word":"achieve","meaning_ar":"يحقق"{'}'}]</code> — بيقرأ كمان <code dir="ltr">en</code> و <code dir="ltr">ar</code> و <code dir="ltr">translation</code>.</li>
-    <li>٨٥٠٠٠ كلمة بتترفع على دفعات تلقائيًا (١٥٠٠ كلمة في الدفعة) — تقدر تقفل الصفحة بعد ما تخلص، واللي اترفع محفوظ.</li>
+    <li>الأسهل: ملف CSV بعمودين — الأول الكلمة الإنجليزية والتاني المعنى بالعربي، وسطر عنوان: <code dir="ltr">word,meaning</code> (فيه زرار «نزّل نموذج CSV» جاهز).</li>
+    <li>ملفات <b>Excel (xlsx)</b> لازم تتحول: File → Save As → <b>CSV UTF-8</b>، وبعدها ارفع ملف الـCSV.</li>
+    <li>JSON: <code dir="ltr">[{'{'}"word":"achieve","meaning_ar":"يحقق"{'}'}]</code> — بيقرأ كمان <code dir="ltr">en</code> و <code dir="ltr">ar</code> و <code dir="ltr">translation</code>.</li>
+    <li>٨٥٠٠٠ كلمة بتترفع على دفعات تلقائيًا (١٥٠٠ كلمة في الدفعة، وبتصغر لوحدها لو السيرفر رفض الحجم) — واللي اترفع محفوظ.</li>
     <li>لو رفعت نفس الكلمة تاني، المعنى بيتحدّث ومش بتتكرر.</li>
    </ul>
    {admin&&<button type="button" className="ws-action ws-danger" onClick={()=>void clearAll()} disabled={busy}><Trash2 size={14}/> مسح الكلمات المرفوعة</button>}
