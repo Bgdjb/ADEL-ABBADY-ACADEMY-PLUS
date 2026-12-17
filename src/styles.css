@@ -2876,7 +2876,7 @@ footer{border-top:1px solid var(--ea-line);color:#78869a}
 .hero-menu-wrap .superman-cape-toggle.cape-open .superman-cape{width:60px;height:54px;transform:translateY(3px) rotate(-5deg);filter:drop-shadow(0 5px 5px #07152b55)}
 .hero-menu-wrap .superman-cape-toggle.cape-closed .superman-cape{width:31px;height:27px;transform:translateY(-2px) rotate(5deg)}
 .hero-menu-wrap .superman-cape-toggle.cape-open .superman-hero-art{transform:translateY(2px) rotate(-5deg)}
-.hero-menu-wrap .superman-cape-toggle.cape-closed .superman-hero-art{transform:translateY(-2px) scale(.94)}
+.hero-menu-wrap .superman-cape-toggle.cape-closed .superman-hero-art{transform:translateY(-2px) scale(.65)}
 @media(prefers-reduced-motion:reduce){.hero-menu-wrap .superman-cape-toggle *{transition:none!important}}
 
 
@@ -3309,15 +3309,15 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 /* Chibi hero identity and skill selector */
 .chibi-hero-avatar{display:inline-block;flex:none;width:64px;height:64px;background-repeat:no-repeat;background-size:500% 700%;background-color:#fff;border:2px solid #5eead4;border-radius:18px 14px 20px 13px;box-shadow:4px 4px 0 #071c2b20;overflow:hidden}
 .hero-avatar.chibi-hero-avatar{width:72px;height:72px}
-.skill-hero-selector{position:relative;margin:0 auto 20px;padding:18px;border:2px solid #5eead4;border-radius:22px 17px 25px 16px;background:linear-gradient(125deg,#071c2b,#123b5a 52%,#312e81);box-shadow:7px 8px 0 #071c2b25;color:#fff;overflow:hidden}
+.skill-hero-selector{position:relative;margin:0 auto 16px;padding:12px;border:2px solid #5eead4;border-radius:22px 17px 25px 16px;background:linear-gradient(125deg,#071c2b,#123b5a 52%,#312e81);box-shadow:7px 8px 0 #071c2b25;color:#fff;overflow:hidden}
 .skill-hero-selector:before{content:"";position:absolute;width:180px;height:180px;left:-50px;top:-70px;border-radius:50%;background:#5eead412;box-shadow:0 0 0 22px #5eead408,0 0 0 44px #5eead405;pointer-events:none}
-.skill-hero-selector-heading{position:relative;text-align:center;margin-bottom:14px}
+.skill-hero-selector-heading{position:relative;text-align:center;margin-bottom:9px}
 .skill-hero-selector-heading h2{margin:5px 0;color:#cffafe;font-size:clamp(21px,3vw,30px)}
 .skill-hero-selector-heading p{margin:0;color:#c4b5fd;font-size:12px;line-height:1.8}
 .skill-hero-selector-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .skill-hero-selector-grid>button{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #5eead466;border-radius:16px 12px 18px 11px;background:#ffffff0c;color:#fff;text-align:right;transition:transform .2s,background .2s,border-color .2s}
 .skill-hero-selector-grid>button:hover{transform:translateY(-3px) rotate(-.4deg);background:#ffffff18;border-color:#5eead4}
-.skill-hero-selector-grid .chibi-hero-avatar{width:58px;height:58px}
+.skill-hero-selector-grid .chibi-hero-avatar{width:46px;height:46px}
 .skill-hero-copy{display:grid;gap:4px;min-width:0;flex:1}
 .skill-hero-copy b{color:#cffafe;font-size:14px}
 .skill-hero-copy small{color:#c4b5fd;font-size:9px;line-height:1.5}
@@ -3325,4 +3325,15 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 @media(max-width:900px){.skill-hero-selector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.skill-hero-selector{padding:13px}.skill-hero-selector-grid{gap:7px}.skill-hero-selector-grid>button{padding:8px;gap:6px}.skill-hero-selector-grid .chibi-hero-avatar{width:46px;height:46px}.skill-hero-copy b{font-size:12px}.skill-hero-copy small{font-size:8px}.skill-hero-action{display:none}}
 @media(prefers-reduced-motion:reduce){.skill-hero-selector-grid>button{transition:none}}
+
+/* Spider-Man cheer and animated chibi artwork */
+.spider-cheer-button{position:absolute;z-index:9;right:-5px;top:-16px;padding:0;border:0;background:transparent;cursor:pointer}
+.spider-cheer-button:focus-visible{outline:2px solid #5eead4;outline-offset:3px;border-radius:8px}
+.spider-cheer{position:absolute;z-index:12;right:34px;top:-22px;padding:5px 9px;border:2px solid #16a34a;border-radius:10px 8px 12px 7px;background:#dcfce7;color:#15803d;font-size:12px;font-weight:950;white-space:nowrap;box-shadow:3px 3px 0 #15803d25;animation:spiderCheerPop .35s ease-out}
+@keyframes spiderCheerPop{from{opacity:0;transform:translateY(8px) scale(.7) rotate(-8deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(-2deg)}}
+.chibi-hero-avatar{animation:chibiFloat 3.8s ease-in-out infinite alternate}
+.skill-hero-selector-grid>button:nth-child(2) .chibi-hero-avatar{animation-delay:.4s}.skill-hero-selector-grid>button:nth-child(3) .chibi-hero-avatar{animation-delay:.8s}.skill-hero-selector-grid>button:nth-child(4) .chibi-hero-avatar{animation-delay:1.2s}
+@keyframes chibiFloat{0%{transform:translateY(0) rotate(-1deg)}100%{transform:translateY(-4px) rotate(1deg)}}
+.course-create-next{display:block;padding:8px 10px;border:1px dashed #c9a85d;border-radius:9px;background:#fff8e8;color:#6b4d16;font-size:10px;line-height:1.7}
+@media(prefers-reduced-motion:reduce){.chibi-hero-avatar,.spider-cheer{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.public-feature-card{animation:none!important}.public-feature-art,.public-feature-art i{animation:none!important}.public-feature-card{transition:none}}

@@ -17,7 +17,7 @@ test('chibi sprite uses the attached 5-column by 7-row hero artwork', async () =
 });
 
 test('skill selector offers reading, grammar, speaking and El Abbady practice', () => {
-  assert.match(component, /اختار مهارتك وابدأ/);
+  assert.match(component, /اخطر مهاراتك/);
   assert.match(component, /اقرأ/);
   assert.match(component, /افهم القواعد/);
   assert.match(component, /اتكلم/);
@@ -28,4 +28,18 @@ test('skill selector offers reading, grammar, speaking and El Abbady practice', 
 test('mission avatars use the same chibi identity', () => {
   assert.match(app, /<ChibiHeroIcon index=\{indexes\[hero\]\?\?30\}/);
   assert.match(app, /web:4,tech:0,shield:1,speed:31,detective:5,mystic:7,thunder:2,cosmic:30/);
+});
+
+test('Spider-Man cheer is interactive and Joker cycles through 300 messages', () => {
+  assert.match(app, /spiderCheer,setSpiderCheer/);
+  assert.match(app, /فوق فوق! 💚/);
+  assert.match(app, /length:300/);
+  assert.match(app, /jokerOpeners/);
+  assert.match(app, /setJokerQuoteIndex\(v=>\(v\+1\)%jokerQuotes\.length\)/);
+});
+
+test('Superman cape shrinks when closed and course creation continues into content studio', () => {
+  assert.match(styles, /cape-closed \.superman-hero-art\{transform:translateY\(-2px\) scale\(\.65\)/);
+  assert.match(app, /setTab\('studio'\);setMessage\('تم إنشاء الكورس كمسودة\. كمل الآن الوحدات والفيديو وملفات PDF والمرفقات والواجبات والامتحانات ونماذج الإجابة\.'\)/);
+  assert.match(app, /course-create-next/);
 });

@@ -60,8 +60,8 @@ const skills = [
 ];
 
 export function SkillHeroSelector({ onNavigate }: { onNavigate: (tab: string) => void }) {
-  return <section className="skill-hero-selector" dir="rtl" aria-label="اختار مهارتك وابدأ">
-    <div className="skill-hero-selector-heading"><span className="eyebrow">CHOOSE YOUR POWER</span><h2>اختار مهارتك وابدأ</h2><p>اقرأ، افهم القواعد، اتكلم، وخلّي العبادي معاك خطوة بخطوة.</p></div>
+  return <section className="skill-hero-selector" dir="rtl" aria-label="اخطر مهاراتك">
+    <div className="skill-hero-selector-heading"><span className="eyebrow">CHOOSE YOUR POWER</span><h2>اخطر مهاراتك</h2><p>اقرأ، افهم القواعد، اتكلم، وخلّي العبادي معاك خطوة بخطوة.</p></div>
     <div className="skill-hero-selector-grid">{skills.map((skill) => {
       const Icon = skill.icon;
       return <button type="button" key={skill.title} onClick={() => onNavigate(skill.tab)}>
