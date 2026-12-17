@@ -24,6 +24,7 @@ export default function AcademyDailyAIStudio({supabase}:Props){
  const [result,setResult]=useState('');
  const [aiAnswer,setAiAnswer]=useState('');
  const [aiBusy,setAiBusy]=useState(false);
+ const [keyCheck,setKeyCheck]=useState('');
  const [checks,setChecks]=useState<Record<string,boolean>>({});
  const today=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
  const daily=useMemo(()=>{const d=new Date();const n=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%5;return botCards[n]},[]);
@@ -32,6 +33,20 @@ export default function AcademyDailyAIStudio({supabase}:Props){
  function downloadSvg(){const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='lesson-visual-summary.svg';a.click();URL.revokeObjectURL(url)}
  function copyPrompt(){const prompt='أنت مساعد تعليمي عربي. بسّط الدرس التالي لطلاب المرحلة الثانوية بلغة واضحة، دون اختراع معلومات. أعطني: الفكرة الرئيسية، شرحًا خطوة بخطوة، مثالًا، أخطاء شائعة، وخلاصة قصيرة. ثم اقترح تصميم إنفوجرافيك من صفحة واحدة.\nعنوان الدرس: '+title+'\nالنص: '+source;navigator.clipboard?.writeText(prompt).then(()=>setResult('تم نسخ برومبت جاهز لاستخدامه مع خدمة ذكاء اصطناعي متصلة.')).catch(()=>setResult(prompt))}
  function solve(){const text=problem.trim();if(!text)return;const lines=text.split(/[.!؟\n]/).map(x=>x.trim()).filter(Boolean);setResult('خطوات مبدئية للمراجعة:\n1. حدّد الجزء الذي لا يعمل: '+(lines[0]||text)+'\n2. جرّب إعادة تحميل الصفحة وتأكد من الاتصال.\n3. سجّل رسالة الخطأ واسم الصفحة والجهاز.\n4. لا تشارك كلمة المرور أو بيانات الطلاب في البلاغ.\n5. إذا استمرت المشكلة، أرسل البلاغ إلى إدارة الأكاديمية.')}
+ async function testKey(){
+  setKeyCheck('بنجرّب الاتصال بالمساعد…');
+  try{
+   const r=await supabase.functions.invoke('academy-ai-chat',{body:{agentId:'qa',message:'اختبار سريع: اكتب كلمة «جاهز» فقط.'}});
+   if(r.data?.answer){setKeyCheck('✅ المفتاح شغال والرد وصل من Gemini: '+String(r.data.answer).slice(0,140));return;}
+   const status=Number((r.error as any)?.context?.status||0);
+   if(status===503){setKeyCheck('⚠️ الدالة شغالة لكن مفتاح GEMINI_API_KEY مش متسطب في Supabase Secrets.');return;}
+   if(status===502){setKeyCheck('❌ المفتاح موجود لكن جوجل رفضته — اتأكد إنه مفتاح Gemini صالح ومش متلغي، وبعدها اعمل تحديث.');return;}
+   if(status===401){setKeyCheck('🔑 محتاج تسجيل دخول تاني عشان نختبر المفتاح.');return;}
+   setKeyCheck('⚠️ رد غير متوقع (كود '+status+'): '+JSON.stringify(r.data||r.error).slice(0,160));
+  }catch(e){
+   setKeyCheck('❌ تعذر الاتصال بالدالة: '+(e instanceof Error?e.message:'خطأ غير معروف'));
+  }
+ }
  async function runAI(){
   const prompts:Record<BotId,{agentId:string;message:string}>={
    lesson:{agentId:'grammar',message:'بسّط الدرس التالي بالعربية مع أمثلة إنجليزية أصلية وأسئلة تدريبية وإجابات مشروحة. العنوان: '+title+'\nالمحتوى: '+source},
@@ -58,7 +73,7 @@ export default function AcademyDailyAIStudio({supabase}:Props){
  const dailyDone=botCards.reduce((n,b)=>n+b.tasks.filter(t=>checks[b.id+':'+t]).length,0);
  return <section className="daily-ai-studio">
  <div className="welcome"><div><span className="eyebrow">ACADEMY AI CONTROL ROOM</span><h1>مركز المساعدين والتطوير اليومي</h1><p>مساعدون متخصصون، تبسيط الدروس بصريًا، وقائمة مراجعة يومية للأكاديمية.</p><span className="pill">{today}</span></div><div className="welcome-art"><WandSparkles size={76}/></div></div>
- <div className="daily-ai-note"><ShieldCheck size={18}/> المساعدون متصلون بخادم الأكاديمية الآمن. التشغيل الفعلي للنموذج يحتاج إضافة مفتاح GEMINI_API_KEY في أسرار Supabase؛ لا تضع المفتاح في الموقع أو المحادثة.</div>
+ <div className="daily-ai-note"><ShieldCheck size={18}/> <div><b>حالة المفتاح:</b> المفتاح بيتحط في Supabase → Edge Functions → Secrets باسم GEMINI_API_KEY، وعمره ما يتحط في الموقع أو المحادثة.<div className="daily-ai-keycheck"><button type="button" className="ws-action" onClick={testKey}>🔍 اختبر مفتاح الذكاء الاصطناعي</button>{keyCheck&&<span role="status" className="daily-ai-keyresult">{keyCheck}</span>}</div></div></div>
  <div className="daily-ai-bot-grid">{botCards.map(b=>{const I=b.icon;return <button key={b.id} className={'daily-ai-bot '+(active===b.id?'selected':'')} onClick={()=>setActive(b.id)}><I size={23}/><b>{b.name}</b><small>{b.desc}</small></button>})}</div>
  <div className="ws-card"><div className="section-head"><div><span className="eyebrow">SPECIALIST WORKSPACE</span><h3>{current.name}</h3><p>{current.desc}</p></div><Bot size={28}/></div>
  <div className="daily-ai-panel"><button className="primary" disabled={aiBusy} onClick={runAI}><Sparkles size={16}/>{aiBusy?'جارٍ تشغيل المساعد...':'تشغيل المساعد الذكي على هذه المهمة'}</button>{aiAnswer&&<pre className="daily-ai-result" role="status">{aiAnswer}</pre>}</div>

@@ -126,6 +126,8 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
         setEnrolled(true);
         setNote('✅ سجّلناك في الكورس تلقائيًا — ابدأ من أول فيديو.');
         onMessage?.('تم تسجيلك في الكورس تلقائيًا ✅');
+        // نعيد التحميل عشان أسئلة الامتحان والواجبات تظهر فورًا بعد التسجيل
+        setReloadToken((value) => value + 1);
       }
     }
     void checkEnrollment();
