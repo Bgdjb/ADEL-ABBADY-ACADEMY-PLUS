@@ -6,9 +6,9 @@ const base = import.meta.env.BASE_URL;
 export default function EnglishManHero({name,onStart,onExplore}:{name?:string;onStart:()=>void;onExplore:()=>void}){
  return <section className="english-man-hero" dir="rtl">
   <div className="english-man-art">
-   <img className="english-man-art-main" src={`${base}heroes/superman-classic.jpg?v=4`} alt="سوبر مان — بطل رحلة اللغة الإنجليزية" loading="eager" decoding="async"/>
+   <img className="english-man-art-main" src={`${base}heroes/superman-classic.webp?v=5`} alt="سوبر مان — بطل رحلة اللغة الإنجليزية" loading="eager" decoding="async"/>
    <figure className="english-man-art-side">
-    <img src={`${base}heroes/batman-hero.jpg?v=3`} alt="باتمان — فارس التركيز والمراجعة" loading="lazy" decoding="async"/>
+    <img src={`${base}heroes/batman-hero.webp?v=5`} alt="باتمان — فارس التركيز والمراجعة" loading="lazy" decoding="async"/>
     <figcaption><b>باتمان</b><small>تركيز المراجعة</small></figcaption>
    </figure>
    <span className="english-man-art-tag"><b>سوبر مان</b><small>قوة البداية</small></span>

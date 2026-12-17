@@ -139,7 +139,7 @@ const bankWords=useMemo(()=>payload.bank.map(en=>dictionaryWords.find(w=>w.en===
     </div>
    </div>
    <div className="funny-ironman-stage" aria-label="Iron Man sitting beside the games area">
-    <img src={import.meta.env.BASE_URL+'heroes/ironman-hero.jpg?v=3'} alt="Iron Man" loading="lazy"/>
+    <img src={import.meta.env.BASE_URL+'heroes/ironman-hero.webp?v=5'} alt="Iron Man" loading="lazy"/>
     <div><b>IRON MAN</b><small>حارس منطقة الألعاب</small><span>اختار لعبة وابدأ التحدّي!</span></div>
    </div>
   </header>

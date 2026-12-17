@@ -76,7 +76,7 @@ export default function AcademySkills({onPractice,onNavigate,progress={}}:Props)
      <button onClick={()=>onNavigate('methodology')}><Target size={16}/> المنهجية</button>
     </div>
    </div>
-   <div className="skills2-hero-score"><img className="page-art" src="./heroes/ironman-hero.jpg?v=3" alt="آيرون مان — بطل مهارات التعلّم" loading="lazy"/><b>{average}%</b><small>متوسط إتقانك</small><div className="progress-track"><i style={{width:average+'%'}}/></div><span>يتحدّث تلقائيًا مع كل تدريب</span></div>
+   <div className="skills2-hero-score"><img className="page-art" src="./heroes/ironman-hero.webp?v=5" alt="آيرون مان — بطل مهارات التعلّم" loading="lazy"/><b>{average}%</b><small>متوسط إتقانك</small><div className="progress-track"><i style={{width:average+'%'}}/></div><span>يتحدّث تلقائيًا مع كل تدريب</span></div>
   </header>
 
   <div className="skills2-grid">

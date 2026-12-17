@@ -50,7 +50,7 @@ test('the academy note in the sidebar can be dismissed and stays dismissed', () 
 
 test('the real Superman artwork lives only in the main home hero', async () => {
   const hero = await readFile(new URL('../src/components/EnglishManHero.tsx', import.meta.url), 'utf8');
-  assert.match(hero, /heroes\/superman-classic\.jpg\?v=\d+/);
-  assert.equal(/superman-hero\.jpg/.test(app + hero), false);
+  assert.match(hero, /heroes\/superman-classic\.webp\?v=\d+/);
+  assert.equal(/superman-hero\.webp/.test(app + hero), false);
   assert.equal(/superman-classic/.test(app), false);
 });

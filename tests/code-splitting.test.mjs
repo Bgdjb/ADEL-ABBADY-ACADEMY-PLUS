@@ -7,8 +7,9 @@ const lazy = await readFile(new URL('../src/components/LazyAcademy.tsx', import.
 
 test('heavy academy sections are loaded on demand behind a Suspense fallback', () => {
   assert.match(lazy, /lazy\(loader\)/);
-  assert.match(lazy, /Suspense fallback/);
-  assert.match(lazy, /جارٍ تحميل القسم/);
+  assert.match(lazy, /<Suspense\s+fallback=/);
+  assert.match(lazy, /academy-section-skeleton/);
+  assert.match(lazy, /بنحمّل القسم/);
   for (const section of ['AcademyUpgradeMap', 'AcademyEcosystem', 'AcademyStudentLearning', 'AcademyHelpBot']) {
     if (section !== 'AcademyHelpBot') assert.match(app, new RegExp(`${section} = lazyAcademy`));
   }

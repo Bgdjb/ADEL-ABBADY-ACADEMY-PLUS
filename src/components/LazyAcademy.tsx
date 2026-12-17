@@ -57,7 +57,17 @@ export function lazyAcademy<T extends ComponentType<any>>(loader: () => Promise<
     };
     return (
       <SectionBoundary key={attempt} onRetry={retry}>
-        <Suspense fallback={<div className="academy-media-state" role="status">جارٍ تحميل القسم…</div>}>
+        <Suspense
+          fallback={
+            <div className="academy-section-skeleton" role="status" aria-live="polite" dir="rtl">
+              <div className="sk-head"><span className="sk-dot" /><span className="sk-line w40" /><span className="sk-line w20" /></div>
+              <div className="sk-grid">
+                {Array.from({ length: 6 }).map((_, index) => <span key={index} className="sk-card" />)}
+              </div>
+              <small>بنحمّل القسم… لحظة واحدة 👌</small>
+            </div>
+          }
+        >
           <Component {...props} />
         </Suspense>
       </SectionBoundary>

@@ -172,7 +172,7 @@ export default function AcademySentenceStrip({ onOpen }: { onOpen?: (tab: string
               <p className="sentence-strip-en" dir="ltr">{sentence.en}</p>
               <p className="sentence-strip-ar">{sentence.ar}</p>
             </div>
-            <img className="sentence-strip-hero" src="./heroes/superman-classic.jpg" alt="بطل العبادي" loading="lazy" />
+            <img className="sentence-strip-hero" src="./heroes/superman-classic.webp?v=5" alt="بطل العبادي" loading="lazy" />
           </div>
           <div className="sentence-strip-actions">
             <button type="button" onClick={() => speak(sentence.en)}>🔊 اسمعها</button>

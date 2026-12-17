@@ -1,5 +1,5 @@
-// Cache rotation: previous shell was adel-academy-shell-v56.
-const CACHE_NAME = 'adel-academy-shell-v70';
+// Cache rotation: previous shell was adel-academy-shell-v70.
+const CACHE_NAME = 'adel-academy-shell-v71';
 const scopeUrl = new URL(self.registration.scope);
 const appEntry = new URL('./index.html', scopeUrl).toString();
 const coreFiles = [
@@ -14,14 +14,12 @@ const coreFiles = [
   new URL('./favicon-48.png?v=3', scopeUrl).toString(),
   new URL('./academy-splash.svg', scopeUrl).toString(),
   ...Array.from({ length: 35 }, (_, index) => new URL(`./heroes/hero-${index}.webp`, scopeUrl).toString()),
-  new URL('./academy-social.png', scopeUrl).toString(),
-  // Hero artwork (refreshed with cache-busting query in the app).
-  ...['superman-classic.jpg','ironman-hero.jpg','batman-hero.jpg','deadpool-hero.jpg','hero-team.jpg']
-    .map((file) => new URL(`./heroes/${file}?v=3`, scopeUrl).toString()),
+  // Hero artwork (WebP — refreshed with cache-busting query in the app).
+  ...['superman-classic','ironman-hero','batman-hero','deadpool-hero','hero-team','superman-hero','study-hero-a','study-hero-b','study-hero-c']
+    .map((file) => new URL(`./heroes/${file}.webp?v=5`, scopeUrl).toString()),
   new URL('./manifest.webmanifest', scopeUrl).toString(),
   new URL('./share-system.js', scopeUrl).toString(),
-  // Cache the standalone learning areas too; they are separate navigation documents.
-  new URL('./funny/index.html', scopeUrl).toString(),
+  // الصفحات المستقلة تُحمّل عند أول زيارة (runtime cache) عشان أول فتحة تبقى أسرع.
   new URL('./dictionary/index.html', scopeUrl).toString(),
 ];
 

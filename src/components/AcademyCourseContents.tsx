@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { gateStateFor, pathStateFor, recordGate, sortCoursesForPath } from '../lib/courseGate';
 import { coursePercent, isLessonWatched, markLessonWatched } from '../lib/courseProgress';
+import { addXp } from '../lib/studentXp';
 import { identityFor } from '../lib/courseIdentity';
 import CourseCoverArt from './CourseCoverArt';
 import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTubePlayer';
@@ -208,6 +209,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     setSavingAssignment('');
     if (error) { onError?.(error.message); return; }
     recordGate(courseId, 'assignment', 100);
+    addXp(30, 'assignment');
     setSubmitted((current) => ({ ...current, [assignmentId]: '✅ اتسلّم' }));
     setAssignmentDrafts((current) => ({ ...current, [assignmentId]: '' }));
     setNote('✅ إجابتك وصلت للمستر — أول ما يصححها هتلاقي الدرجة في «واجباتي».');
@@ -230,6 +232,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     const percent = Math.round(Number(payload?.percent ?? payload?.percentage ?? (Number(payload?.score || 0) / Math.max(1, Number(payload?.max_score || courseQuestions.length))) * 100) || 0);
     setExamResult({ percent, score: Number(payload?.score || 0), max_score: Number(payload?.max_score || courseQuestions.length) });
     recordGate(courseId, 'exam', percent);
+    addXp(percent >= 60 ? 50 : 10, 'exam');
     onMessage?.(percent >= 60 ? '🎉 نجحت في امتحان الكورس!' : 'سلّمت الامتحان — تحت ٦٠٪، جرّب تاني.');
   }
 
@@ -439,7 +442,9 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                           className={currentVideo && isLessonWatched(courseId, currentVideo.id) ? 'ws-action done' : 'ws-action'}
                           onClick={() => {
                             if (!currentVideo) return;
-                            markLessonWatched(courseId, currentVideo.id, !isLessonWatched(courseId, currentVideo.id));
+                            const alreadyWatched = isLessonWatched(courseId, currentVideo.id);
+                            markLessonWatched(courseId, currentVideo.id, !alreadyWatched);
+                            if (!alreadyWatched) addXp(10, 'lesson');
                             setProgressVersion((value) => value + 1);
                           }}
                         >

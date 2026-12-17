@@ -94,7 +94,7 @@ test('students can choose and persist a custom font color', () => {
 test('the home page uses the four hero artwork cards with motion instead of the old skill list', () => {
   assert.match(app, /className=\"home-heroes\"/);
   assert.match(app, /home-heroes-grid/);
-  assert.match(app, /heroes\/hero-team\.jpg\?v=\d+/);
+  assert.match(app, /heroes\/hero-team\.webp\?v=\d+/);
   assert.equal(/className="quick-skill-funny"/.test(app), false);
   assert.match(styles, /\.home-heroes-grid \.home-hero-card\{animation:cardRise/);
   assert.match(styles, /@keyframes heroFloat/);
