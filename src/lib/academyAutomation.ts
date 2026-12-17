@@ -41,7 +41,7 @@ export function essayFeedback(text: string): AutomationResult {
   const words = clean(text).split(' ').filter(Boolean);
   const parts = sentences(text);
   const long = parts.filter((part) => part.split(' ').length > 24).length;
-  const repeated = [...new Set(words.filter((word) => words.filter((other) => other.toLowerCase() === word.toLowerCase()).length > 2)].slice(0, 5);
+  const repeated = [...new Set(words.filter((word) => words.filter((other) => other.toLowerCase() === word.toLowerCase()).length > 2))].slice(0, 5);
   return {
     title: 'ملاحظات المقال',
     output: `عدد الكلمات: ${words.length}\nعدد الجمل: ${parts.length}\n${long ? `يوجد ${long} جملة طويلة؛ قسّمها لتحسين الوضوح.\n` : 'طول الجمل مناسب غالبًا.\n'}${repeated.length ? `كلمات متكررة: ${repeated.join(', ')}. استخدم مرادفات مناسبة.\n` : 'لا يوجد تكرار واضح.\n'}راجع الفكرة الرئيسية ثم المثال ثم الخلاصة.`,
