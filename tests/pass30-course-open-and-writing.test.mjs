@@ -22,7 +22,7 @@ test('pass30: الضغط على أي حتة في كارت الكورس بيفت�
 test('pass30: الكورس اللي الطالب داس عليه بيفتح حتى لو مش في القائمة', () => {
   assert.match(contents, /\.eq\('id', focusCourseId\)\.maybeSingle\(\)/);
   assert.match(contents, /setCourseId\(\(current\) => \(focusCourseId && list\.some/);
-  assert.match(contents, /\[supabase, studentGrade, reloadToken, focusCourseId, canEdit\]/);
+  assert.match(contents, /\[supabase, studentGrade, reloadToken, focusCourseId, canEdit, studentId\]/);
   assert.match(contents, /focusCourseId\?: string \| null/);
 });
 
@@ -63,5 +63,5 @@ test('pass30: مساعد الكتابة بيولّد برومبت ووصف غن�
 });
 
 test('pass30: نسخة الكاش اتحدّثت', () => {
-  assert.match(sw, /adel-academy-shell-v66/);
+  assert.match(sw, /adel-academy-shell-v67/);
 });

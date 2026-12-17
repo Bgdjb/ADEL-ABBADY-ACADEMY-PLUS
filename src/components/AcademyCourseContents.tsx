@@ -4,20 +4,22 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { gateStateFor } from '../lib/courseGate';
+import { gateStateFor, recordGate } from '../lib/courseGate';
 import { identityFor } from '../lib/courseIdentity';
 import CourseCoverArt from './CourseCoverArt';
 import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTubePlayer';
 import type { Chapter } from './AcademyYouTubePlayer';
 import AcademyCourseEditor from './AcademyCourseEditor';
 
-type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null; price_egp?: number | null; sale_price_egp?: number | null };
+type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null; price_egp?: number | null; sale_price_egp?: number | null; created_at?: string | null };
+type ExamQuestion = { id: string; course_id: string; prompt: string; options?: unknown; skill?: string | null };
+type SubmissionRow = { assignment_id: string; score?: number | null; submitted_at?: string | null };
 type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean };
 type Unit = { id: string; course_id: string; title: string };
 type Assignment = { id: string; course_id: string; title: string; due_at?: string | null; max_score?: number | null };
 type Resource = { id: string; course_id: string; title: string; resource_type?: string | null; external_url?: string | null; storage_path?: string | null };
 
-const COURSE_COLUMNS = 'id,title,grade_level,published,description,price_egp,sale_price_egp';
+const COURSE_COLUMNS = 'id,title,grade_level,published,description,price_egp,sale_price_egp,created_at';
 
 const KIND_LABEL: Record<string, string> = { video: 'فيديو', pdf: 'PDF', audio: 'صوت', image: 'صورة', document: 'مستند', link: 'رابط' };
 
@@ -69,6 +71,16 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
       setLessons((lessonResult.data || []) as Lesson[]);
       setAssignments((assignmentResult.data || []) as Assignment[]);
       setResources((resourceResult.data || []) as Resource[]);
+      const [questionResult, submissionResult] = await Promise.all([
+        supabase.from('question_bank').select('id,course_id,prompt,options,skill').limit(400),
+        studentId
+          ? supabase.from('submissions').select('assignment_id,score,submitted_at').eq('student_id', studentId).limit(500)
+          : Promise.resolve({ data: [] } as { data: SubmissionRow[] }),
+      ]);
+      if (!alive) return;
+      setQuestions((questionResult.data || []) as ExamQuestion[]);
+      setSubmitted(Object.fromEntries(((submissionResult.data || []) as SubmissionRow[]).map((row) => [row.assignment_id, '✅ اتسلّم'])));
+
       const forGrade = studentGrade ? list.filter((course) => !course.grade_level || course.grade_level === studentGrade) : list;
       setCourseId((current) => (focusCourseId && list.some((row) => row.id === focusCourseId) ? focusCourseId : current || forGrade[0]?.id || list[0]?.id || ''));
       if (courseResult.error) setNote('مش قادرين نحمّل الكورسات دلوقتي: ' + courseResult.error.message);
@@ -78,13 +90,20 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     return () => {
       alive = false;
     };
-  }, [supabase, studentGrade, reloadToken, focusCourseId, canEdit]);
+  }, [supabase, studentGrade, reloadToken, focusCourseId, canEdit, studentId]);
 
   const course = useMemo(() => courses.find((item) => item.id === courseId) || null, [courses, courseId]);
   const identity = useMemo(() => identityFor(course || { title: 'كورس الأكاديمية' }), [course?.id, course?.title, (course as { subject?: string } | null)?.subject]);
   const [watching, setWatching] = useState<string>('');
   const [chapterDraft, setChapterDraft] = useState<{ lessonId: string; text: string } | null>(null);
   const [enrolled, setEnrolled] = useState<boolean | null>(null);
+  const [questions, setQuestions] = useState<ExamQuestion[]>([]);
+  const [examAnswers, setExamAnswers] = useState<Record<string, string>>({});
+  const [examResult, setExamResult] = useState<{ percent?: number; percentage?: number; score?: number; max_score?: number } | null>(null);
+  const [examBusy, setExamBusy] = useState(false);
+  const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState<Record<string, string>>({});
+  const [savingAssignment, setSavingAssignment] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -140,6 +159,48 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
 
 
 
+  // ترتيب المسار: الأقدم الأول، والقفل بيتحرّك مع التقدّم (آخر كورس هو المقفول)
+  const pathCourses = useMemo(
+    () => [...courses].sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))),
+    [courses],
+  );
+
+  const courseQuestions = useMemo(() => questions.filter((question) => question.course_id === courseId), [questions, courseId]);
+
+  async function submitAssignmentInline(assignmentId: string) {
+    if (!supabase || !studentId) { onError?.('سجّل الدخول الأول عشان تسلّم الواجب.'); return; }
+    const text = (assignmentDrafts[assignmentId] || '').trim();
+    if (text.length < 3) { onError?.('اكتب إجابتك الأول ✍️'); return; }
+    setSavingAssignment(assignmentId);
+    const { error } = await supabase.from('submissions').insert({ assignment_id: assignmentId, student_id: studentId, answer_text: text });
+    setSavingAssignment('');
+    if (error) { onError?.(error.message); return; }
+    recordGate(courseId, 'assignment', 100);
+    setSubmitted((current) => ({ ...current, [assignmentId]: '✅ اتسلّم' }));
+    setAssignmentDrafts((current) => ({ ...current, [assignmentId]: '' }));
+    setNote('✅ إجابتك وصلت للمستر — أول ما يصححها هتلاقي الدرجة في «واجباتي».');
+    onMessage?.('تم تسليم الواجب ✅');
+  }
+
+  async function submitExamInline() {
+    if (!supabase || !courseQuestions.length) { onError?.('مفيش أسئلة امتحان على الكورس ده لسه.'); return; }
+    const answers: Record<string, string> = {};
+    for (const question of courseQuestions) {
+      const value = (examAnswers[question.id] || '').trim();
+      if (!value) { onError?.('جاوب كل الأسئلة الأول 🧠'); return; }
+      answers[question.id] = value;
+    }
+    setExamBusy(true);
+    const result = await supabase.rpc('submit_academy_quiz', { p_course_id: courseId, p_title: 'امتحان ' + (course?.title || 'الكورس'), p_answers: answers });
+    setExamBusy(false);
+    if (result.error) { onError?.(result.error.message); return; }
+    const payload = (Array.isArray(result.data) ? result.data[0] : result.data) as { percent?: number; percentage?: number; score?: number; max_score?: number } | null;
+    const percent = Math.round(Number(payload?.percent ?? payload?.percentage ?? (Number(payload?.score || 0) / Math.max(1, Number(payload?.max_score || courseQuestions.length))) * 100) || 0);
+    setExamResult({ percent, score: Number(payload?.score || 0), max_score: Number(payload?.max_score || courseQuestions.length) });
+    recordGate(courseId, 'exam', percent);
+    onMessage?.(percent >= 60 ? '🎉 نجحت في امتحان الكورس!' : 'سلّمت الامتحان — تحت ٦٠٪، جرّب تاني.');
+  }
+
   const data = useMemo(() => {
     const courseUnits = units.filter((unit) => unit.course_id === courseId);
     const unitIds = new Set(courseUnits.map((unit) => unit.id));
@@ -167,11 +228,14 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   // كل كورس منفصل: بنحسب حالة القفل لكل كورس حسب اللي قبله في الترتيب
   const gates = useMemo(() => {
     const map = new Map<string, ReturnType<typeof gateStateFor>>();
-    courses.forEach((item, index) => {
-      map.set(item.id, gateStateFor(item.id, courses.slice(0, index).map((row) => row.id)));
+    pathCourses.forEach((item, index) => {
+      map.set(item.id, gateStateFor(item.id, pathCourses.slice(0, index).map((row) => row.id)));
     });
     return map;
-  }, [courses]);
+  }, [pathCourses]);
+  const currentIndex = pathCourses.findIndex((item) => item.id === courseId);
+  const nextCourse = currentIndex >= 0 ? pathCourses[currentIndex + 1] || null : null;
+  const nextGate = nextCourse ? gates.get(nextCourse.id) : null;
   // تقسيم الملفات لمجموعات واضحة: PDF لوحده، والمرفقات، والروابط، والصوت
   const fileSegments = useMemo(() => {
     const buckets: Record<string, { key: string; icon: string; label: string; items: { id: string; title: string; url?: string | null; kind: string }[] }> = {
@@ -221,7 +285,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
             <label className="cc-field grow">
               <span>اختار الكورس</span>
               <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-                {courses.map((item) => (
+                {pathCourses.map((item) => (
                   <option key={item.id} value={item.id}>
                     {gates.get(item.id)?.locked ? '🔒 ' : gates.get(item.id)?.passed ? '✅ ' : ''}{item.published === false ? '📝 ' : ''}{item.title}{item.grade_level ? ` — ${item.grade_level}` : ''}
                   </option>
@@ -278,6 +342,24 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                 />
               )}
 
+              {studentId && enrolled === false && (
+                <section className="cc-enroll-bar">
+                  <div>
+                    <b>🎟️ الخطوة ١ — اشترك في الكورس</b>
+                    <p>الاشتراك بيفتحلك الواجب والامتحان والشهادة. لو الكورس مجاني بيتفعّل فورًا.</p>
+                  </div>
+                  <button type="button" className="primary" onClick={() => onEnroll?.(course.id)}>اشترك في الكورس 🚀</button>
+                </section>
+              )}
+
+              <nav className="cc-steps" aria-label="خطوات الكورس">
+                <a href="#cc-video">① 🎬 الفيديو</a>
+                <a href="#cc-files">② 📄 الملفات</a>
+                <a href="#cc-assignment">③ 📝 الواجب</a>
+                <a href="#cc-exam">④ 🧠 الامتحان</a>
+                <a href="#cc-next">⑤ 🚀 الكورس اللي بعده</a>
+              </nav>
+
               <section className="cc-summary">
                 <div><b>تفاصيل سريعة</b><small>{course.description || 'كورس إنجليزي من أكاديمية العادل'}</small></div>
                 <div className="cc-counts">
@@ -291,7 +373,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
               </section>
 
               <div className="cc-grid">
-                <section className="cc-panel cc-panel-video">
+                <section className="cc-panel cc-panel-video" id="cc-video">
                   <b>🎬 فيديو الكورس</b>
                   {data.videos.length === 0 ? <p className="cc-empty">مفيش فيديوهات منشورة في الكورس.</p> : (
                     <>
@@ -355,7 +437,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   </>)}
                 </section>
 
-                <section className="cc-panel">
+                <section className="cc-panel" id="cc-files">
                   <b>📄 ملفات وPDF</b>
                   {data.courseResources.length === 0 && data.files.length === 0 ? <p className="cc-empty">مفيش ملفات على الكورس.</p> : (
                     <div className="cc-segments">
@@ -376,6 +458,82 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   )}
                 </section>
 
+                <section className="cc-panel" id="cc-assignment">
+                  <b>📝 الواجب — جاوب وسلّم من هنا</b>
+                  {data.courseAssignments.length === 0 ? <p className="cc-empty">مفيش واجب على الكورس ده لسه.</p> : (
+                    <div className="cc-work">
+                      {data.courseAssignments.map((assignment) => (
+                        <div className="cc-work-item" key={assignment.id}>
+                          <div className="cc-work-head">
+                            <span>{assignment.title}</span>
+                            <em>{assignment.max_score ? `${assignment.max_score} درجة` : 'واجب'}</em>
+                          </div>
+                          {submitted[assignment.id] ? (
+                            <p className="cc-done">✅ إجابتك اتسلّمت — استنى درجة المستر.</p>
+                          ) : studentId ? (
+                            <>
+                              <textarea
+                                rows={3}
+                                value={assignmentDrafts[assignment.id] || ''}
+                                onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [assignment.id]: event.target.value }))}
+                                placeholder="اكتب إجابتك هنا… (أو ارفع الملف من «واجباتي»)"
+                              />
+                              <button type="button" className="primary" disabled={savingAssignment === assignment.id} onClick={() => { void submitAssignmentInline(assignment.id); }}>
+                                {savingAssignment === assignment.id ? 'جارٍ التسليم…' : '📤 سلّم الواجب'}
+                              </button>
+                            </>
+                          ) : (
+                            <p className="cc-empty">سجّل الدخول عشان تسلّم الواجب.</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="cc-panel" id="cc-exam">
+                  <b>🧠 الامتحان — امتحن من هنا على طول</b>
+                  {courseQuestions.length === 0 ? <p className="cc-empty">مفيش أسئلة امتحان على الكورس ده لسه — المستر بينزّلها قريب.</p> : (
+                    <div className="cc-exam">
+                      {courseQuestions.map((question, index) => {
+                        const options = Array.isArray(question.options) ? (question.options as string[]) : [];
+                        return (
+                          <div className="cc-exam-q" key={question.id}>
+                            <p><b>{index + 1}.</b> {question.prompt}</p>
+                            <div className="cc-exam-options">
+                              {options.length ? options.map((option) => (
+                                <button
+                                  key={option}
+                                  type="button"
+                                  className={examAnswers[question.id] === option ? 'active' : ''}
+                                  onClick={() => setExamAnswers((current) => ({ ...current, [question.id]: option }))}
+                                >{option}</button>
+                              )) : (
+                                <input
+                                  value={examAnswers[question.id] || ''}
+                                  onChange={(event) => setExamAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
+                                  placeholder="اكتب إجابتك"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {examResult ? (
+                        <p className="cc-exam-result">
+                          نتيجتك: <b>{Math.round(Number(examResult.percent || 0))}%</b> ({Number(examResult.score || 0)} من {Number(examResult.max_score || courseQuestions.length)})
+                          {Number(examResult.percent || 0) >= 60 ? ' — نجحت 🎉' : ' — محتاج ٦٠٪، جرّب تاني 💪'}
+                          <button type="button" className="ws-action" onClick={() => { setExamResult(null); setExamAnswers({}); }}>🔁 جرّب تاني</button>
+                        </p>
+                      ) : (
+                        <button type="button" className="primary" disabled={examBusy} onClick={() => { void submitExamInline(); }}>
+                          {examBusy ? 'جارٍ التصحيح…' : '✅ سلّم الامتحان'}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </section>
+
                 <section className="cc-panel">
                   <b>📚 الوحدات والترتيب</b>
                   {data.courseUnits.length === 0 ? <p className="cc-empty">الكورس لسه من غير وحدات.</p> : (
@@ -390,6 +548,28 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   )}
                 </section>
               </div>
+
+              <section className="cc-next" id="cc-next">
+                {nextCourse ? (
+                  <>
+                    <div>
+                      <b>🚀 الكورس اللي بعده: {nextCourse.title}</b>
+                      <small>{nextGate?.locked ? nextGate.reason : 'جاهز تفتحه — بس خلّص الواجب والامتحان هنا الأول بـ٦٠٪ على الأقل.'}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={Boolean(nextGate?.locked)}
+                      onClick={() => setCourseId(nextCourse.id)}
+                    >{nextGate?.locked ? '🔒 خلّص الحالي الأول' : 'افتح الكورس اللي بعده ←'}</button>
+                  </>
+                ) : (
+                  <div>
+                    <b>🎓 ده آخر كورس في مسارك</b>
+                    <small>خلصت المسار كله؟ شهاداتك في «حسابي».</small>
+                  </div>
+                )}
+              </section>
             </>
           )}
         </>
