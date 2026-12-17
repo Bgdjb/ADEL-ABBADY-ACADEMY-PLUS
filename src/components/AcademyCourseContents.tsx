@@ -17,6 +17,8 @@ type Unit = { id: string; course_id: string; title: string };
 type Assignment = { id: string; course_id: string; title: string; due_at?: string | null; max_score?: number | null };
 type Resource = { id: string; course_id: string; title: string; resource_type?: string | null; external_url?: string | null; storage_path?: string | null };
 
+const COURSE_COLUMNS = 'id,title,grade_level,published,description,price_egp,sale_price_egp';
+
 const KIND_LABEL: Record<string, string> = { video: 'فيديو', pdf: 'PDF', audio: 'صوت', image: 'صورة', document: 'مستند', link: 'رابط' };
 
 export default function AcademyCourseContents({ supabase, studentGrade, onNavigate, focusCourseId, studentId, onEnroll, canEdit, profileId, onMessage, onError }: { supabase: SupabaseClient | null; studentGrade?: string | null; onNavigate?: (tab: string) => void; focusCourseId?: string | null; studentId?: string; onEnroll?: (courseId: string) => void; canEdit?: boolean; profileId?: string; onMessage?: (message: string) => void; onError?: (message: string) => void }) {
@@ -39,8 +41,12 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
         return;
       }
       setLoading(true);
+      // المدرس/المدير لازم يشوف كورساته المسودة كمان، وإلا الفيديو اللي بيضيفه «يختفي»
+      const courseQuery = canEdit
+        ? supabase.from('courses').select(COURSE_COLUMNS).order('created_at', { ascending: false }).limit(200)
+        : supabase.from('courses').select(COURSE_COLUMNS).eq('published', true).order('created_at', { ascending: false }).limit(200);
       let [courseResult, unitResult, lessonResult, assignmentResult, resourceResult] = await Promise.all([
-        supabase.from('courses').select('id,title,grade_level,published,description,price_egp,sale_price_egp').eq('published', true).order('created_at', { ascending: false }).limit(200),
+        courseQuery,
         supabase.from('course_units').select('id,course_id,title').limit(500),
         supabase.from('lessons').select('id,unit_id,title,lesson_type,media_path,published').eq('published', true).limit(500),
         supabase.from('assignments').select('id,course_id,title,due_at,max_score').limit(300),
@@ -72,7 +78,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     return () => {
       alive = false;
     };
-  }, [supabase, studentGrade, reloadToken, focusCourseId]);
+  }, [supabase, studentGrade, reloadToken, focusCourseId, canEdit]);
 
   const course = useMemo(() => courses.find((item) => item.id === courseId) || null, [courses, courseId]);
   const identity = useMemo(() => identityFor(course || { title: 'كورس الأكاديمية' }), [course?.id, course?.title, (course as { subject?: string } | null)?.subject]);
@@ -217,7 +223,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
               <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
                 {courses.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {gates.get(item.id)?.locked ? '🔒 ' : gates.get(item.id)?.passed ? '✅ ' : ''}{item.title}{item.grade_level ? ` — ${item.grade_level}` : ''}
+                    {gates.get(item.id)?.locked ? '🔒 ' : gates.get(item.id)?.passed ? '✅ ' : ''}{item.published === false ? '📝 ' : ''}{item.title}{item.grade_level ? ` — ${item.grade_level}` : ''}
                   </option>
                 ))}
               </select>
@@ -238,7 +244,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
 
           {course && !currentGate?.locked && (
             <>
-              <section className="cc-hero" style={{ background: `linear-gradient(125deg,${identity.from},${identity.to})` }}>
+              <section className="cc-hero" data-pattern={identity.pattern} style={{ background: `linear-gradient(125deg,${identity.from},${identity.to})` }}>
                 <CourseCoverArt course={course} className="cc-hero-art" showTitle={false} />
                 <div className="cc-hero-copy">
                   <span className="eyebrow">COURSE IDENTITY</span>
@@ -253,6 +259,10 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   </ul>
                 </div>
               </section>
+
+              {canEdit && course.published === false && (
+                <p className="cc-draft">📝 الكورس ده <b>مسودة</b> — الطلاب مش شايفينه لسه. من «✏️ تعديل الكورس» → «بيانات الكورس» اضغط <b>🚀 انشر الكورس</b>.</p>
+              )}
 
               {canEdit && (
                 <AcademyCourseEditor
