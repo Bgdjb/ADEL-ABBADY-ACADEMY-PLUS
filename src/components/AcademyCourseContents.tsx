@@ -5,6 +5,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { gateStateFor } from '../lib/courseGate';
+import { identityFor } from '../lib/courseIdentity';
+import CourseCoverArt from './CourseCoverArt';
+import AcademyYouTubePlayer, { parseChapters, youtubeIdOf } from './AcademyYouTubePlayer';
+import type { Chapter } from './AcademyYouTubePlayer';
 
 type Course = { id: string; title: string; grade_level?: string | null; published?: boolean; description?: string | null };
 type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean };
@@ -14,7 +18,7 @@ type Resource = { id: string; course_id: string; title: string; resource_type?: 
 
 const KIND_LABEL: Record<string, string> = { video: 'فيديو', pdf: 'PDF', audio: 'صوت', image: 'صورة', document: 'مستند', link: 'رابط' };
 
-export default function AcademyCourseContents({ supabase, studentGrade, onNavigate }: { supabase: SupabaseClient | null; studentGrade?: string | null; onNavigate?: (tab: string) => void }) {
+export default function AcademyCourseContents({ supabase, studentGrade, onNavigate, focusCourseId }: { supabase: SupabaseClient | null; studentGrade?: string | null; onNavigate?: (tab: string) => void; focusCourseId?: string | null }) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -59,6 +63,38 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   }, [supabase, studentGrade]);
 
   const course = useMemo(() => courses.find((item) => item.id === courseId) || null, [courses, courseId]);
+  const identity = useMemo(() => identityFor(course || { title: 'كورس الأكاديمية' }), [course?.id, course?.title, (course as { subject?: string } | null)?.subject]);
+  const [watching, setWatching] = useState<string>('');
+  const [chapterDraft, setChapterDraft] = useState<{ lessonId: string; text: string } | null>(null);
+
+  const storedChapters = (lessonId?: string): Chapter[] => {
+    if (!lessonId) return [];
+    try {
+      const raw = localStorage.getItem('adel-lesson-chapters-v1');
+      const store = raw ? JSON.parse(raw) : {};
+      return parseChapters(store[lessonId] || '');
+    } catch {
+      return [];
+    }
+  };
+
+  const saveChapters = (lessonId: string, text: string) => {
+    try {
+      const raw = localStorage.getItem('adel-lesson-chapters-v1');
+      const store = raw ? JSON.parse(raw) : {};
+      store[lessonId] = text;
+      localStorage.setItem('adel-lesson-chapters-v1', JSON.stringify(store));
+    } catch {
+      /* التخزين مقفول */
+    }
+    setChapterDraft(null);
+  };
+
+  useEffect(() => {
+    if (focusCourseId && courses.some((item) => item.id === focusCourseId)) setCourseId(focusCourseId);
+  }, [focusCourseId, courses]);
+
+
 
   const data = useMemo(() => {
     const courseUnits = units.filter((unit) => unit.course_id === courseId);
@@ -72,6 +108,15 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     const pdfs = courseResources.filter((item) => item.resource_type === 'pdf' || /\.pdf(\?|$)/i.test(item.storage_path || item.external_url || ''));
     return { courseUnits, videos, files, courseAssignments, courseResources, links, pdfs };
   }, [courseId, units, lessons, assignments, resources]);
+
+  const playableVideos = useMemo(
+    () => lessons.filter((lesson) => data.videos.some((video) => video.id === lesson.id)),
+    [lessons, data.videos],
+  );
+  const currentVideo = useMemo(
+    () => playableVideos.find((lesson) => lesson.id === watching) || playableVideos[0] || null,
+    [playableVideos, watching],
+  );
 
   const gradeCourses = studentGrade ? courses.filter((item) => !item.grade_level || item.grade_level === studentGrade) : courses;
 
@@ -134,8 +179,24 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
 
           {course && !currentGate?.locked && (
             <>
+              <section className="cc-hero" style={{ background: `linear-gradient(125deg,${identity.from},${identity.to})` }}>
+                <CourseCoverArt course={course} className="cc-hero-art" showTitle={false} />
+                <div className="cc-hero-copy">
+                  <span className="eyebrow">COURSE IDENTITY</span>
+                  <h3>{course.title}</h3>
+                  <p>{String(course.description || 'كورس إنجليزي من أكاديمية العادل').split('\n')[0]}</p>
+                  <div className="cc-identity-chips">
+                    <span>{identity.emblem} {identity.name}</span>
+                    <span>🎯 {identity.tagline}</span>
+                  </div>
+                  <ul className="cc-ideas">
+                    {identity.ideas.map((idea) => <li key={idea}>💡 {idea}</li>)}
+                  </ul>
+                </div>
+              </section>
+
               <section className="cc-summary">
-                <div><b>{course.title}</b><small>{course.description || 'كورس إنجليزي من أكاديمية العادل'}</small></div>
+                <div><b>تفاصيل سريعة</b><small>{course.description || 'كورس إنجليزي من أكاديمية العادل'}</small></div>
                 <div className="cc-counts">
                   <span>🎬 {data.videos.length} فيديو</span>
                   <span>📝 {data.courseAssignments.length} واجب</span>
@@ -147,21 +208,33 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
               </section>
 
               <div className="cc-grid">
-                <section className="cc-panel">
-                  <b>🎬 الفيديوهات</b>
+                <section className="cc-panel cc-panel-video">
+                  <b>🎬 فيديو الكورس</b>
                   {data.videos.length === 0 ? <p className="cc-empty">مفيش فيديوهات منشورة في الكورس.</p> : (
-                    <ul>
-                      {data.videos.map((lesson) => (
-                        <li key={lesson.id}>
-                          <span>{lesson.title}</span>
-                          {lesson.media_path && /^https?:/i.test(lesson.media_path) ? (
-                            <a href={lesson.media_path} target="_blank" rel="noreferrer">فتح ↗</a>
-                          ) : (
-                            <em>داخل المنصة</em>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      {currentVideo && youtubeIdOf(currentVideo.media_path || '') ? (
+                        <AcademyYouTubePlayer
+                          url={currentVideo.media_path || ''}
+                          title={currentVideo.title || 'درس'}
+                          chapters={[...parseChapters((currentVideo as { content?: string | null }).content), ...storedChapters(currentVideo.id)].filter((chapter, index, list) => list.findIndex((row) => row.time === chapter.time) === index).sort((a, b) => a.time - b.time)}
+                          onNeedChapters={() => setChapterDraft({ lessonId: currentVideo.id, text: '' })}
+                        />
+                      ) : currentVideo ? (
+                        <a className="cc-video-open" href={currentVideo.media_path || '#'} target="_blank" rel="noreferrer">
+                          ▶️ شغّل «{currentVideo.title}» في تاب جديد
+                        </a>
+                      ) : null}
+                      <ul className="cc-video-list">
+                        {data.videos.map((lesson) => (
+                          <li key={lesson.id} className={lesson.id === currentVideo?.id ? 'active' : ''}>
+                            <button type="button" onClick={() => setWatching(lesson.id)}>
+                              <span>{lesson.title}</span>
+                              <em>{youtubeIdOf(lesson.media_path || '') ? '▶️ يوتيوب' : 'داخل المنصة'}</em>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
                   )}
                 </section>
 
@@ -177,7 +250,16 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       ))}
                     </ul>
                   )}
-                  {onNavigate && <button type="button" className="cc-link" onClick={() => onNavigate('my-assignments')}>افتح واجباتي ←</button>}
+                  {onNavigate && (
+                    <div className="cc-required">
+                      <b>⚡ مطلوب منك في الكورس</b>
+                      <p>سلّم الواجب وامتحن الكورس — لازم تجيب ٦٠٪ على الأقل عشان تفتح الكورس اللي بعده وتاخد شهادتك.</p>
+                      <div className="cc-required-actions">
+                        <button type="button" className="primary" onClick={() => onNavigate('my-assignments')}>📝 افتح واجباتي</button>
+                        <button type="button" className="ws-action" onClick={() => onNavigate('exams')}>🧠 امتحن الكورس</button>
+                      </div>
+                    </div>
+                  )}
                 </section>
 
                 <section className="cc-panel">
@@ -217,6 +299,29 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
             </>
           )}
         </>
+      )}
+
+      {chapterDraft && (
+        <div className="modal-backdrop">
+          <form
+            className="modal cc-chapter-modal"
+            onSubmit={(event) => { event.preventDefault(); saveChapters(chapterDraft.lessonId, chapterDraft.text); }}
+          >
+            <button type="button" className="modal-x" onClick={() => setChapterDraft(null)}>×</button>
+            <span className="eyebrow">SPLIT THE VIDEO</span>
+            <h3>تقسيم الفيديو لفصول 🎬</h3>
+            <p className="muted">اكتب كل فصل في سطر: الوقت ثم العنوان — مثال: <code>01:30 الفكرة الأساسية</code></p>
+            <label>الفصول
+              <textarea
+                rows={6}
+                value={chapterDraft.text}
+                onChange={(event) => setChapterDraft({ ...chapterDraft, text: event.target.value })}
+                placeholder={['00:00 مقدمة','01:30 الفكرة الأساسية','04:00 تطبيق','07:00 تدريب','09:00 ملخص'].join('\n')}
+              />
+            </label>
+            <button className="primary full">احفظ الفصول</button>
+          </form>
+        </div>
       )}
     </div>
   );
