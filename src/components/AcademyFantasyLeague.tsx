@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
+import FantasySquad from './FantasySquad';
 import {Award,Crown,Medal,Star,Trophy,Plus,RefreshCw,Flame,ShieldCheck,ChevronUp,Users} from 'lucide-react';
 
 const GRADES=[
@@ -38,7 +39,7 @@ export default function AcademyFantasyLeague({supabase,profile,onMessage,onError
  const leaders=sorted.slice(0,3);
  const myPosition=sorted.findIndex(p=>p.student_id===profile?.id);
  async function addSeason(){
-  if(!isAdmin||!seasonName.trim())return;
+  if(!isAdmin||!seasonName.trim()||!supabase)return;
   setLoading(true);
   const {error}=await supabase.from('academy_fantasy_seasons').update({active:false}).eq('grade_level',grade);
   if(error){onError(error.message);setLoading(false);return;}
@@ -49,7 +50,7 @@ export default function AcademyFantasyLeague({supabase,profile,onMessage,onError
   onMessage('تم إنشاء موسم جديد لهذا الصف.');setSeasonName('موسم جديد');load();
  }
  async function addBonus(){
-  if(!activeSeason||!bonusStudent||!reason.trim())return;
+  if(!activeSeason||!bonusStudent||!reason.trim()||!supabase)return;
   const points=Number(bonus);
   if(!Number.isInteger(points)||points===0||Math.abs(points)>500){onError('اكتب نقاطًا صحيحة من 1 إلى 500 أو من -1 إلى -500.');return;}
   setLoading(true);
@@ -58,14 +59,14 @@ export default function AcademyFantasyLeague({supabase,profile,onMessage,onError
   onMessage('تم تسجيل النقاط في جدول الدوري.');setReason('');setShowBonus(false);load();
  }
  async function setFeatured(){
-  if(!activeSeason||!featuredStudent)return;
+  if(!activeSeason||!featuredStudent||!supabase)return;
   setLoading(true);
   const {error}=await supabase.from('academy_fantasy_featured').upsert({season_id:activeSeason.id,student_id:featuredStudent,badge_title:badgeTitle.trim()||'طالب مميز',note:featuredNote.trim()||null,created_by:profile.id},{onConflict:'season_id,student_id'});
   setLoading(false);if(error){onError(error.message);return;}
   onMessage('تمت إضافة الطالب إلى قائمة المميزين.');setFeaturedNote('');setShowFeature(false);load();
  }
  async function removeFeatured(studentId:string){
-  if(!activeSeason)return;setLoading(true);
+  if(!activeSeason||!supabase)return;setLoading(true);
   const {error}=await supabase.from('academy_fantasy_featured').delete().eq('season_id',activeSeason.id).eq('student_id',studentId);
   setLoading(false);if(error)onError(error.message);else{onMessage('تم تحديث قائمة المميزين.');load()}
  }
@@ -75,6 +76,7 @@ export default function AcademyFantasyLeague({supabase,profile,onMessage,onError
    <h1>FANTASY ELABBADY</h1><p>كل خطوة في رحلتك التعليمية لها نقاط: امتحان، واجب، حضور، تدريب، وتطور مستمر.</p>
    <div className="fantasy-stats"><div><Trophy/><b>{sorted.length}</b><small>متسابق في الصف</small></div><div><Crown/><b>{sorted[0]?.total_points??0}</b><small>نقاط المتصدر</small></div><div><Star/><b>{sorted.filter(p=>p.featured).length}</b><small>طلاب مميزون</small></div></div>
   </div>
+  <FantasySquad grade={grade} players={sorted as any} isTeacher={profile?.academy_role==='admin'||profile?.academy_role==='teacher'} myId={profile?.id} onMessage={onMessage}/>
   <div className="fantasy-toolbar">
    <label>اختر السنة الدراسية<select value={grade} disabled={profile?.academy_role==='student'} onChange={e=>setGrade(e.target.value)}>{GRADES.map(g=><option key={g} value={g}>{g}</option>)}</select></label>
    <div className="fantasy-toolbar-actions">{profile?.academy_role==='student'&&<span className="fantasy-my-rank">ترتيبك الحالي: {myPosition>=0?myPosition+1:'—'}</span>}{activeSeason&&<span className="fantasy-active-season">{activeSeason.season_name}</span>}<button className="fantasy-refresh" onClick={load} disabled={loading}><RefreshCw size={15}/> تحديث</button></div>

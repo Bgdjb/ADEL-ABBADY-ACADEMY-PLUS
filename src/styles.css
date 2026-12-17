@@ -4226,3 +4226,70 @@ img.quick-skill-hero{object-fit:cover;object-position:center 26%;border-radius:1
 .academy-section-error-actions button+button{background:#eef3fb;color:#0f2b3a;border:1px solid #cfdcef}
 html[data-visual-style="comic"] .academy-section-error{background:#12212f;border-color:#d8b45c;color:#f2e6c8}
 html[data-visual-style="comic"] .academy-section-error-actions button+button{background:#1b2f40;color:#e7f1fa;border-color:#2b4257}
+
+/* ---- dismissible academy note in the sidebar ---- */
+.sidebar-notes-head{position:relative}
+.sidebar-notes-close{margin-inline-start:4px;width:22px;height:22px;min-width:22px;border-radius:50%;border:1px solid #d6e2ef;background:#fff;color:#5a6b84;font-size:14px;line-height:1;font-weight:900;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s}
+.sidebar-notes-close:hover{background:#ffe8e8;border-color:#f3b4b4;color:#c0392b}
+html body .app .sidebar .sidebar-notes-close{color:#5a6b84!important;background:#fff!important}
+
+/* ---- my words bank inside El Abbady Funny ---- */
+.funny-bank-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px dashed #9fd3cf;border-radius:14px;background:#effaf9;margin-bottom:10px}
+.funny-bank-bar span{font-size:12px;font-weight:800;color:#0f5f59}
+.funny-bank-bar button{padding:8px 14px;border-radius:11px;font-size:12px;font-weight:900}
+.funny-wordlist article.in-bank{border-color:#0f8b83;background:#f2fbfa}
+.funny-word-actions{display:flex;gap:6px}
+.funny-word-actions button{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;border:1px solid #d6e2ef;background:#fff;color:#0f6f79;font-weight:900;cursor:pointer}
+.funny-word-actions button.bank-on{background:#0f8b83;border-color:#0f8b83;color:#fff}
+html[data-visual-style="comic"] .funny-bank-bar{background:#0e2b33;border-color:#2b7f7a}
+html[data-visual-style="comic"] .funny-bank-bar span{color:#9fe8e0}
+
+/* ================= FANTASY ELABBADY — squad game ================= */
+.fantasy-squad{display:grid;gap:14px;margin:18px 0 8px}
+.fantasy-rule-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
+.fantasy-rule-card{display:grid;gap:2px;padding:11px 12px;border-radius:14px;border:1px solid #e2ebf5;background:#fff;box-shadow:0 6px 16px #10243a0d}
+.fantasy-rule-card>span{font-size:18px}
+.fantasy-rule-card b{font-size:12.5px;color:#0b1220}
+.fantasy-rule-card strong{font-size:15px;color:#0f8b83}
+.fantasy-rule-card small{font-size:10.5px;color:#5a6b84;line-height:1.6}
+.fantasy-rule-card.exam strong{color:#c2410c}
+.fantasy-rule-card.homework strong{color:#1d4ed8}
+.fantasy-rule-card.class-question strong{color:#7c3aed}
+.fantasy-squad-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:15px;background:linear-gradient(105deg,#0f2b38,#123f45);color:#eaf7f7}
+.fantasy-squad-bar>div{display:flex;align-items:center;gap:5px;font-size:12px}
+.fantasy-squad-bar b{font-size:15px;color:#5eead4}
+.fantasy-squad-bar small{opacity:.8}
+.fantasy-squad-bar .fantasy-refresh{margin-inline-start:auto;background:#ffffff1a;color:#eaf7f7;border:1px solid #ffffff33;border-radius:10px;padding:7px 11px;font-size:11.5px;font-weight:800;cursor:pointer;display:flex;gap:5px;align-items:center}
+.fantasy-squad-pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px;padding:14px;border-radius:18px;background:radial-gradient(circle at 50% 0%,#13695f,#0b3830 70%);border:1px solid #0f8b83}
+.fantasy-squad-pitch article{display:grid;gap:3px;justify-items:center;padding:11px 8px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff22;color:#eaf7f7;text-align:center}
+.fantasy-squad-pitch article.is-captain{background:#f5d99722;border-color:#f5d997;box-shadow:0 0 0 2px #f5d99755}
+.fantasy-shirt{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#0b3830;border:1px solid #5eead455;color:#5eead4}
+.fantasy-squad-pitch b{font-size:12px}
+.fantasy-squad-pitch small{font-size:10px;opacity:.86}
+.fantasy-shirt-actions{display:flex;gap:5px;margin-top:3px}
+.fantasy-shirt-actions button{border:1px solid #ffffff44;background:#ffffff14;color:#eaf7f7;border-radius:8px;padding:3px 7px;font-size:10px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.fantasy-market{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+.fantasy-market-card{display:grid;gap:2px;text-align:right;padding:10px 12px;border-radius:13px;border:1px solid #e2ebf5;background:#fff;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.fantasy-market-card:hover{transform:translateY(-2px);border-color:#0f8b83;box-shadow:0 10px 22px #0f8b8320}
+.fantasy-market-card b{font-size:12px;color:#0b1220}
+.fantasy-market-card small{font-size:10.5px;color:#5a6b84}
+.fantasy-market-card strong{font-size:14px;color:#b8860b}
+.fantasy-market-card.picked{border-color:#0f8b83;background:#effaf9}
+.fantasy-market-card.picked em{font-size:10px;color:#0f6f59;display:flex;gap:4px;align-items:center;font-style:normal;font-weight:800}
+.fantasy-market-card.blocked{opacity:.55;cursor:not-allowed}
+.fantasy-events{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.fantasy-events li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#f5f9ff;border:1px solid #e4ecf6;font-size:11.5px}
+.fantasy-events li b{color:#0b1220}
+.fantasy-events li small{color:#5a6b84}
+.fantasy-events li button{margin-inline-start:auto;border:0;background:#ffe8e8;color:#b3261e;border-radius:8px;padding:4px 6px;cursor:pointer;display:grid;place-items:center}
+html[data-visual-style="comic"] .fantasy-rule-card{background:#12212f;border-color:#26405a}
+html[data-visual-style="comic"] .fantasy-rule-card b{color:#eaf2ff}
+html[data-visual-style="comic"] .fantasy-rule-card small{color:#9fb3c8}
+html[data-visual-style="comic"] .fantasy-market-card{background:#12212f;border-color:#26405a}
+html[data-visual-style="comic"] .fantasy-market-card b{color:#eaf2ff}
+html[data-visual-style="comic"] .fantasy-market-card.picked{background:#0e2b33;border-color:#2b7f7a}
+@media(max-width:640px){
+  .fantasy-squad-bar{gap:7px;padding:9px 10px}
+  .fantasy-squad-bar b{font-size:13px}
+  .fantasy-market{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+}

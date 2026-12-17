@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 export default function EnglishManHero({name,onStart,onExplore}:{name?:string;onStart:()=>void;onExplore:()=>void}){
  return <section className="english-man-hero" dir="rtl">
   <div className="english-man-art">
-   <img className="english-man-art-main" src={`${base}heroes/superman-hero.jpg?v=3`} alt="سوبر مان — بطل رحلة اللغة الإنجليزية" loading="eager" decoding="async"/>
+   <img className="english-man-art-main" src={`${base}heroes/superman-classic.jpg?v=4`} alt="سوبر مان — بطل رحلة اللغة الإنجليزية" loading="eager" decoding="async"/>
    <figure className="english-man-art-side">
     <img src={`${base}heroes/batman-hero.jpg?v=3`} alt="باتمان — فارس التركيز والمراجعة" loading="lazy" decoding="async"/>
     <figcaption><b>باتمان</b><small>تركيز المراجعة</small></figcaption>
@@ -26,7 +26,7 @@ export default function EnglishManHero({name,onStart,onExplore}:{name?:string;on
    </div>
    <div className="english-man-powers"><span><GraduationCap size={15}/> LEARN</span><span><Sparkles size={15}/> PRACTICE</span><span><Trophy size={15}/> ACHIEVE</span></div>
    <div className="english-man-chibi-stage english-man-squad english-man-forward" aria-label="فريق الأبطال">
-    {[['superman-hero.jpg','سوبر مان'],['ironman-hero.jpg','آيرون مان'],['batman-hero.jpg','باتمان'],['deadpool-hero.jpg','ديدبول']].map(([file,label])=><img key={file} className="english-man-squad-art" src={`${base}heroes/${file}?v=3`} alt={label} loading="lazy" decoding="async"/>)}
+    {[['superman-classic.jpg','سوبر مان'],['ironman-hero.jpg','آيرون مان'],['batman-hero.jpg','باتمان'],['deadpool-hero.jpg','ديدبول']].map(([file,label])=><img key={file} className="english-man-squad-art" src={`${base}heroes/${file}?v=3`} alt={label} loading="lazy" decoding="async"/>)}
     <small>فريق الأبطال معاك في كل خطوة</small>
    </div>
   </div>

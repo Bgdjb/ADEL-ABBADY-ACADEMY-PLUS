@@ -5,16 +5,17 @@ import {dictionaryWords,themeLabelEmoji,type DictWord} from '../data/academyDict
 
 type Props={profile?:{id:string}|null;supabase?:SupabaseClient|null;onNavigate?:(tab:string)=>void};
 type Word={en:string;ar:string;group:string;status?:string;reviews?:number;[key:string]:unknown};
-type Payload={words:Word[];stats:{xp:number;correct:number;wrong:number};groups:string[];known:string[]};
+type Payload={words:Word[];stats:{xp:number;correct:number;wrong:number};groups:string[];known:string[];bank:string[]};
 type Mode='menu'|'quiz'|'match'|'spell'|'cards'|'dictionary';
 
-const emptyPayload:Payload={words:[],stats:{xp:0,correct:0,wrong:0},groups:[],known:[]};
+const emptyPayload:Payload={words:[],stats:{xp:0,correct:0,wrong:0},groups:[],known:[],bank:[]};
 
 function normalizePayload(value:any):Payload{
  const known=Array.isArray(value?.known)?value.known.filter((w:any)=>typeof w==='string').slice(0,2000):[];
+ const bank=Array.isArray(value?.bank)?value.bank.filter((w:any)=>typeof w==='string').slice(0,400):[];
  const words:Word[]=Array.isArray(value?.words)?value.words.filter((w:any)=>w&&typeof w.en==='string'&&typeof w.ar==='string').slice(0,5000).map((w:any)=>({en:String(w.en).slice(0,80),ar:String(w.ar).slice(0,120),group:String(w.group||'أكاديمية').slice(0,60)})):[];
  const n=(v:any)=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
- return {words,groups:[...new Set(words.map(w=>w.group))],known,stats:{xp:n(value?.stats?.xp),correct:n(value?.stats?.correct),wrong:n(value?.stats?.wrong)}};
+ return {words,groups:[...new Set(words.map(w=>w.group))],known,bank,stats:{xp:n(value?.stats?.xp),correct:n(value?.stats?.correct),wrong:n(value?.stats?.wrong)}};
 }
 function key(userId?:string){return `adel-funny-v2-${userId||'guest'}`}
 function readLocal(userId?:string):Payload{
@@ -64,6 +65,7 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
     words:cloud.words.length?cloud.words:local.words,
     groups:[...new Set([...cloud.groups,...local.groups])],
     known:[...new Set([...cloud.known,...local.known])],
+    bank:[...new Set([...cloud.bank,...local.bank])].slice(0,400),
     stats:{xp:Math.max(cloud.stats.xp,local.stats.xp),correct:Math.max(cloud.stats.correct,local.stats.correct),wrong:Math.max(cloud.stats.wrong,local.stats.wrong)}
    };
    setPayload(merged);setLoaded(true);
@@ -107,14 +109,23 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),1600);return()=>window.clearTimeout(t)},[toast]);
 
  // Stable word sets per round: prevents options reshuffling on every re-render.
- const pool=useMemo(()=>pickWords(30,theme),[round,theme]);
- const quizWords=useMemo(()=>pool.slice(0,8),[pool]);
+const bankWords=useMemo(()=>payload.bank.map(en=>dictionaryWords.find(w=>w.en===en)).filter(Boolean) as DictWord[],[payload.bank]);
+ const bankSet=useMemo(()=>new Set(payload.bank),[payload.bank]);
+ const toggleBank=useCallback((en:string)=>{setPayload(current=>{const has=current.bank.includes(en);return {...current,bank:has?current.bank.filter(w=>w!==en):[...current.bank,en].slice(0,400)}})},[]);
+ const [bankQuiz,setBankQuiz]=useState(false);
+ const pool=useMemo(()=>{
+  const base=pickWords(30,theme);
+  const mine=bankWords.filter(w=>theme==='all'||w.theme===theme);
+  if(!mine.length)return base;
+  return [...mine,...base.filter(w=>!mine.some(m=>m.en===w.en))].slice(0,30);
+ },[round,theme]);
+ const quizWords=useMemo(()=>bankQuiz&&bankWords.length>=4?bankWords.slice(0,10):pool.slice(0,8),[pool,bankQuiz,bankWords]);
  const matchWords=useMemo(()=>pool.slice(8,13),[pool]);
  const spellWords=useMemo(()=>pool.slice(13,18),[pool]);
  const cardsWords=useMemo(()=>pool.slice(18,28),[pool]);
  const quickWords=useMemo(()=>pool.slice(0,12),[pool]);
  const themes=useMemo(()=>[...new Set(dictionaryWords.map(w=>w.theme))],[]);
- const nextRound=(target:Mode)=>{setRound(r=>r+1);setMode(target)};
+ const nextRound=(target:Mode)=>{setBankQuiz(false);setRound(r=>r+1);setMode(target)};
  const accuracy=payload.stats.correct+payload.stats.wrong?Math.round(payload.stats.correct/(payload.stats.correct+payload.stats.wrong)*100):0;
  const funnySrc=typeof window==='undefined'?'':new URL('funny/index.html',new URL(import.meta.env.BASE_URL,window.location.origin)).toString();
  const legacyReady=()=>{if(!loaded||!frameReady)return false;return true};
@@ -141,14 +152,14 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
    <div><Trophy size={16}/><b>{payload.stats.xp}</b><small>نقاط</small></div>
    <div><CheckCircle2 size={16}/><b>{payload.stats.correct}</b><small>إجابات صح</small></div>
    <div><Zap size={16}/><b>{accuracy}%</b><small>دقة</small></div>
-   <div><Star size={16}/><b>{payload.known.length}</b><small>كلمات عرفتها</small></div>
+   <div><Star size={16}/><b>{payload.known.length}</b><small>كلمات عرفتها</small></div><div><BookOpen size={16}/><b>{payload.bank.length}</b><small>كلماتي</small></div>
    <span className={'funny-sync '+(cloudMode?'on':'off')}>{cloudMode?<><Cloud size={14}/> {restored?'متزامن مع حسابك':'مزامنة الحساب'}</>:<><WifiOff size={14}/> وضع محلي</>}</span>
   </div>
   {syncError&&<p className="funny-offline-note" role="status"><CloudOff size={15}/> {syncError}</p>}
 
   <nav className="funny-tabs" aria-label="ألعاب العبادي">
    {([['menu','الرئيسية','🏠'],['quiz','اختبر معناك','🧠'],['match','طابق','🎯'],['spell','رتّب الحروف','🔤'],['cards','بطاقات مراجعة','🗂️'],['dictionary','كلمات سريعة','📔']] as [Mode,string,string][]).map(([id,label,emoji])=>
-    <button type="button" key={id} className={mode===id?'active':''} onClick={()=>{setMode(id);if(id!=='menu')setRound(r=>r+1)}}><span aria-hidden="true">{emoji}</span>{label}</button>)}
+    <button type="button" key={id} className={mode===id?'active':''} onClick={()=>{setBankQuiz(false);setMode(id);if(id!=='menu')setRound(r=>r+1)}}><span aria-hidden="true">{emoji}</span>{label}</button>)}
   </nav>
 
   {mode!=='menu'&&<div className="funny-theme-filter">
@@ -164,13 +175,15 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
    <button type="button" className="funny-game-card cards" onClick={()=>nextRound('cards')}><span>🗂️</span><b>بطاقات مراجعة</b><small>١٠ بطاقات — قول «عرفتها» أو «راجعها بعدين».</small><em>ابدأ ←</em></button>
   </div>}
 
-  {mode==='quiz'&&<FunnyQuiz key={'quiz'+round} words={quizWords} onResult={addResult} onDone={()=>nextRound('quiz')} onExit={()=>setMode('menu')}/>}
+  {mode==='quiz'&&<FunnyQuiz key={'quiz'+round+(bankQuiz?'-bank':'')} words={quizWords} onResult={addResult} onDone={()=>setRound(r=>r+1)} onExit={()=>setMode('menu')}/>}
   {mode==='match'&&<FunnyMatch key={'match'+round} words={matchWords} onResult={addResult} onDone={()=>nextRound('match')} onExit={()=>setMode('menu')}/>}
   {mode==='spell'&&<FunnySpell key={'spell'+round} words={spellWords} onResult={addResult} onDone={()=>nextRound('spell')} onExit={()=>setMode('menu')}/>}
   {mode==='cards'&&<FunnyCards key={'cards'+round} words={cardsWords} onResult={addResult} onDone={()=>nextRound('cards')} onExit={()=>setMode('menu')}/>}
   {mode==='dictionary'&&<div className="funny-wordlist">
-   <div className="funny-wordlist-head"><b>كلمات سريعة</b><small>اضغط 🔊 تسمع النطق</small></div>
-   {quickWords.map(w=><article key={w.en}><b>{w.en}</b><small>{w.ar}</small><button type="button" onClick={()=>speak(w.en)} aria-label={'اسمع '+w.en}><Volume2 size={14}/></button></article>)}
+   <div className="funny-wordlist-head"><b>كلماتي وحصيلتي</b><small>🔊 تسمع النطق · ✚ تضيف الكلمة لألعابك</small></div>
+   <div className="funny-bank-bar"><span>حصيلتي: <b>{payload.bank.length}</b> كلمة مختارة</span><button type="button" className="primary" disabled={bankWords.length<4} onClick={()=>{setBankQuiz(true);setMode('quiz');setRound(r=>r+1)}}>امتحن نفسك على كلماتي ({bankWords.length})</button></div>
+   {quickWords.map(w=><article key={w.en} className={bankSet.has(w.en)?'in-bank':''}><b>{w.en}</b><small>{w.ar}</small><div className="funny-word-actions"><button type="button" onClick={()=>speak(w.en)} aria-label={'اسمع '+w.en}><Volume2 size={14}/></button><button type="button" className={bankSet.has(w.en)?'bank-on':''} aria-label={bankSet.has(w.en)?'إزالة من كلماتي':'أضف لكلماتي'} onClick={()=>toggleBank(w.en)}>{bankSet.has(w.en)?'✓':'✚'}</button></div></article>)}
+   <p className="funny-hint">الكلمات اللي تضيفها هنا بتدخل تلقائيًا في «اختبر معناك» و«طابق» و«رتّب الحروف» — كده الألعاب بتكبر بحصيلتك انت.</p>
    <button type="button" className="primary" onClick={()=>onNavigate?.('dictionary')}>افتح القاموس الكامل <ArrowLeft size={15}/></button>
   </div>}
 
