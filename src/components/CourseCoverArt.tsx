@@ -32,6 +32,7 @@ export default function CourseCoverArt({
         </defs>
         <rect width="320" height="180" fill={`url(#${identity.key}-g)`} />
         {detail}
+        {decorFor(identity)}
       </svg>
       <div className="course-cover-emblem" style={{ color: identity.accent }}>{identity.emblem}</div>
       {showTitle && (
@@ -41,6 +42,36 @@ export default function CourseCoverArt({
         </div>
       )}
     </div>
+  );
+}
+
+function decorFor(identity: CourseIdentity) {
+  const gold = '#ffe7a0';
+  const sparkle = (x: number, y: number, size: number) => (
+    <path
+      key={`s${x}-${y}`}
+      d={`M${x} ${y - size} L${x + size * 0.32} ${y - size * 0.32} L${x + size} ${y} L${x + size * 0.32} ${y + size * 0.32} L${x} ${y + size} L${x - size * 0.32} ${y + size * 0.32} L${x - size} ${y} L${x - size * 0.32} ${y - size * 0.32} Z`}
+      fill={gold}
+      fillOpacity="0.75"
+    />
+  );
+  return (
+    <g>
+      <circle cx="276" cy="38" r="27" fill={identity.accent} fillOpacity="0.16" />
+      <circle cx="276" cy="38" r="27" fill="none" stroke={identity.accent} strokeOpacity="0.45" strokeWidth="1.6" />
+      <circle cx="276" cy="38" r="15" fill="none" stroke={gold} strokeOpacity="0.5" strokeWidth="1.2" />
+      <path d="M14 168 q 74 -30 148 0 t 148 0" fill="none" stroke={identity.accent} strokeOpacity="0.4" strokeWidth="3" strokeLinecap="round" />
+      {sparkle(44, 40, 9)}
+      {sparkle(126, 22, 6)}
+      {sparkle(210, 52, 7)}
+      {sparkle(64, 116, 5)}
+      {sparkle(150, 148, 6)}
+      <g fill={gold} fillOpacity="0.5">
+        <circle cx="104" cy="78" r="4" />
+        <circle cx="188" cy="112" r="3.4" />
+        <circle cx="238" cy="140" r="4.6" />
+      </g>
+    </g>
   );
 }
 
