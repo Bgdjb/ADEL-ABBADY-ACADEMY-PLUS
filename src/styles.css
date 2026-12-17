@@ -3390,6 +3390,16 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 @keyframes supermanCarry{from{transform:translateX(35vw) rotate(8deg)}to{transform:translateX(0) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.page-transition,.page-transition>img{animation:none!important}}
 
+/* Distinct colors for each learning skill card */
+.skill-hero-selector-grid>button:nth-child(1){background:#5eead414;border-color:#5eead4}
+.skill-hero-selector-grid>button:nth-child(2){background:#a78bfa14;border-color:#a78bfa}
+.skill-hero-selector-grid>button:nth-child(3){background:#38bdf814;border-color:#38bdf8}
+.skill-hero-selector-grid>button:nth-child(4){background:#fbbf2414;border-color:#fbbf24}
+.skill-hero-selector-grid>button:nth-child(1) .skill-hero-copy b{color:#99f6e4}
+.skill-hero-selector-grid>button:nth-child(2) .skill-hero-copy b{color:#d8b4fe}
+.skill-hero-selector-grid>button:nth-child(3) .skill-hero-copy b{color:#7dd3fc}
+.skill-hero-selector-grid>button:nth-child(4) .skill-hero-copy b{color:#fde68a}
+
 /* Practice mode and El Abbady explanation */
 .practice-mode-toggle{display:flex;gap:7px;margin:10px 0 14px}
 .practice-mode-toggle button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #5eead466;border-radius:10px;background:#ffffff0c;color:#c4b5fd;font-size:11px;font-weight:900}

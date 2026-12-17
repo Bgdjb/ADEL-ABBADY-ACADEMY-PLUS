@@ -17,13 +17,14 @@ test('chibi sprite uses the attached 5-column by 7-row hero artwork', async () =
   assert.match(styles, /background-size:500% 700%/);
 });
 
-test('visual academy showcase replaces the old skill selector and second course list', () => {
-  assert.doesNotMatch(app, /SkillHeroSelector/);
-  assert.match(app, /<AcademyShowcase onNavigate=\{setTab\}/);
-  assert.match(showcase, /كورسات ودروس/);
-  assert.match(showcase, /امتحانات وتدريب/);
-  assert.match(showcase, /قاموس ولعب/);
-  assert.match(showcase, /دعم حقيقي/);
+test('skill selector is restored with reading, grammar, speaking and El Abbady practice', () => {
+  assert.match(component, /اختار مهارتك وابدأ/);
+  assert.match(component, /اقرأ/);
+  assert.match(component, /افهم القواعد/);
+  assert.match(component, /اتكلم/);
+  assert.match(component, /العبادي/);
+  assert.match(app, /<SkillHeroSelector onNavigate=\{setTab\}/);
+  assert.doesNotMatch(app, /AcademyShowcase/);
 });
 
 test('mission avatars use the same chibi identity', () => {
