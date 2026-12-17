@@ -72,7 +72,7 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
 
  useEffect(()=>{void load()},[load]);
  useEffect(()=>{if(loaded)return;const t=window.setTimeout(()=>setLoaded(true),1500);return()=>window.clearTimeout(t)},[loaded]);
- useEffect(()=>{try{localStorage.setItem(key(userId),JSON.stringify(payload))}catch{}},[payload,userId]);
+ useEffect(()=>{if(!loaded)return;try{localStorage.setItem(key(userId),JSON.stringify(payload))}catch{}},[payload,userId,loaded]);
  useEffect(()=>{
   if(!loaded||!cloudMode||!profile?.id||!supabase)return;
   const t=window.setTimeout(async()=>{
@@ -93,10 +93,11 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
 
  const addResult=useCallback((kind:'correct'|'wrong'|'known',word?:string,xp=10)=>{
   setPayload(current=>{
+   const meta=word?dictionaryWords.find(w=>w.en===word):undefined;
    const known=word&&!current.known.includes(word)?[...current.known,word]:current.known;
    return {...current,
     known,
-    words:word&&!current.words.some(w=>w.en===word)?[...current.words,{en:word,ar:'',group:'ألعاب العبادي'}]:current.words,
+    words:word&&!current.words.some(w=>w.en===word)?[...current.words,{en:word,ar:meta?.ar||'',group:meta?.theme||'ألعاب العبادي'}]:current.words,
     stats:{xp:current.stats.xp+xp,correct:current.stats.correct+(kind==='correct'?1:0),wrong:current.stats.wrong+(kind==='wrong'?1:0)}
    };
   });
@@ -106,11 +107,13 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),1600);return()=>window.clearTimeout(t)},[toast]);
 
  // Stable word sets per round: prevents options reshuffling on every re-render.
- const pool=useMemo(()=>pickWords(24,theme),[round,theme]);
+ const pool=useMemo(()=>pickWords(30,theme),[round,theme]);
  const quizWords=useMemo(()=>pool.slice(0,8),[pool]);
  const matchWords=useMemo(()=>pool.slice(8,13),[pool]);
- const cardsWords=useMemo(()=>pool.slice(13,23),[pool]);
- const spellWord=useMemo(()=>pool[23]||pool[0],[pool]);
+ const spellWords=useMemo(()=>pool.slice(13,18),[pool]);
+ const cardsWords=useMemo(()=>pool.slice(18,28),[pool]);
+ const quickWords=useMemo(()=>pool.slice(0,12),[pool]);
+ const themes=useMemo(()=>[...new Set(dictionaryWords.map(w=>w.theme))],[]);
  const nextRound=(target:Mode)=>{setRound(r=>r+1);setMode(target)};
  const accuracy=payload.stats.correct+payload.stats.wrong?Math.round(payload.stats.correct/(payload.stats.correct+payload.stats.wrong)*100):0;
  const funnySrc=typeof window==='undefined'?'':new URL('funny/index.html',new URL(import.meta.env.BASE_URL,window.location.origin)).toString();
@@ -151,7 +154,7 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
   {mode!=='menu'&&<div className="funny-theme-filter">
    <small>اختار موضوع الكلمات:</small>
    <button type="button" className={theme==='all'?'active':''} onClick={()=>{setTheme('all');setRound(r=>r+1)}}>كل الكلمات</button>
-   {[...new Set(dictionaryWords.map(w=>w.theme))].map(t=><button type="button" key={t} className={theme===t?'active':''} onClick={()=>{setTheme(t);setRound(r=>r+1)}}>{themeLabelEmoji(t)}</button>)}
+   {themes.map(t=><button type="button" key={t} className={theme===t?'active':''} onClick={()=>{setTheme(t);setRound(r=>r+1)}}>{themeLabelEmoji(t)}</button>)}
   </div>}
 
   {mode==='menu'&&<div className="funny-game-grid">
@@ -163,11 +166,11 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
 
   {mode==='quiz'&&<FunnyQuiz key={'quiz'+round} words={quizWords} onResult={addResult} onDone={()=>nextRound('quiz')} onExit={()=>setMode('menu')}/>}
   {mode==='match'&&<FunnyMatch key={'match'+round} words={matchWords} onResult={addResult} onDone={()=>nextRound('match')} onExit={()=>setMode('menu')}/>}
-  {mode==='spell'&&<FunnySpell key={'spell'+round} word={spellWord} onResult={addResult} onDone={()=>nextRound('spell')} onExit={()=>setMode('menu')}/>}
+  {mode==='spell'&&<FunnySpell key={'spell'+round} words={spellWords} onResult={addResult} onDone={()=>nextRound('spell')} onExit={()=>setMode('menu')}/>}
   {mode==='cards'&&<FunnyCards key={'cards'+round} words={cardsWords} onResult={addResult} onDone={()=>nextRound('cards')} onExit={()=>setMode('menu')}/>}
   {mode==='dictionary'&&<div className="funny-wordlist">
    <div className="funny-wordlist-head"><b>كلمات سريعة</b><small>اضغط 🔊 تسمع النطق</small></div>
-   {pickWords(12,theme).map(w=><article key={w.en}><b>{w.en}</b><small>{w.ar}</small><button type="button" onClick={()=>speak(w.en)} aria-label={'اسمع '+w.en}><Volume2 size={14}/></button></article>)}
+   {quickWords.map(w=><article key={w.en}><b>{w.en}</b><small>{w.ar}</small><button type="button" onClick={()=>speak(w.en)} aria-label={'اسمع '+w.en}><Volume2 size={14}/></button></article>)}
    <button type="button" className="primary" onClick={()=>onNavigate?.('dictionary')}>افتح القاموس الكامل <ArrowLeft size={15}/></button>
   </div>}
 
@@ -189,15 +192,36 @@ export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Pr
 
 type GameProps={onResult:(kind:'correct'|'wrong'|'known',word?:string,xp?:number)=>void;onDone:()=>void;onExit:()=>void};
 
+function useLater(){
+ const timers=useRef<number[]>([]);
+ useEffect(()=>()=>{timers.current.forEach(id=>window.clearTimeout(id));timers.current=[]},[]);
+ return useCallback((fn:()=>void,ms:number)=>{
+  const id=window.setTimeout(()=>{timers.current=timers.current.filter(v=>v!==id);fn()},ms);
+  timers.current.push(id);return id;
+ },[]);
+}
+
+function FunnyEmpty({onExit}:{onExit:()=>void}){
+ return <section className="funny-panel">
+  <header><span>الألعاب</span><button type="button" onClick={onExit} aria-label="رجوع"><X size={15}/></button></header>
+  <div className="funny-feedback retry"><b>مفيش كلمات جاهزة</b><p>غيّر موضوع الكلمات من الفلتر اللي فوق، أو اضغط «تحديث تقدمي».</p></div>
+ </section>;
+}
+
 function FunnyQuiz({words,onResult,onDone,onExit}:GameProps&{words:DictWord[]}){
  const [index,setIndex]=useState(0),[choice,setChoice]=useState<string|null>(null),[score,setScore]=useState(0);
  const word=words[index];
- const options=useMemo(()=>shuffle([word.ar,...sample(dictionaryWords.filter(w=>w.ar!==word.ar),3).map(w=>w.ar)]),[word]);
+ const options=useMemo(()=>{
+  if(!word)return [] as string[];
+  const distractors=sample(dictionaryWords.filter(w=>w.ar!==word.ar),3).map(w=>w.ar);
+  return shuffle([word.ar,...distractors]);
+ },[word]);
+ if(!word)return <FunnyEmpty onExit={onExit}/>;
  const answered=choice!==null;
  const pick=(option:string)=>{if(answered)return;setChoice(option);if(option===word.ar){setScore(s=>s+1);onResult('correct',word.en)}else onResult('wrong')};
  const next=()=>{if(index>=words.length-1){onDone();return}setIndex(i=>i+1);setChoice(null)};
  return <section className="funny-panel">
-  <header><span>سؤال {index+1} / {words.length}</span><b>{score} صح</b><button type="button" onClick={onExit}><X size={15}/></button></header>
+  <header><span>سؤال {index+1} / {words.length}</span><b>{score} صح</b><button type="button" onClick={onExit} aria-label="رجوع"><X size={15}/></button></header>
   <div className="funny-progress"><i style={{width:Math.round((index+(answered?1:0))/words.length*100)+'%'}}/></div>
   <h3>يعني إيه «{word.en}»؟</h3>
   <button type="button" className="funny-speak" onClick={()=>speak(word.en)}><Volume2 size={15}/> اسمع النطق</button>
@@ -211,64 +235,69 @@ function FunnyMatch({words,onResult,onDone,onExit}:GameProps&{words:DictWord[]})
  const [pickedEn,setPickedEn]=useState<string|null>(null);
  const [matched,setMatched]=useState<string[]>([]);
  const [wrong,setWrong]=useState<string|null>(null);
- const arabic=useMemo(()=>shuffle(words.map(w=>w.ar)),[words]);
- const finished=matched.length===words.length;
+ const later=useLater();
+ const rightColumn=useMemo(()=>shuffle(words),[words]);
+ const finished=words.length>0&&matched.length===words.length;
  const finishedRef=useRef(false);
  useEffect(()=>{if(finished&&!finishedRef.current){finishedRef.current=true;onResult('correct',undefined,15);onDone()}},[finished,onDone,onResult]);
- const chooseAr=(ar:string)=>{
-  if(!pickedEn)return;
-  const word=words.find(w=>w.en===pickedEn)!;
-  if(word.ar===ar){setMatched(m=>[...m,word.en]);setPickedEn(null);setWrong(null);onResult('correct',word.en,5)}
-  else{setWrong(ar);onResult('wrong');window.setTimeout(()=>setWrong(null),450)}
+ if(!words.length)return <FunnyEmpty onExit={onExit}/>;
+ const chooseAr=(entry:DictWord)=>{
+  if(!pickedEn||matched.includes(entry.en))return;
+  if(pickedEn===entry.en){setMatched(m=>[...m,entry.en]);setPickedEn(null);setWrong(null);onResult('correct',entry.en,5)}
+  else{setWrong(entry.en);onResult('wrong');later(()=>setWrong(null),450)}
  };
  return <section className="funny-panel">
-  <header><span>طابق {matched.length} / {words.length}</span><button type="button" onClick={onExit}><X size={15}/></button></header>
+  <header><span>طابق {matched.length} / {words.length}</span><button type="button" onClick={onExit} aria-label="رجوع"><X size={15}/></button></header>
   <h3>اختار الكلمة ثم معناها</h3>
   <div className="funny-match">
    <div>{words.map(w=><button type="button" key={w.en} disabled={matched.includes(w.en)} className={(pickedEn===w.en?'picked ':'')+(matched.includes(w.en)?'done':'')} onClick={()=>setPickedEn(w.en)}>{w.en}</button>)}</div>
-   <div>{arabic.map(ar=><button type="button" key={ar} disabled={words.every(w=>!(w.ar===ar&&matched.includes(w.en)))?false:true} className={(wrong===ar?'wrong ':'')+(words.some(w=>w.ar===ar&&matched.includes(w.en))?'done':'')} onClick={()=>chooseAr(ar)}>{ar}</button>)}</div>
+   <div>{rightColumn.map(w=><button type="button" key={'ar-'+w.en} disabled={matched.includes(w.en)} className={(wrong===w.en?'wrong ':'')+(matched.includes(w.en)?'done':'')} onClick={()=>chooseAr(w)}>{w.ar}</button>)}</div>
   </div>
   <p className="funny-hint">{pickedEn?'دلوقتي اختار المعنى الصح':'اختار كلمة إنجليزي الأول'}</p>
  </section>;
 }
 
-function FunnySpell({word,onResult,onDone,onExit}:GameProps&{word:DictWord}){
- const letters=useMemo(()=>shuffle(word.en.split('')),[word]);
+function FunnySpell({words,onResult,onDone,onExit}:GameProps&{words:DictWord[]}){
+ const [index,setIndex]=useState(0);
+ const word=words[index];
+ const letters=useMemo(()=>word?shuffle(word.en.split('')):[],[word]);
  const [value,setValue]=useState('');
  const [showHint,setShowHint]=useState(false);
  const [state,setState]=useState<'idle'|'right'|'wrong'>('idle');
- const doneRef=useRef(false);
+ const later=useLater();
+ if(!word)return <FunnyEmpty onExit={onExit}/>;
  const check=()=>{
+  if(state==='right')return;
   if(value.trim().toLowerCase()===word.en.toLowerCase()){
-   setState('right');
-   if(!doneRef.current){doneRef.current=true;onResult('correct',word.en,12)}
-   window.setTimeout(onDone,900);
+   setState('right');onResult('correct',word.en,12);
+   later(()=>{if(index>=words.length-1){onDone();return}setIndex(i=>i+1);setValue('');setState('idle');setShowHint(false)},1200);
   }else{setState('wrong');onResult('wrong')}
  };
  return <section className="funny-panel">
-  <header><span>رتّب الحروف</span><button type="button" onClick={onExit}><X size={15}/></button></header>
+  <header><span>كلمة {index+1} / {words.length}</span><button type="button" onClick={onExit} aria-label="رجوع"><X size={15}/></button></header>
   <h3>{word.ar}</h3>
-  <p className="funny-letters">{letters.map((letter,i)=><span key={letter+i}>{letter}</span>)}</p>
-  <input value={value} onChange={e=>{setValue(e.target.value);setState('idle')}} placeholder="اكتب الكلمة هنا" dir="ltr" aria-label="إجابتك"/>
+  <p className="funny-letters">{letters.map((letter,i)=><span key={letter+i}>{letter===' '?'␣':letter}</span>)}</p>
+  <input value={value} onChange={e=>{setValue(e.target.value);setState('idle')}} onKeyDown={e=>{if(e.key==='Enter')check()}} placeholder="اكتب الكلمة هنا" dir="ltr" aria-label="إجابتك" autoComplete="off" autoCapitalize="none" spellCheck={false}/>
   <div className="funny-actions">
-   <button type="button" className="primary" onClick={check} disabled={!value.trim()}>تحقق</button>
+   <button type="button" className="primary" onClick={check} disabled={!value.trim()||state==='right'}>تحقق</button>
    <button type="button" onClick={()=>setShowHint(v=>!v)}>{showHint?'إخفاء التلميح':'تلميح'}</button>
    <button type="button" onClick={()=>speak(word.en)}><Volume2 size={15}/> اسمع</button>
   </div>
-  {showHint&&<p className="funny-hint">أول حرف: <b>{word.en[0].toUpperCase()}</b> — عدد الحروف: {word.en.length}</p>}
+  {showHint&&<p className="funny-hint">أول حرف: <b>{word.en[0].toUpperCase()}</b> — عدد الحروف: {word.en.replace(/[^a-zA-Z]/g,'').length}</p>}
   {state==='right'&&<div className="funny-feedback good"><b>بالظبط! 🎉</b><p>{word.en} = {word.ar}</p></div>}
   {state==='wrong'&&<div className="funny-feedback retry"><b>لسه مش مظبوطة</b><p>راجع الحروف وجرّب تاني — أو استخدم التلميح.</p></div>}
  </section>;
 }
 
 function FunnyCards({words,onResult,onDone,onExit}:GameProps&{words:DictWord[]}){
- const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false);
+ const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false),[known,setKnown]=useState(0);
  const word=words[index];
- const finish=()=>{if(index>=words.length-1)onDone();else{setIndex(i=>i+1);setRevealed(false)}};
- const know=()=>{onResult('known',word.en,6);finish()};
+ if(!word)return <FunnyEmpty onExit={onExit}/>;
+ const finish=()=>{if(index>=words.length-1){onDone();return}setIndex(i=>i+1);setRevealed(false)};
+ const know=()=>{setKnown(v=>v+1);onResult('known',word.en,6);finish()};
  const review=()=>{onResult('wrong');finish()};
  return <section className="funny-panel">
-  <header><span>بطاقة {index+1} / {words.length}</span><button type="button" onClick={onExit}><X size={15}/></button></header>
+  <header><span>بطاقة {index+1} / {words.length}</span><b>{known} عرفتها</b><button type="button" onClick={onExit} aria-label="رجوع"><X size={15}/></button></header>
   <div className="funny-card" onClick={()=>setRevealed(v=>!v)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setRevealed(v=>!v)}}}>
    <b>{word.en}</b>
    {revealed?<p>{word.ar}</p>:<small>اضغط عشان تشوف المعنى</small>}
