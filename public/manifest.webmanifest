@@ -1,12 +1,12 @@
 {
-  "id": "/ADEL-ABBADY-ACADEMY-PLUS/",
+  "id": "./",
   "name": "ADEL ABBADY ACADEMY",
   "short_name": "ADEL ABBADY",
   "description": "ADEL ABBADY ENGLISH ACADEMY — منصة تعليم اللغة الإنجليزية مع الأستاذ عادل العبادي.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/ADEL-ABBADY-ACADEMY-PLUS/?source=pwa",
-  "scope": "/ADEL-ABBADY-ACADEMY-PLUS/",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "standalone",
@@ -21,19 +21,19 @@
   ],
   "icons": [
     {
-      "src": "/ADEL-ABBADY-ACADEMY-PLUS/academy-icon-192.png",
+      "src": "./academy-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ADEL-ABBADY-ACADEMY-PLUS/academy-icon-512.png",
+      "src": "./academy-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ADEL-ABBADY-ACADEMY-PLUS/academy-icon-maskable-512.png",
+      "src": "./academy-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -43,27 +43,27 @@
     {
       "name": "القاموس",
       "short_name": "القاموس",
-      "url": "/ADEL-ABBADY-ACADEMY-PLUS/dictionary/"
+      "url": "./dictionary/"
     },
     {
       "name": "معمل الإنجليزي",
       "short_name": "التدريب",
-      "url": "/ADEL-ABBADY-ACADEMY-PLUS/?tab=practice"
+      "url": "./?tab=practice"
     },
     {
       "name": "الكورسات",
       "short_name": "الكورسات",
-      "url": "/ADEL-ABBADY-ACADEMY-PLUS/?tab=courses"
+      "url": "./?tab=courses"
     },
     {
       "name": "مهامي اليومية والصلوات",
       "short_name": "مهامي",
-      "url": "/ADEL-ABBADY-ACADEMY-PLUS/?tab=daily-life"
+      "url": "./?tab=daily-life"
     },
     {
       "name": "الجوائز والإنجازات",
       "short_name": "إنجازاتي",
-      "url": "/ADEL-ABBADY-ACADEMY-PLUS/?tab=achievements"
+      "url": "./?tab=achievements"
     }
   ]
 }

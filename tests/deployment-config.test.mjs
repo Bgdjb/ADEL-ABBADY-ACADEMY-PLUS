@@ -12,7 +12,7 @@ async function text(path) {
 
 test('Vite builds assets under the current GitHub Pages repository path', async () => {
   const config = await text('vite.config.ts');
-  assert.match(config, new RegExp(`base:\\s*'${basePath}'`));
+  assert.match(config, /base:\s*process\.env\.ACADEMY_BASE \|\| '\/ADEL-ABBADY-ACADEMY-PLUS\/'/);
   assert.doesNotMatch(config, legacyRepository);
 });
 

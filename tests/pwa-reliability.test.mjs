@@ -16,12 +16,12 @@ test('production app registers the service worker under the configured Vite base
   assert.match(main, /navigator\.serviceWorker\.register/);
 });
 
-test('PWA manifest keeps its entry point and scope inside the GitHub Pages project path', () => {
-  const basePath = '/ADEL-ABBADY-ACADEMY-PLUS/';
-  assert.equal(manifest.scope, basePath);
-  assert.ok(manifest.start_url.startsWith(basePath));
-  assert.ok(manifest.icons.every((icon) => icon.src.startsWith(basePath)));
-  assert.ok(manifest.shortcuts.every((shortcut) => shortcut.url.startsWith(basePath)));
+test('PWA manifest uses relative entry points so a custom domain keeps working', () => {
+  assert.equal(manifest.scope, './');
+  assert.ok(manifest.start_url.startsWith('./'));
+  assert.ok(manifest.icons.every((icon) => icon.src.startsWith('./')));
+  assert.ok(manifest.shortcuts.every((shortcut) => shortcut.url.startsWith('./')));
+  assert.equal(JSON.stringify(manifest).includes('/ADEL-ABBADY-ACADEMY-PLUS/'), false);
 });
 
 
@@ -47,7 +47,7 @@ test('mobile academy navigation and account access remain reachable on small scr
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v51/);
+  assert.match(worker, /adel-academy-shell-v52/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });

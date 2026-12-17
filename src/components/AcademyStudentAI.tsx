@@ -2,27 +2,29 @@ import {useMemo,useState} from 'react';
 import {ArrowLeft,BookOpen,CalendarDays,CheckCircle2,FileText,Gauge,PenLine,Printer,Sparkles,Speech,Volume2,WandSparkles} from 'lucide-react';
 import {dictionaryWords,searchDictionary,themeLabel,type DictWord} from '../data/academyDictionary';
 import {speak} from '../lib/speech';
+import AiToolArt,{type AiMotif} from './AiToolArt';
+import AcademyGrammarCoach from './AcademyGrammarCoach';
+import AcademyStoryStudio from './AcademyStoryStudio';
 
 type Props={onNavigate?:(tab:string)=>void;studentName?:string};
-type ToolId='doctor'|'summary'|'level'|'plan'|'worksheet'|'speech'|'quiz'|'cards'|'lookup'|'coach'|'fixtext';
+type ToolId='doctor'|'summary'|'level'|'plan'|'worksheet'|'speech'|'quiz'|'cards'|'lookup'|'coach'|'fixtext'|'grammar'|'story';
 
-const tools:{id:ToolId;title:string;desc:string;icon:typeof PenLine;art:string}[]=[
- {id:'quiz',title:'ولّد أسئلة من نصّك',desc:'حوّل أي نص لأسئلة اختيار من متعدد على طول.',icon:CheckCircle2,art:'batman'},
- {id:'cards',title:'بطاقات كلمات',desc:'بطاقات تقليب مع النطق — مراجعة سريعة قبل الامتحان.',icon:BookOpen,art:'deadpool'},
- {id:'lookup',title:'قاموس لحظي',desc:'اكتب كلمة وتلاقي معناها ونطقها فورًا.',icon:BookOpen,art:'ironman'},
- {id:'coach',title:'مدرّب المحادثة',desc:'حوار حقيقي مع تصحيح فوري لكل جملة تكتبها.',icon:Speech,art:'deadpool'},
- {id:'fixtext',title:'مصحح النص الكامل',desc:'الصق فقرة كاملة وخد نسخة مصححة + أهم الأخطاء.',icon:PenLine,art:'superman'},
- {id:'doctor',title:'مُصلح الجمل',desc:'يلقط الأخطاء الشائعة ويشرحها لك بالعربي.',icon:PenLine,art:'superman'},
- {id:'summary',title:'ملخّص النص',desc:'يديك أهم ٣ جمل من أي نص إنجليزي.',icon:FileText,art:'batman'},
- {id:'level',title:'كاشف المستوى',desc:'يقدّر مستوى النص A2 → C1 ويوريك الكلمات الصعبة.',icon:Gauge,art:'ironman'},
- {id:'plan',title:'مولّد خطة مذاكرة',desc:'خطة أسبوعية على وقتك الحقيقي.',icon:CalendarDays,art:'superman'},
- {id:'worksheet',title:'ورقة مراجعة للطباعة',desc:'ورقة كلمات جاهزة للطباعة أو للحفظ.',icon:Printer,art:'deadpool'},
- {id:'speech',title:'مدرب النطق',desc:'اكتب أي جملة واسمعه ينطقها بصوت طبيعي.',icon:Speech,art:'ironman'},
+const tools:{id:ToolId;title:string;desc:string;icon:typeof PenLine;art:AiMotif}[]=[
+ {id:'grammar',title:'مدرّس القواعد الشامل',desc:'كل قواعد الإنجليزي عربي + إنجليزي، بصورة مجمعة لكل قاعدة.',icon:BookOpen,art:'grammar'},
+ {id:'coach',title:'مدرّب المحادثة',desc:'حوار حقيقي مع تصحيح فوري لكل جملة تكتبها.',icon:Speech,art:'coach'},
+ {id:'story',title:'مصنع القصص القصيرة',desc:'قصة على مستواك وموضوعك + نطق + أسئلة فهم.',icon:FileText,art:'story'},
+ {id:'quiz',title:'ولّد أسئلة من نصّك',desc:'حوّل أي نص لأسئلة اختيار من متعدد على طول.',icon:CheckCircle2,art:'quiz'},
+ {id:'cards',title:'بطاقات كلمات',desc:'بطاقات تقليب مع النطق — مراجعة سريعة قبل الامتحان.',icon:BookOpen,art:'cards'},
+ {id:'lookup',title:'قاموس لحظي',desc:'اكتب كلمة وتلاقي معناها ونطقها فورًا.',icon:BookOpen,art:'lookup'},
+ {id:'fixtext',title:'مصحح النص الكامل',desc:'الصق فقرة كاملة وخد نسخة مصححة + أهم الأخطاء.',icon:PenLine,art:'fixtext'},
+ {id:'doctor',title:'مُصلح الجمل',desc:'يلقط الأخطاء الشائعة ويشرحها لك بالعربي.',icon:PenLine,art:'doctor'},
+ {id:'summary',title:'ملخّص النص',desc:'يديك أهم ٣ جمل من أي نص إنجليزي.',icon:FileText,art:'summary'},
+ {id:'level',title:'كاشف المستوى',desc:'يقدّر مستوى النص A2 → C1 ويوريك الكلمات الصعبة.',icon:Gauge,art:'level'},
+ {id:'plan',title:'مولّد خطة مذاكرة',desc:'خطة أسبوعية على وقتك الحقيقي.',icon:CalendarDays,art:'plan'},
+ {id:'worksheet',title:'ورقة مراجعة للطباعة',desc:'ورقة كلمات جاهزة للطباعة أو للحفظ.',icon:Printer,art:'worksheet'},
+ {id:'speech',title:'مدرب النطق',desc:'اكتب أي جملة واسمعه ينطقها بصوت طبيعي.',icon:Speech,art:'speech'},
 ];
-const toolArt:Record<string,string>=({
- superman:'./heroes/superman-classic.jpg?v=4',ironman:'./heroes/ironman-hero.jpg?v=3',
- batman:'./heroes/batman-hero.jpg?v=3',deadpool:'./heroes/deadpool-hero.jpg?v=3'
-});
+const heroArts:AiMotif[]=['grammar','coach','story','quiz','cards','lookup','fixtext','doctor','summary','level','plan','worksheet','speech'];
 
 const STOP=new Set('the a an and or but if then than that this these those is are was were be been being am do does did have has had i you he she it we they my your his her its our their to of in on at for with from as by not no so very can could will would should may might must about into over after before more most some any what which who whom when where why how'.split(' '));
 
@@ -156,11 +158,15 @@ export default function AcademyStudentAI({onNavigate,studentName}:Props){
 
  return <section className="sai-page" dir="rtl">
   <header className="sai-hero">
-   <div><span className="eyebrow">STUDENT AI TOOLKIT</span><h2>أدوات الذكاء الاصطناعي للطالب{studentName?` — ${studentName}`:''}</h2><p>تسع أدوات تشتغل فورًا جوّه المنصة بدون تسجيل خارجي: ولّد أسئلة من نصك، راجع ببطاقات الكلمات، شوف معنى أي كلمة، صلّح جملتك، اعرف مستواك، واعمل خطتك.</p><div className="sai-hero-strip">{[['superman-classic.jpg','سوبر مان'],['ironman-hero.jpg','آيرون مان'],['batman-hero.jpg','باتمان'],['deadpool-hero.jpg','ديدبول']].map(([file,label])=><img key={file} src={`./heroes/${file}?v=4`} alt={label} loading="lazy"/>)}</div></div>
-   <div className="sai-hero-badge"><img className="sai-hero-art" src="./heroes/deadpool-hero.jpg?v=3" alt="ديدبول — مساعد الأدوات الذكية" loading="lazy"/><WandSparkles size={26}/><b>{tools.length} أدوات</b><span>تعمل فورًا · بدون مفتاح API</span></div>
+   <div><span className="eyebrow">STUDENT AI TOOLKIT</span><h2>أدوات الذكاء الاصطناعي للطالب{studentName?` — ${studentName}`:''}</h2><p>{tools.length} أداة ذكية تشتغل فورًا جوّه المنصة بدون تسجيل خارجي: شرح كامل للقواعد بصورة لكل قاعدة، مدرّب محادثة يصلّح لك في نفس اللحظة، مصنع قصص، تصحيح نص كامل، بطاقات كلمات، قاموس لحظي، وكاشف مستوى وخطة مذاكرة.</p><div className="sai-hero-strip">{heroArts.slice(0,6).map((m,i)=><AiToolArt key={m} motif={m} className={'sai-hero-chip sai-hero-chip-'+(i+1)}/>)}</div></div>
+   <div className="sai-hero-badge"><AiToolArt motif="spark" className="sai-hero-art"/><WandSparkles size={26}/><b>{tools.length} أدوات</b><span>حركة وحيوية · بدون مفتاح API</span></div>
   </header>
 
-  <div className="sai-grid">{tools.map(t=>{const Icon=t.icon;return <button type="button" key={t.id} className={'sai-card '+(tool===t.id?'active':'')} onClick={()=>setTool(t.id)}><span><Icon size={19}/></span><img className="sai-card-art" src={toolArt[t.art]} alt="" aria-hidden="true" loading="lazy"/><b>{t.title}</b><small>{t.desc}</small></button>})}</div>
+  <div className="sai-grid">{tools.map(t=>{const Icon=t.icon;return <button type="button" key={t.id} className={'sai-card '+(tool===t.id?'active':'')} onClick={()=>setTool(t.id)}><span><Icon size={19}/></span><AiToolArt motif={t.art} className="sai-card-art"/><b>{t.title}</b><small>{t.desc}</small></button>})}</div>
+
+  {tool==='grammar'&&<section className="sai-panel sai-panel-wide"><AcademyGrammarCoach/></section>}
+
+  {tool==='story'&&<section className="sai-panel sai-panel-wide"><AcademyStoryStudio/></section>}
 
   {tool==='doctor'&&<section className="sai-panel">
    <h3><PenLine size={18}/> مُصلح الجمل</h3>
