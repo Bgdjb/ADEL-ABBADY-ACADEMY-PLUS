@@ -9,11 +9,14 @@ const contents = readFileSync(new URL('../src/components/AcademyCourseContents.t
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-test('pass37: أزرار مركز تحكم المدير بتوصل لصفحات موجودة', () => {
-  assert.equal(/setTab\('groups'\)/.test(app), false);
-  assert.equal(/setTab\('finance'\)/.test(app), false);
-  assert.match(app, /setTab\('parent-reports'\)/);
-  assert.match(app, /setTab\('pricing'\)/);
+test('pass37: كل زرار تنقل في المنصة بيوصل لصفحة ليها رسم فعلي', () => {
+  const operations = ['groups', 'finance', 'notifications', 'certificates'];
+  const workspace = ['studio', 'assignment-studio', 'question-bank', 'attendance', 'my-assignments', 'exams', 'resources', 'reports', 'parent'];
+  const ids = new Set([...app.matchAll(/setTab\('([a-z0-9-]+)'\)/g)].map((m) => m[1]));
+  const rendered = new Set([...app.matchAll(/tab==='([a-z0-9-]+)'/g)].map((m) => m[1]));
+  const dead = [...ids].filter((id) => !rendered.has(id) && !workspace.includes(id) && !operations.includes(id));
+  assert.deepEqual(dead, []);
+  assert.match(app, /\['groups','finance','notifications','certificates'\]\.includes\(tab\)/);
 });
 
 test('pass37: صور الأبطال بقت WebP ومفيش JPG متبقّي', () => {
@@ -50,5 +53,5 @@ test('pass37: الحالة الفاضية للطالب فيها بدائل مف�
   assert.match(app, /student-empty-art/);
   assert.match(app, /🎯 تدريبات سريعة/);
   assert.match(styles, /\.student-empty-actions button\{/);
-  assert.match(sw, /adel-academy-shell-v71/);
+  assert.match(sw, /adel-academy-shell-v72/);
 });
