@@ -3336,4 +3336,24 @@ html[data-visual-style="comic"] .course-card:hover{transform:translateY(-4px) ro
 @keyframes chibiFloat{0%{transform:translateY(0) rotate(-1deg)}100%{transform:translateY(-4px) rotate(1deg)}}
 .course-create-next{display:block;padding:8px 10px;border:1px dashed #c9a85d;border-radius:9px;background:#fff8e8;color:#6b4d16;font-size:10px;line-height:1.7}
 @media(prefers-reduced-motion:reduce){.chibi-hero-avatar,.spider-cheer{animation:none!important}}
+
+/* Mobile-first sizing for artwork and compact admin navigation */
+@media(max-width:600px){
+ .auth-academy-art{width:min(52vw,170px);margin:0 auto 12px 0;transform:rotate(-2deg)}
+ .auth-academy-art img{max-height:170px;object-fit:contain}
+ .public-brain-visual{min-height:130px}
+ .public-brain-visual img{width:min(68vw,210px);max-height:145px}
+ .english-man-hero{min-height:380px;border-radius:20px}
+ .english-man-art{object-position:68% center}
+ .english-man-copy{padding:22px 16px 70px}
+ .english-man-copy h1{font-size:clamp(28px,9vw,40px)!important}
+ .english-man-copy h2{font-size:16px}
+ .english-man-welcome{font-size:10px}
+ .chibi-hero-avatar{width:48px;height:48px;border-radius:13px}
+ .hero-avatar.chibi-hero-avatar{width:56px;height:56px}
+ .skill-hero-selector-grid .chibi-hero-avatar{width:38px;height:38px}
+ .skill-hero-selector-grid>button{padding:7px;gap:5px}
+ .skill-hero-copy b{font-size:11px}
+ .skill-hero-copy small{font-size:7px}
+}
 @media(prefers-reduced-motion:reduce){.public-feature-card{animation:none!important}.public-feature-art,.public-feature-art i{animation:none!important}.public-feature-card{transition:none}}

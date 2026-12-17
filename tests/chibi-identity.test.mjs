@@ -38,6 +38,12 @@ test('Spider-Man cheer is interactive and Joker cycles through 300 messages', ()
   assert.match(app, /setJokerQuoteIndex\(v=>\(v\+1\)%jokerQuotes\.length\)/);
 });
 
+test('mobile artwork is smaller and advanced admin sections stay hidden by default', () => {
+  assert.match(app, /'question-bank','assignment-studio','account-requests'/);
+  assert.match(styles, /@media\(max-width:600px\)\{\s*\.auth-academy-art\{width:min\(52vw,170px\)/);
+  assert.match(styles, /\.english-man-hero\{min-height:380px/);
+});
+
 test('Superman cape shrinks when closed and course creation continues into content studio', () => {
   assert.match(styles, /cape-closed \.superman-hero-art\{transform:translateY\(-2px\) scale\(\.65\)/);
   assert.match(app, /setTab\('studio'\);setMessage\('تم إنشاء الكورس كمسودة\. كمل الآن الوحدات والفيديو وملفات PDF والمرفقات والواجبات والامتحانات ونماذج الإجابة\.'\)/);
