@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { retrieveKnowledge, withKnowledge } from '../lib/knowledgeBase';
 import type { FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Activity, Award, BookOpen, Bot, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, GraduationCap, Lightbulb, Play, Rocket, Send, ShieldCheck, Sparkles, Target, Trophy, Users, WandSparkles, Zap } from 'lucide-react';
@@ -82,6 +83,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
   const [busy, setBusy] = useState(false);
   const [saveNote, setSaveNote] = useState('');
   const [aiNotice, setAiNotice] = useState('');
+  const [knowledgeNote, setKnowledgeNote] = useState('');
   const [healthBusy, setHealthBusy] = useState(false);
   const [health, setHealth] = useState<AiHealth | null>(null);
   const [queue, setQueue] = useState<any[]>([]);
@@ -146,10 +148,25 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       setChatMessages([...next, { role: 'model', source: 'local', text: `${fallback.title}\n${fallback.output}\n\n(جاوبتك من أدوات الأكاديمية المحلية.)${why}` }]);
     };
     try {
+      let augmented = message;
+      try {
+        const knowledge = await supabase.from('academy_knowledge').select('id,title,content').limit(200);
+        if (!knowledge.error) {
+          const chunks = retrieveKnowledge((knowledge.data || []) as any[], message, 3);
+          if (chunks.length) {
+            augmented = withKnowledge(message, chunks);
+            setKnowledgeNote(`📗 استخدمت ${chunks.length} جزء من شرح المستر في الإجابة.`);
+          } else {
+            setKnowledgeNote('');
+          }
+        }
+      } catch {
+        /* لو المكتبة مش متاحة نكمل عادي */
+      }
       const response = await supabase.functions.invoke('academy-ai-chat', {
         body: {
           agentId: 'student',
-          message,
+          message: augmented.slice(0, 11000),
           history: chatMessages.slice(-8).map(({ role, text }) => ({ role, text })),
           pageKey: 'ai-team',
           grade,
@@ -188,6 +205,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       </div>
       <div className="abbady-bot-prompts"><button type="button" onClick={() => setChatInput('بسّط لي الدرس التالي: ')}>تبسيط درس</button><button type="button" onClick={() => setChatInput('اعمل لي خطة لمّ التراكم لهذا الأسبوع')}>لمّ التراكم</button><button type="button" onClick={() => setChatInput('رتب لي مهامي:\nمراجعة القواعد\nواجب الإنجليزي\nحفظ 10 كلمات')}>ترتيب المهام</button></div>
       {aiNotice && <p className="abbady-bot-notice" role="status">⚠️ {aiNotice}</p>}
+      {knowledgeNote && <p className="abbady-bot-knowledge" role="status">{knowledgeNote}</p>}
       <form onSubmit={askAbbadyBot} className="abbady-bot-form"><label>سؤالك أو محتوى الدرس<textarea rows={4} maxLength={4000} value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="اكتب سؤالك أو الصق الجزء اللي محتاج تفهمه…" required /></label><button className="primary" disabled={chatBusy || !chatInput.trim()}><Send size={16} />{chatBusy ? 'جارٍ الإجابة…' : 'إرسال للعبادي بوت'}</button></form>
       
     </section>

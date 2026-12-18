@@ -6605,3 +6605,118 @@ button,input,select,textarea{font-family:inherit}
 .app[data-theme="dark"] .hw-answer-key textarea,.app[data-theme="dark"] .hw-edit-prompt{background:#0f2035;border-color:#243a56;color:#eaf3ff}
 .app[data-theme="dark"] .hw-edit-answer{background:#0d2622;border-color:#1d4a44;color:#8fe3da}
 @media(max-width:560px){.hw-sources button,.hw-types button{flex:1 1 44%;justify-content:center}}
+
+/* ══ PASS 46 · أغلفة كوميكس متحركة + استوديو الأغلفة + عقل الأكاديمية + الالتحاق ══ */
+.cca .cca-lines{animation:ccaDrift 14s linear infinite}
+.cca .cca-float{animation:ccaFloat 5.6s ease-in-out infinite;transform-origin:center}
+.cca .cca-float-rev{animation:ccaFloatRev 6.4s ease-in-out infinite;transform-origin:center}
+.cca .cca-bolt{animation:ccaBolt 1.9s steps(2,end) infinite;filter:drop-shadow(0 0 6px rgba(255,209,102,.85))}
+.cca .cca-burst{animation:ccaBurst 4.2s ease-in-out infinite;transform-origin:160px 92px}
+.cca .cca-burst-text{animation:ccaBurst 4.2s ease-in-out infinite;transform-origin:160px 82px}
+.cca .cca-glow{animation:ccaGlow 6s ease-in-out infinite}
+.cca .cca-panel{animation:ccaPanelIn 5.4s ease-in-out infinite}
+.cca .cca-spark circle{animation:ccaTwinkle 2.8s ease-in-out infinite}
+.cca .cca-spark circle:nth-child(2){animation-delay:.6s}
+.cca .cca-spark circle:nth-child(3){animation-delay:1.1s}
+.cca .cca-spark circle:nth-child(4){animation-delay:1.7s}
+.cca .cca-lettering{animation:ccaLetter 7s ease-in-out infinite;transform-origin:160px 20px}
+.cca-emblem{animation:heroFloat 5.2s ease-in-out infinite,ccaPulse 3.4s ease-in-out infinite}
+@keyframes ccaDrift{from{transform:translateY(0)}50%{transform:translateY(-4px)}to{transform:translateY(0)}}
+@keyframes ccaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes ccaFloatRev{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes ccaBolt{0%,100%{opacity:.35}40%{opacity:1}60%{opacity:.7}}
+@keyframes ccaBurst{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes ccaGlow{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes ccaPanelIn{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes ccaTwinkle{0%,100%{opacity:.4;r:2}50%{opacity:1;r:4}}
+@keyframes ccaLetter{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-2deg) translateY(-1px)}}
+@keyframes ccaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.cca *,.cca-emblem{animation:none!important}}
+
+/* استوديو الأغلفة */
+.cover-studio{display:grid;gap:14px}
+.cs-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(120deg,#0e6f6a,#06373c);color:#eafcff;border-radius:20px;padding:18px 20px}
+.cs-hero h2{margin:4px 0 6px;font-size:20px;display:flex;align-items:center;gap:8px}
+.cs-hero p{margin:0;font-size:12.5px;line-height:1.9;color:#c8f2ef;max-width:720px}
+.cs-hero .eyebrow{color:#ffd166;font-size:10.5px;letter-spacing:1.4px}
+.cs-hero-emoji{font-size:44px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.cs-picker{display:flex;gap:9px;flex-wrap:wrap;align-items:end;background:#fff;border:1px solid #e3eef4;border-radius:16px;padding:14px}
+.cs-picker label{display:grid;gap:6px;font-size:11.5px;font-weight:800;color:#456079;flex:1 1 240px}
+.cs-picker select,.cs-controls input{border:1px solid #d6e4ef;border-radius:11px;padding:9px 12px;font-size:13px;font-family:inherit;color:#0b1e3a;background:#fff}
+.cs-picker button{display:inline-flex;align-items:center;gap:7px;border:1px solid #d6e4ef;background:#fff;color:#28486b;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer}
+.cs-picker button.primary{background:#0f7d74;border-color:#0f7d74;color:#fff}
+.cs-picker button:disabled{opacity:.55;cursor:not-allowed}
+.cs-body{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:14px;align-items:start}
+.cs-preview{display:grid;gap:8px;background:#fff;border:1px solid #e3eef4;border-radius:18px;padding:12px}
+.cs-preview .course-cover-art{min-height:190px;border-radius:14px}
+.cs-preview small{font-size:11px;color:#6b8299;text-align:center}
+.cs-controls{display:grid;gap:12px;background:#fff;border:1px solid #e3eef4;border-radius:18px;padding:14px}
+.cs-group{display:grid;gap:7px}
+.cs-group b{font-size:11.5px;color:#456079}
+.cs-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cs-chips button{border:1px solid #d6e4ef;background:#fff;color:#28486b;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+.cs-chips button.active{background:#0f7d74;border-color:#0f7d74;color:#fff}
+.cs-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.cs-swatches button{width:34px;height:34px;border-radius:11px;border:2px solid transparent;cursor:pointer;box-shadow:0 4px 10px -6px rgba(0,0,0,.6)}
+.cs-swatches button.active{border-color:#0b1e3a;transform:scale(1.06)}
+.cs-controls label{display:grid;gap:5px;font-size:11.5px;font-weight:800;color:#456079}
+.cs-two{display:grid;grid-template-columns:1fr 1fr 72px;gap:8px}
+.cs-note,.cs-empty{margin:0;background:#eefaf8;border:1px solid #cdeee9;color:#0b6f67;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700}
+
+/* عقل الأكاديمية */
+.knowledge-lab{display:grid;gap:14px}
+.kl-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(120deg,#123a5f,#071426);color:#eaf3ff;border-radius:20px;padding:18px 20px}
+.kl-hero h2{margin:4px 0 6px;font-size:20px;display:flex;align-items:center;gap:8px}
+.kl-hero p{margin:0;font-size:12.5px;line-height:1.9;color:#c6dcf2;max-width:760px}
+.kl-hero .eyebrow{color:#ffd166;font-size:10.5px;letter-spacing:1.4px}
+.kl-stats{display:flex;gap:14px;align-items:baseline;text-align:center}
+.kl-stats b{font-size:22px;color:#ffd166}
+.kl-stats small{font-size:10.5px;color:#b9d3ea}
+.kl-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(260px,1fr);gap:14px;align-items:start}
+.kl-form,.kl-list{display:grid;gap:11px;background:#fff;border:1px solid #e3eef4;border-radius:18px;padding:14px}
+.kl-form label{display:grid;gap:6px;font-size:11.5px;font-weight:800;color:#456079}
+.kl-form input,.kl-form select,.kl-form textarea,.kl-list-head input{border:1px solid #d6e4ef;border-radius:11px;padding:9px 12px;font-size:13px;font-family:inherit;color:#0b1e3a;background:#fff;line-height:1.9}
+.kl-form textarea{resize:vertical}
+.kl-kinds{display:flex;gap:7px;flex-wrap:wrap}
+.kl-kinds button{border:1px solid #d6e4ef;background:#fff;color:#28486b;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+.kl-kinds button.active{background:#123a5f;border-color:#123a5f;color:#fff}
+.kl-upload{cursor:pointer}
+.kl-upload span{display:flex;align-items:center;gap:8px;justify-content:center;border:1.5px dashed #b9d7e8;border-radius:13px;padding:14px;font-size:12.5px;font-weight:800;color:#0f7d74;background:#f4fbfa;transition:background .2s ease}
+.kl-upload span:hover{background:#e8f7f4}
+.kl-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kl-actions button{display:inline-flex;align-items:center;gap:7px;border:1px solid #123a5f;background:#123a5f;color:#fff;border-radius:11px;padding:10px 14px;font-size:12.5px;font-weight:800;cursor:pointer}
+.kl-actions button:disabled{opacity:.6;cursor:not-allowed}
+.kl-actions small{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#6b8299}
+.kl-note{margin:0;background:#eefaf8;border:1px solid #cdeee9;color:#0b6f67;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:700}
+.kl-list-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.kl-list-head b{font-size:13px;color:#123a5f}
+.kl-list-head input{flex:1 1 150px;font-size:12px}
+.kl-row{border:1px solid #eaf2f8;border-radius:12px;padding:10px 12px;display:grid;gap:5px;background:#fbfdff}
+.kl-row header{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.kl-row header b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#123a5f}
+.kl-row header button{border:none;background:transparent;color:#c2410c;cursor:pointer;padding:4px;border-radius:8px}
+.kl-row header button:hover{background:#fee9e1}
+.kl-row p{margin:0;font-size:11.5px;color:#5b7386;line-height:1.8}
+.kl-row small{font-size:10.5px;color:#8aa3b6}
+.kl-empty{display:flex;align-items:center;gap:8px;font-size:12px;color:#7b93a6;margin:0}
+.abbady-bot-knowledge{margin:0;font-size:11.5px;font-weight:800;color:#0b6f67;background:#eefaf8;border:1px solid #cdeee9;border-radius:10px;padding:7px 10px}
+
+/* الالتحاق بالكورس */
+.enroll-modal{max-width:420px;display:grid;gap:10px;text-align:start}
+.enroll-cover .course-cover-art{min-height:150px;border-radius:14px;overflow:hidden}
+.enroll-modal h3{margin:0;font-size:18px;color:#0b1e3a}
+.enroll-modal p{margin:0;font-size:12.5px;color:#5b7386;line-height:1.9}
+.enroll-price{background:#fff7e6;border:1px solid #f3dda5;border-radius:11px;padding:9px 11px;color:#8a5a00!important;font-weight:800}
+.enroll-free{background:#eefaf8;border:1px solid #cdeee9;border-radius:11px;padding:9px 11px;color:#0b6f67!important;font-weight:800}
+.enroll-cta{width:100%;justify-content:center;font-size:14px;padding:13px}
+.enroll-hint{font-size:11px;color:#8aa3b6}
+.app[data-theme="dark"] .cs-picker,.app[data-theme="dark"] .cs-preview,.app[data-theme="dark"] .cs-controls,.app[data-theme="dark"] .kl-form,.app[data-theme="dark"] .kl-list{background:#0f2035;border-color:#243a56;color:#eaf3ff}
+.app[data-theme="dark"] .cs-picker select,.app[data-theme="dark"] .cs-controls input,.app[data-theme="dark"] .kl-form input,.app[data-theme="dark"] .kl-form select,.app[data-theme="dark"] .kl-form textarea,.app[data-theme="dark"] .kl-list-head input{background:#0d1c2e;border-color:#23374f;color:#eaf3ff}
+.app[data-theme="dark"] .kl-row{background:#0d1c2e;border-color:#23374f}
+.app[data-theme="dark"] .kl-row header b{color:#cddff2}
+.app[data-theme="dark"] .kl-row p{color:#a9c4dd}
+.app[data-theme="dark"] .cs-chips button,.app[data-theme="dark"] .kl-kinds button{background:#0d1c2e;border-color:#23374f;color:#a9c4dd}
+.app[data-theme="dark"] .cs-chips button.active,.app[data-theme="dark"] .kl-kinds button.active{background:#12706a;border-color:#16807a;color:#eaf3ff}
+.app[data-theme="dark"] .enroll-modal{background:#0f2035;color:#eaf3ff}
+.app[data-theme="dark"] .enroll-modal h3{color:#eaf3ff}
+@media(max-width:900px){.cs-body,.kl-grid{grid-template-columns:1fr}.cs-two{grid-template-columns:1fr 1fr}.kl-hero,.cs-hero{flex-direction:column;align-items:flex-start}}

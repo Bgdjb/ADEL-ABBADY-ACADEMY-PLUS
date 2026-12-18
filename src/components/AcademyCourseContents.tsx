@@ -24,7 +24,7 @@ type Unit = { id: string; course_id: string; title: string };
 type Assignment = { id: string; course_id: string; title: string; due_at?: string | null; max_score?: number | null };
 type Resource = { id: string; course_id: string; title: string; resource_type?: string | null; external_url?: string | null; storage_path?: string | null };
 
-const COURSE_COLUMNS = 'id,title,grade_level,published,description,price_egp,sale_price_egp,created_at';
+const COURSE_COLUMNS = 'id,title,grade_level,published,description,price_egp,sale_price_egp,cover_spec,created_at';
 
 const KIND_LABEL: Record<string, string> = { video: 'فيديو', pdf: 'PDF', audio: 'صوت', image: 'صورة', document: 'مستند', link: 'رابط' };
 
@@ -63,7 +63,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
       let list = (courseResult.data || []) as Course[];
       // الكورس اللي الطالب داس عليه لازم يفتح: لو مش ظاهر في القائمة (مسودة أو محتاج صلاحية) بنجيبه لوحده
       if (focusCourseId && !list.some((row) => row.id === focusCourseId)) {
-        const single = await supabase.from('courses').select('id,title,grade_level,published,description,price_egp,sale_price_egp').eq('id', focusCourseId).maybeSingle();
+        const single = await supabase.from('courses').select('id,title,grade_level,published,description,price_egp,sale_price_egp,cover_spec').eq('id', focusCourseId).maybeSingle();
         if (single.data) {
           list = [single.data as Course, ...list];
           setNote('ℹ️ الكورس ده لسه مش منشور للطلاب — إنت شايفه لأنك صاحب الصلاحية.');

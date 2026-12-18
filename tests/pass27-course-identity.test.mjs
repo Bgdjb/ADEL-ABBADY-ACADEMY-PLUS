@@ -23,7 +23,7 @@ test('pass27: every course gets its own image and identity', () => {
 });
 
 test('pass27: clicking a course actually opens it', () => {
-  assert.match(app, /function openCourse\(id:string\)\{setCourseFocus\(id\);setTab\('course-contents'\)/);
+  assert.match(app, /function openCourse\(id:string\)\{[\s\S]{0,320}?setTab\('course-contents'\)/);
   assert.match(app, /onClick=\{\(\)=>openCourse\(c.id\)\}/);
   assert.match(app, /focusCourseId=\{courseFocus\}/);
   assert.match(contents, /focusCourseId\?: string \| null/);

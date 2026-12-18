@@ -22,8 +22,8 @@ test('pass36: تتبّع تقدّم الطالب في فيديوهات الكو�
 });
 
 test('pass36: رسومات أغنى على غلاف كل كورس', () => {
-  assert.match(cover, /function decorFor\(identity: CourseIdentity\)/);
-  assert.match(cover, /sparkle\(44, 40, 9\)/);
-  assert.match(cover, /decorFor\(identity\)/);
-  assert.match(sw, /adel-academy-shell-v80/);
+  assert.match(cover, /comicSpecFor/);
+  assert.match(cover, /cca-halftone/);
+  assert.match(cover, /ActionLettering/);
+  assert.match(sw, /adel-academy-shell-v81/);
 });
