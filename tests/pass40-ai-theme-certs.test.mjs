@@ -11,13 +11,14 @@ const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 test('pass40: المساعد الذكي بيجرّب أكتر من موديل وبيقول سبب الرفض الحقيقي', () => {
-  assert.match(ai, /function modelCandidates/);
+  assert.match(ai, /const preferredModels = \(\) =>/);
   assert.match(ai, /"gemini-2\.5-flash"/);
-  assert.match(ai, /"gemini-2\.0\-flash"/);
-  assert.match(ai, /function explain\(status: number, providerMessage: string\)/);
+  assert.match(ai, /"gemini-2\.0-flash"/);
+  assert.match(ai, /async function availableModels\(key: string\)/);
+  assert.match(ai, /const explain = \(status: number, raw: string\)/);
   assert.match(ai, /api key not valid/);
-  assert.match(ai, /response\.status === 404 \|\| response\.status === 400/);
-  assert.match(ai, /diagnostics: \{ keyPresent: true, keyLength: apiKey\.length/);
+  assert.match(ai, /if \(response\.status === 404\) continue;/);
+  assert.match(ai, /diagnostics: \{ keyPresent: true, keyLength: key\.length/);
   // الواجهة بتقرأ سبب الرفض من جسم الرد
   assert.match(studio, /context\.clone\(\)\.json\(\)/);
   assert.match(studio, /diagnostics\?\.attempts/);
@@ -47,5 +48,5 @@ test('pass40: شهادات بهوية الأكاديمية و٣ أشكال', () 
   assert.match(styles, /\.cert-sheet\.cert-style-gold\{/);
   assert.match(styles, /\.cert-sheet\.cert-style-comic\{/);
   assert.match(styles, /\.cert-seal\{/);
-  assert.match(sw, /adel-academy-shell-v76/);
+  assert.match(sw, /adel-academy-shell-v77/);
 });

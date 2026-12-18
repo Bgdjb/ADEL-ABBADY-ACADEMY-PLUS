@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { Activity, Award, BookOpen, Bot, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, GraduationCap, Lightbulb, Play, Rocket, Send, ShieldCheck, Sparkles, Target, Trophy, Users, WandSparkles, Zap } from 'lucide-react';
 import { ChibiHeroIcon, chibiHeroIndexes } from './ChibiHero';
 import { cumulativePlan, dailyImprovement, essayFeedback, extractKeyPoints, generatePractice, gradeAnswer, prioritizeTasks, simplifyText } from '../lib/academyAutomation';
+import { aiHealthSummary, checkAiHealth, type AiHealth } from '../lib/aiHealth';
 
 type Props = { supabase: SupabaseClient; userId: string; role?: 'admin'|'teacher'|'student'; onError: (message:string)=>void; onMessage: (message:string)=>void };
 type Agent = { id: string; name: string; detail: string; action: 'simplify-teacher'|'simplify-student'|'questions'|'grade'|'essay'|'extract'|'prioritize'|'cumulative' };
@@ -81,6 +82,8 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
   const [busy, setBusy] = useState(false);
   const [saveNote, setSaveNote] = useState('');
   const [aiNotice, setAiNotice] = useState('');
+  const [healthBusy, setHealthBusy] = useState(false);
+  const [health, setHealth] = useState<AiHealth | null>(null);
   const [queue, setQueue] = useState<any[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -136,10 +139,11 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
     setChatMessages(next);
     setChatInput('');
     setChatBusy(true);
-    const useLocalFallback = () => {
+    const useLocalFallback = (reason: string) => {
       const fallback = localBotAnswerSafe(message, grade, generationSeed);
       setGenerationSeed(value => value + 1);
-      setChatMessages([...next, { role: 'model', source: 'local', text: `${fallback.title}\n${fallback.output}\n\nالرد التوليدي غير متاح الآن، لذلك استخدمت أدوات الأكاديمية المحلية.` }]);
+      const why = reason ? `\n\nالسبب: ${reason}` : '';
+      setChatMessages([...next, { role: 'model', source: 'local', text: `${fallback.title}\n${fallback.output}\n\n(جاوبتك من أدوات الأكاديمية المحلية.)${why}` }]);
     };
     try {
       const response = await supabase.functions.invoke('academy-ai-chat', {
@@ -156,19 +160,27 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       if(!payload&&context&&typeof context.json==='function'){try{payload=await context.clone().json()}catch{payload=null}}
       if(payload?.error) setAiNotice(String(payload.error));
       const answer = typeof payload?.answer === 'string' ? payload.answer.trim() : '';
-      if (!response.error && answer) setChatMessages([...next, { role: 'model', source: 'ai', text: answer }]);
-      else useLocalFallback();
-    } catch {
-      useLocalFallback();
+      if (!response.error && answer) { setAiNotice(''); setChatMessages([...next, { role: 'model', source: 'ai', text: answer }]); }
+      else useLocalFallback(String(payload?.error || response.error?.message || 'الخدمة ما ردّتش.'));
+    } catch (failure) {
+      useLocalFallback(failure instanceof Error ? failure.message : 'تعذر الاتصال بالخدمة.');
     } finally {
       setChatBusy(false);
     }
   }
 
+  async function runHealth() {
+    setHealthBusy(true);
+    const report = await checkAiHealth();
+    setHealth(report);
+    setAiNotice(aiHealthSummary(report));
+    setHealthBusy(false);
+  }
+
   return <section className="automation-center" dir="rtl">
     <header className="automation-hero"><div><span className="eyebrow">EL ABBADY BOT</span><h2><Bot size={24} /> العبادي بوت</h2><p>مساعد الطالب للشرح والتبسيط ولمّ التراكم وتوليد التدريبات وترتيب المهام من مكان واحد. راجع الإجابات التعليمية مع مدرسك.</p></div><WandSparkles size={42} /></header>
     <section className="abbady-bot-chat" aria-label="محادثة العبادي بوت">
-      <div className="abbady-bot-chat-head"><div><Bot size={21} /><span><b>اسأل العبادي بوت</b><small>اكتب الدرس أو سؤالك، والمحادثة محفوظة على جهازك.</small></span></div><div className="abbady-bot-chat-actions"><label>الصف<select aria-label="المرحلة الدراسية للعبادي بوت" value={grade} onChange={(event) => setGrade(event.target.value)}>{gradeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><span className="pill">شرح · مراجعة · تدريب</span>{chatMessages.length > 0 && <button type="button" onClick={() => { setChatMessages([]); try { localStorage.removeItem('adel-bot-chat-' + userId); } catch {} }}>مسح المحادثة</button>}</div></div>
+      <div className="abbady-bot-chat-head"><div><Bot size={21} /><span><b>اسأل العبادي بوت</b><small>اكتب الدرس أو سؤالك، والمحادثة محفوظة على جهازك.</small></span></div><div className="abbady-bot-chat-actions"><label>الصف<select aria-label="المرحلة الدراسية للعبادي بوت" value={grade} onChange={(event) => setGrade(event.target.value)}>{gradeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><button type="button" onClick={() => void runHealth()} disabled={healthBusy}>{healthBusy ? 'بنفحص…' : health?.ok ? '✅ المساعد شغال' : 'فحص المساعد'}</button>{chatMessages.length > 0 && <button type="button" onClick={() => { setChatMessages([]); try { localStorage.removeItem('adel-bot-chat-' + userId); } catch {} }}>مسح المحادثة</button>}</div></div>
       <div className="abbady-bot-messages" aria-live="polite">
         {!chatMessages.length && <div className="abbady-bot-welcome"><b>أنا جاهز أساعدك خطوة بخطوة.</b><p>مثال: «بسّط لي قاعدة Present Perfect» أو «اعمل لي خطة لمّ التراكم».</p></div>}
         {chatMessages.map((message, index) => <article className={'abbady-bot-message ' + message.role} key={`${message.role}-${index}`}><b>{message.role === 'user' ? 'أنت' : message.source === 'ai' ? 'العبادي بوت · ذكاء اصطناعي' : 'العبادي بوت · مساعدة محلية'}</b><p dir="auto">{message.text}</p></article>)}
@@ -177,7 +189,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       <div className="abbady-bot-prompts"><button type="button" onClick={() => setChatInput('بسّط لي الدرس التالي: ')}>تبسيط درس</button><button type="button" onClick={() => setChatInput('اعمل لي خطة لمّ التراكم لهذا الأسبوع')}>لمّ التراكم</button><button type="button" onClick={() => setChatInput('رتب لي مهامي:\nمراجعة القواعد\nواجب الإنجليزي\nحفظ 10 كلمات')}>ترتيب المهام</button></div>
       {aiNotice && <p className="abbady-bot-notice" role="status">⚠️ {aiNotice}</p>}
       <form onSubmit={askAbbadyBot} className="abbady-bot-form"><label>سؤالك أو محتوى الدرس<textarea rows={4} maxLength={4000} value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="اكتب سؤالك أو الصق الجزء اللي محتاج تفهمه…" required /></label><button className="primary" disabled={chatBusy || !chatInput.trim()}><Send size={16} />{chatBusy ? 'جارٍ الإجابة…' : 'إرسال للعبادي بوت'}</button></form>
-      <small className="automation-local-note"><ShieldCheck size={14} /> مفتاح الذكاء الاصطناعي مركزي من إدارة الأكاديمية وليس مطلوبًا من أي طالب. عند عدم إعداده يستخدم البوت أدوات محلية ويوضح ذلك بجوار الإجابة.</small>
+      
     </section>
     <div className="automation-agents" role="list" aria-label="اختار أداة من أدوات العبادي بوت">{agents.map((agent) => <button type="button" key={agent.id} className={selected === agent.id ? 'active' : ''} onClick={() => { setSelected(agent.id); setResult(null); }}><Bot size={15} /><span>{agent.name}</span></button>)}</div>
     <div className="automation-workspace">
@@ -185,7 +197,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       <label>المرحلة الدراسية<select value={grade} onChange={(event) => setGrade(event.target.value)}>{gradeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label>المحتوى أو المهمة<textarea rows={6} value={input} onChange={(event) => setInput(event.target.value)} placeholder={active.action === 'grade' ? 'إجابة الطالب ||| الإجابة النموذجية' : active.action === 'prioritize' ? 'كل مهمة في سطر: امتحان، واجب، مراجعة، كلمات...' : 'اكتب درسًا أو نصًا أو مهامًا لبدء المساعدة...'} /></label>
       <button className="primary" disabled={busy || (active.id !== 'daily-improver' && !input.trim() && active.action !== 'cumulative')} onClick={() => void run()}><Play size={16} /> {busy ? 'جارٍ التنفيذ...' : active.id === 'daily-improver' ? 'تشغيل التحسين اليومي' : 'تنفيذ المهمة'}</button>
-      <small className="automation-local-note"><ShieldCheck size={14} /> محرك إرشادي محلي يعمل بدون مفتاح خارجي. كل تشغيل يولد مجموعة أسئلة جديدة؛ راجعها قبل استخدامها مع الطلاب.</small>
+      <small className="automation-local-note"><ShieldCheck size={14} /> راجع الأسئلة قبل استخدامها مع الطلاب.</small>
     </div>
     {result && <div className="automation-result" role="status"><h3>{result.title}</h3><pre>{result.output}</pre>{saveNote && <small>{saveNote}</small>}</div>}
     {queue.length > 0 && <div className="automation-queue"><h3>آخر المهام</h3>{queue.map((item) => <div key={item.id}><b>{item.agent_name}</b><small>{item.task_title}</small></div>)}</div>}
