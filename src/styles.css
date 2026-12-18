@@ -6584,3 +6584,24 @@ button,input,select,textarea{font-family:inherit}
 .app[data-theme="dark"] .cw-identity .ws-action,.app[data-theme="dark"] .cw-lock-row,.app[data-theme="dark"] .cw-question-edit li,.app[data-theme="dark"] .cw-question-edit textarea,.app[data-theme="dark"] .cw-question-answer input{background:#0f2035;border-color:#243a56;color:#eaf3ff}
 .app[data-theme="dark"] .cw-ideas button{background:#0d1c2e;border-color:#23374f;color:#a9c4dd}
 .app[data-theme="dark"] .cw-locks{background:#0d1c2e;border-color:#23374f}
+
+/* ══ PASS 45 · واجبات وأسئلة إضافية ══ */
+.hw-studio .study-input select{border:1px solid #d6e4ef;border-radius:11px;padding:10px 12px;font-size:13px;font-family:inherit;color:#0b1e3a;background:#fff;line-height:1.8}
+.hw-sources,.hw-types{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.hw-sources button,.hw-types button{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6e4ef;background:#fff;color:#28486b;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .15s ease,background .15s ease}
+.hw-sources button:hover,.hw-types button:hover{transform:translateY(-1px)}
+.hw-sources button.active{background:#0f7d74;border-color:#0f7d74;color:#fff;box-shadow:0 10px 20px -12px rgba(15,125,116,.95)}
+.hw-types button.active{background:#f6c453;border-color:#e3ad2f;color:#3b2a06}
+.hw-answer-key{grid-column:1/-1;display:grid;gap:12px;background:#fffdf4;border:1px solid #f2e3b6;border-radius:16px;padding:14px}
+.hw-answer-key label{display:grid;gap:6px;font-size:11.5px;font-weight:800;color:#6b5620}
+.hw-answer-key textarea{border:1px solid #e6d8ad;border-radius:11px;padding:10px 12px;font-size:13px;font-family:inherit;color:#3b2a06;background:#fff;line-height:1.9;resize:vertical}
+.hw-edit-prompt,.hw-edit-answer{width:100%;box-sizing:border-box;border:1px dashed #cfe0ec;border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13px;line-height:1.9;color:#0b1e3a;background:#fbfdff;resize:vertical}
+.hw-edit-answer{margin-top:8px;border-style:solid;font-weight:800;color:#0b6f67;background:#f4fbfa}
+.hw-edit-prompt:focus,.hw-edit-answer:focus{outline:2px solid #9fd8d2;outline-offset:1px}
+.app[data-theme="dark"] .hw-studio .study-input select,.app[data-theme="dark"] .hw-sources button,.app[data-theme="dark"] .hw-types button{background:#0d1c2e;border-color:#23374f;color:#a9c4dd}
+.app[data-theme="dark"] .hw-sources button.active{background:#12706a;border-color:#16807a;color:#eaf3ff}
+.app[data-theme="dark"] .hw-answer-key{background:#181a12;border-color:#3a3418}
+.app[data-theme="dark"] .hw-answer-key label{color:#d8c68c}
+.app[data-theme="dark"] .hw-answer-key textarea,.app[data-theme="dark"] .hw-edit-prompt{background:#0f2035;border-color:#243a56;color:#eaf3ff}
+.app[data-theme="dark"] .hw-edit-answer{background:#0d2622;border-color:#1d4a44;color:#8fe3da}
+@media(max-width:560px){.hw-sources button,.hw-types button{flex:1 1 44%;justify-content:center}}

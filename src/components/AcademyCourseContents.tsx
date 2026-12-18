@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { gateStateFor, pathStateFor, recordGate, sortCoursesForPath } from '../lib/courseGate';
-import { coursePercent, isLessonWatched, markLessonWatched } from '../lib/courseProgress';
+import { coursePercent, isLessonWatched, markLessonWatched, watchedCount } from '../lib/courseProgress';
 import { addXp } from '../lib/studentXp';
 import AcademyImageText from './AcademyImageText';
 import { identityFor } from '../lib/courseIdentity';
@@ -278,11 +278,26 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   // كل كورس منفصل: بنحسب حالة القفل لكل كورس حسب اللي قبله في الترتيب
   const gates = useMemo(() => {
     const map = new Map<string, ReturnType<typeof gateStateFor>>();
+    // القفل بيتحدد على محتوى الكورس الفعلي: فيديوهات + واجب + امتحان (لو موجودين)
+    const requirements: Record<string, { videos: number; assignments: number; exams: number }> = {};
+    const progress: Record<string, { watched: number }> = {};
+    pathCourses.forEach((item) => {
+      const unitIds = new Set(units.filter((unit) => unit.course_id === item.id).map((unit) => unit.id));
+      requirements[item.id] = {
+        videos: lessons.filter((lesson) => unitIds.has(lesson.unit_id)).length,
+        assignments: assignments.filter((row) => row.course_id === item.id).length,
+        exams: questions.filter((row) => row.course_id === item.id).length,
+      };
+      progress[item.id] = { watched: watchedCount(item.id) };
+    });
     pathCourses.forEach((item, index) => {
-      map.set(item.id, gateStateFor(item.id, pathCourses.slice(0, index).map((row) => row.id)));
+      map.set(
+        item.id,
+        gateStateFor(item.id, pathCourses.slice(0, index).map((row) => row.id), requirements[item.id], progress[item.id], { requirements, progress }),
+      );
     });
     return map;
-  }, [pathCourses]);
+  }, [pathCourses, units, lessons, assignments, questions]);
   const currentIndex = pathCourses.findIndex((item) => item.id === courseId);
   const nextCourse = currentIndex >= 0 ? pathCourses[currentIndex + 1] || null : null;
   const nextGate = nextCourse ? gates.get(nextCourse.id) : null;

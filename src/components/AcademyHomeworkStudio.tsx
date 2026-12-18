@@ -1,0 +1,335 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import {
+  BookOpenText, CheckCircle2, Copy, FilePlus2, GraduationCap, ListChecks, Loader2, Printer,
+  RefreshCw, Save, Sparkles, Upload, WandSparkles,
+} from 'lucide-react';
+import {
+  answersToText, applyAnswerKey, generateHomework, GRADES, homeworkToText,
+  HW_DIFFICULTY, HW_SOURCES, HW_TYPES,
+  type HomeworkSource, type HwQuestion, type HwType,
+} from '../lib/homeworkStudio';
+
+type Props = {
+  supabase: SupabaseClient | null;
+  profileId?: string;
+  onMessage?: (message: string) => void;
+  onError?: (message: string) => void;
+};
+
+type CourseRow = { id: string; title: string; grade_level?: string | null };
+
+const DEFAULT_TYPES: HwType[] = ['mcq', 'spelling', 'translate_ar_en', 'fill'];
+
+/**
+ * واجبات وأسئلة إضافية 📝 — المدرس يختار المصدر (الصف / قاعدة / درس / كلمات)،
+ * النظام يولّد واجب متنوّع، والمدرس يحط نموذج الإجابة اللي هو جايبه ويحفظه.
+ */
+export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, onError }: Props) {
+  const [courses, setCourses] = useState<CourseRow[]>([]);
+  const [courseId, setCourseId] = useState('');
+  const [source, setSource] = useState<HomeworkSource>('words');
+  const [grade, setGrade] = useState('third_secondary');
+  const [topic, setTopic] = useState('');
+  const [lessonText, setLessonText] = useState('');
+  const [wordsText, setWordsText] = useState('');
+  const [types, setTypes] = useState<HwType[]>(DEFAULT_TYPES);
+  const [count, setCount] = useState(10);
+  const [difficulty, setDifficulty] = useState(2);
+  const [seed, setSeed] = useState(1);
+  const [title, setTitle] = useState('واجب إضافي');
+  const [answerKey, setAnswerKey] = useState('');
+  const [questions, setQuestions] = useState<HwQuestion[]>([]);
+  const [edits, setEdits] = useState<Record<number, { prompt?: string; answer?: string }>>({});
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    (async () => {
+      const { data } = await supabase.from('courses').select('id,title,grade_level').order('created_at', { ascending: false }).limit(200);
+      if (!alive) return;
+      const list = (data || []) as CourseRow[];
+      setCourses(list);
+      setCourseId((current) => current || list[0]?.id || '');
+      const firstGrade = list.find((row) => row.grade_level)?.grade_level;
+      if (firstGrade) setGrade(firstGrade);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [supabase]);
+
+  const finalQuestions = useMemo(
+    () => questions.map((question, index) => ({ ...question, ...(edits[index] || {}) })),
+    [questions, edits],
+  );
+
+  const toggleType = (id: HwType) => setTypes((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
+
+  const generate = useCallback((nextSeed = seed) => {
+    if (!types.length) {
+      onError?.('اختار نوع سؤال واحد على الأقل.');
+      return;
+    }
+    if (source === 'lesson' && lessonText.trim().length < 40) {
+      onError?.('الصق نص الدرس الأول (٤٠ حرف على الأقل) أو اختار مصدر تاني.');
+      return;
+    }
+    try {
+      const list = generateHomework({ source, grade, topic, lessonText, wordsText, types, count, seed: nextSeed, difficulty });
+      if (!list.length) throw new Error('مقدرتش أولّد أسئلة من المدخلات دي — جرّب كلمات أو نص أطول.');
+      setQuestions(list);
+      setEdits({});
+      setSeed(nextSeed);
+      setNote('');
+      onMessage?.(`تم توليد ${list.length} سؤال — راجعها وحط نموذج الإجابة قبل الحفظ.`);
+    } catch (error) {
+      onError?.(error instanceof Error ? error.message : 'تعذر توليد الواجب.');
+    }
+  }, [types, source, lessonText, grade, topic, wordsText, count, difficulty, seed, onMessage, onError]);
+
+  function applyKey() {
+    if (!answerKey.trim()) {
+      onError?.('اكتب نموذج الإجابة الأول — سطر لكل سؤال أو الحروف (A B C).');
+      return;
+    }
+    const next = applyAnswerKey(finalQuestions, answerKey);
+    setQuestions(next);
+    setEdits({});
+    setNote('✅ اتطبّق نموذج الإجابة اللي بعته على الأسئلة.');
+    onMessage?.('نموذج الإجابة اتطبّق.');
+  }
+
+  async function saveAsAssignment() {
+    if (!supabase || !profileId) return;
+    if (!courseId) {
+      onError?.('اختار الكورس الأول.');
+      return;
+    }
+    if (!finalQuestions.length) {
+      onError?.('ولّد الأسئلة الأول.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const { data, error } = await supabase
+        .from('assignments')
+        .insert({
+          course_id: courseId,
+          title: title.trim() || 'واجب إضافي',
+          instructions: homeworkToText(finalQuestions),
+          max_score: 100,
+          published: true,
+          created_by: profileId,
+        })
+        .select('id')
+        .single();
+      if (error || !data?.id) throw new Error(error?.message || 'تعذر حفظ الواجب.');
+      const { error: keyError } = await supabase.from('assignment_answer_keys').insert({
+        assignment_id: data.id,
+        answer_key: answersToText(finalQuestions),
+        explanation: null,
+        rubric: {},
+        updated_by: profileId,
+      });
+      if (keyError) onMessage?.('⚠️ الواجب اتحفظ، لكن نموذج الإجابة محتاج مراجعة: ' + keyError.message);
+      else onMessage?.('✅ الواجب اتحفظ مع نموذج الإجابة.');
+      setNote('✅ الواجب اتحفظ في الكورس وظهر للطلاب.');
+    } catch (error) {
+      onError?.(error instanceof Error ? error.message : 'تعذر حفظ الواجب.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveToBank() {
+    if (!supabase || !profileId || !courseId) {
+      onError?.('اختار الكورس الأول.');
+      return;
+    }
+    if (!finalQuestions.length) {
+      onError?.('ولّد الأسئلة الأول.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const rows = finalQuestions.map((question) => ({
+        course_id: courseId,
+        skill: 'english',
+        question_type: question.type === 'mcq' || question.type === 'match' ? 'mcq' : 'short_answer',
+        prompt: question.prompt,
+        options: question.options,
+        answer_key: { answer: question.answer },
+        explanation: question.hint || null,
+        difficulty: question.difficulty,
+        created_by: profileId,
+      }));
+      const { error } = await supabase.from('question_bank').insert(rows);
+      if (error) throw new Error(error.message);
+      onMessage?.(`✅ ${rows.length} سؤال دخلوا بنك الأسئلة.`);
+      setNote(`✅ ${rows.length} سؤال اتحفظوا في بنك أسئلة الكورس.`);
+    } catch (error) {
+      onError?.(error instanceof Error ? error.message : 'تعذر الحفظ في بنك الأسئلة.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyAll() {
+    try {
+      await navigator.clipboard.writeText(homeworkToText(finalQuestions));
+      onMessage?.('تم نسخ الواجب.');
+    } catch {
+      onError?.('المتصفح رفض النسخ — جرّب الطباعة.');
+    }
+  }
+
+  return (
+    <section className="study-studio hw-studio" dir="rtl">
+      <header className="study-hero">
+        <div>
+          <span className="eyebrow">EXTRA HOMEWORK · TEACHER FIRST</span>
+          <h2><FilePlus2 size={22} /> واجبات وأسئلة إضافية</h2>
+          <p>اختار المصدر (الصف · القاعدة · درس · قائمة كلمات) → النظام يولّد واجب متنوّع، وإنت تحط نموذج الإجابة اللي جايبه وتعدّل أي حاجة قبل الحفظ.</p>
+        </div>
+        <div className="study-hero-badge"><b>{count}</b><small>عدد الأسئلة</small></div>
+      </header>
+
+      <div className="study-input">
+        <label>الكورس
+          <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
+            {!courses.length && <option value="">مفيش كورسات ظاهرة</option>}
+            {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+          </select>
+        </label>
+        <label>عنوان الواجب
+          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="واجب إضافي — Unit 3" />
+        </label>
+
+        <div className="hw-sources">
+          {HW_SOURCES.map((item) => (
+            <button type="button" key={item.id} className={source === item.id ? 'active' : ''} onClick={() => setSource(item.id)} title={item.hint}>
+              {item.emoji} {item.label}
+            </button>
+          ))}
+        </div>
+
+        {source === 'grade' && (
+          <label>الصف الدراسي
+            <select value={grade} onChange={(event) => setGrade(event.target.value)}>
+              {GRADES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+        )}
+
+        {source === 'grammar' && (
+          <label className="wide">القاعدة أو الموضوع
+            <input value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="مثال: Present Perfect / Conditionals" />
+          </label>
+        )}
+
+        {source === 'lesson' && (
+          <label className="wide">نص الدرس
+            <textarea rows={5} value={lessonText} onChange={(event) => setLessonText(event.target.value)} placeholder="الصق الدرس أو الفقرة اللي عليها الأسئلة…" />
+          </label>
+        )}
+
+        <label className="wide">قائمة الكلمات (اختياري — بتقوّي أنواع Spelling والترجمة)
+          <textarea
+            rows={4}
+            value={wordsText}
+            onChange={(event) => setWordsText(event.target.value)}
+            placeholder={'سطر لكل كلمة: apple - تفاحة\nachieve = يحقق\nenvironment: البيئة'}
+          />
+        </label>
+
+        <div className="hw-types">
+          {HW_TYPES.map((item) => (
+            <button type="button" key={item.id} className={types.includes(item.id) ? 'active' : ''} onClick={() => toggleType(item.id)} title={item.hint}>
+              {item.emoji} {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="study-range">
+          عدد الأسئلة: <b>{count}</b>
+          <input type="range" min={1} max={60} value={count} onChange={(event) => setCount(Number(event.target.value))} />
+        </div>
+        <label>درجة الصعوبة
+          <select value={difficulty} onChange={(event) => setDifficulty(Number(event.target.value))}>
+            {HW_DIFFICULTY.map((step) => <option key={step.value} value={step.value}>{step.emoji} {step.label}</option>)}
+          </select>
+        </label>
+
+        <div className="study-input-actions">
+          <button type="button" className="primary" onClick={() => generate(seed)}><WandSparkles size={16} /> ولّد الواجب</button>
+          <button type="button" className="secondary" onClick={() => generate(seed + 1)}><RefreshCw size={15} /> إعادة توليد</button>
+          <button type="button" className="secondary" onClick={() => setSource('lesson')}><BookOpenText size={15} /> عندي درس</button>
+          <button type="button" className="secondary" onClick={() => setSource('grade')}><GraduationCap size={15} /> على الصف</button>
+        </div>
+      </div>
+
+      {!!finalQuestions.length && (
+        <>
+          <div className="hw-answer-key">
+            <label className="wide">نموذج الإجابة اللي إنت جايبه (سطر لكل سؤال أو A B C)
+              <textarea rows={4} value={answerKey} onChange={(event) => setAnswerKey(event.target.value)} placeholder={'1. goes\n2. has finished\n3. B'} />
+            </label>
+            <div className="study-input-actions">
+              <button type="button" className="primary" onClick={applyKey}><Upload size={15} /> طبّق نموذج الإجابة</button>
+              <button type="button" className="secondary" onClick={() => setAnswerKey(answersToText(finalQuestions))}><Sparkles size={15} /> استخرج النموذج الحالي</button>
+            </div>
+          </div>
+
+          <div className="study-input-actions">
+            <button type="button" className="primary" disabled={busy} onClick={() => void saveAsAssignment()}>
+              {busy ? <Loader2 size={16} className="img2text-spin" /> : <Save size={16} />} احفظ كواجب في الكورس
+            </button>
+            <button type="button" className="secondary" disabled={busy} onClick={() => void saveToBank()}>
+              <ListChecks size={15} /> حفظ في بنك الأسئلة
+            </button>
+            <button type="button" className="secondary" onClick={() => void copyAll()}><Copy size={15} /> نسخ</button>
+            <button type="button" className="secondary" onClick={() => window.print()}><Printer size={15} /> طباعة</button>
+          </div>
+
+          <div className="study-questions">
+            {finalQuestions.map((question, index) => (
+              <article key={question.id} className="study-question">
+                <header>
+                  <span className="study-q-index">{index + 1}</span>
+                  <span className="study-q-level">{HW_TYPES.find((item) => item.id === question.type)?.emoji} {HW_TYPES.find((item) => item.id === question.type)?.label}</span>
+                  <span className="study-q-type">{HW_DIFFICULTY.find((step) => step.value === question.difficulty)?.label}</span>
+                </header>
+                <textarea
+                  className="hw-edit-prompt"
+                  rows={2}
+                  value={question.prompt}
+                  onChange={(event) => setEdits((current) => ({ ...current, [index]: { ...current[index], prompt: event.target.value } }))}
+                />
+                {!!question.options.length && <ul className="study-q-options">{question.options.map((option, optionIndex) => <li key={optionIndex}>{'ABCD'[optionIndex] || optionIndex + 1}. {option}</li>)}</ul>}
+                <input
+                  className="hw-edit-answer"
+                  value={question.answer}
+                  onChange={(event) => setEdits((current) => ({ ...current, [index]: { ...current[index], answer: event.target.value } }))}
+                  placeholder="الإجابة"
+                />
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+
+      {note && <p className="study-ai-note"><CheckCircle2 size={14} /> {note}</p>}
+
+      {!finalQuestions.length && (
+        <div className="study-empty">
+          <ListChecks size={26} />
+          <b>ابدأ بواجب إضافي</b>
+          <p>اختار الكورس والمصدر → «ولّد الواجب». تقدر تعدّل أي سؤال أو إجابة، وتحفظ الواجب أو تحفظه في بنك الأسئلة.</p>
+        </div>
+      )}
+    </section>
+  );
+}

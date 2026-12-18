@@ -20,7 +20,7 @@ test('pass32: شريط تنظيم للطالب — كمّل من هنا + واج
   assert.match(app, /function StudentCourseStrip\(/);
   assert.match(app, /كمّل من هنا/);
   assert.match(app, /className="sc-strip"/);
-  assert.match(app, /<StudentCourseStrip courses=\{[^}]*\} assignments=\{assignments\}/);
+  assert.match(app, /<StudentCourseStrip [^>]*courses=\{[^}]*\} assignments=\{assignments\}/);
   assert.match(styles, /\.sc-strip\{/);
 });
 
@@ -45,5 +45,5 @@ test('pass32: حركة ورسومات وإيموجي في الكورسات', () 
 test('pass32: صفحة الكورس فيها رسومات متحركة والفيديو أول بلوك مميز', () => {
   assert.match(contents, /cc-hero-float/);
   assert.match(styles, /\.cc-panel-video\{/);
-  assert.match(sw, /adel-academy-shell-v79/);
+  assert.match(sw, /adel-academy-shell-v80/);
 });

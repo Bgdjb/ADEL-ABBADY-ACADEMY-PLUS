@@ -22,7 +22,7 @@ test('pass34: القفل على الكورس الجديد — ترتيب مسا�
   assert.match(gate, /export function sortCoursesForPath/);
   assert.match(gate, /export function pathStateFor/);
   assert.match(app, /import \{gateStateFor,isCoursePassed,pathStateFor\} from '\.\/lib\/courseGate'/);
-  assert.match(app, /const pathRows=pathStateFor\(courses as Course\[\]\);/);
+  assert.match(app, /pathRows=pathStateFor\(courses,(reqMap|requirements)/);
   assert.match(contents, /sortCoursesForPath\(courses\)/);
 });
 
@@ -43,5 +43,5 @@ test('pass34: حاجات تفاعلية — تعليم الفصول + ملاحظ
   assert.match(contents, /adel-course-notes-v1/);
   assert.match(contents, /addCourseNote/);
   assert.match(styles, /\.cc-notes\{/);
-  assert.match(sw, /adel-academy-shell-v79/);
+  assert.match(sw, /adel-academy-shell-v80/);
 });

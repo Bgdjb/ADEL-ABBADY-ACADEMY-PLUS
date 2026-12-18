@@ -38,7 +38,7 @@ test('pass26: courses are sequential and lock until the previous exam and assign
   assert.match(gate, /PASS_PERCENT = 60/);
   assert.match(gate, /adel-course-gate-v1/);
   assert.match(gate, /recordGate/);
-  assert.match(app, /const pathRows=pathStateFor\(courses as Course\[\]\);/);
+  assert.match(app, /pathRows=pathStateFor\(courses,(reqMap|requirements)/);
   assert.match(app, /🔒 مقفول/);
   assert.match(contents, /gateStateFor\(item.id/);
   assert.match(contents, /cc-gate/);
