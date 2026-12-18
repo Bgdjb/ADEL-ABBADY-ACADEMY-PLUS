@@ -13,17 +13,33 @@ let voicesReady = false;
 const NICE = [
   'google us english',
   'google uk english female',
+  'google uk english male',
   'microsoft aria',
+  'microsoft aria online',
   'microsoft jenny',
-  'microsoft libby',
+  'microsoft jenny online',
+  'microsoft emma',
+  'microsoft michelle',
   'microsoft sonia',
+  'microsoft libby',
+  'microsoft natasha',
+  'microsoft ryan',
+  'microsoft guy',
+  'natural',
+  'neural',
+  'premium',
+  'enhanced',
   'samantha',
+  'ava',
+  'allison',
+  'serena',
+  'daniel',
   'karen',
   'moira',
   'tessa',
-  'serena',
-  'natural',
-  'neural',
+  'nicky',
+  'aaron',
+  'arthur',
 ];
 
 function scoreVoice(voice: SpeechSynthesisVoice): number {
@@ -35,7 +51,9 @@ function scoreVoice(voice: SpeechSynthesisVoice): number {
   if (/en-us/i.test(voice.lang)) score += 20;
   else if (/en-gb/i.test(voice.lang)) score += 16;
   else if (/^en/i.test(voice.lang)) score += 10;
-  if (voice.localService) score += 2;
+  // الأصوات السحابية (جوجل/مايكروسوفت) بتبان بشرية أكتر من أصوات الجهاز القديمة
+  if (!voice.localService) score += 6;
+  if (/online|natural|neural|premium|enhanced/i.test(voice.name)) score += 12;
   if (voice.default) score += 1;
   return score;
 }
@@ -61,9 +79,16 @@ export function speak(text: string | undefined | null, options: SpeakOptions = {
   const utterance = new SpeechSynthesisUtterance(String(text).slice(0, 400));
   if (cachedVoice) utterance.voice = cachedVoice;
   utterance.lang = cachedVoice?.lang || options.lang || 'en-US';
-  utterance.rate = options.rate ?? 0.95;
-  utterance.pitch = options.pitch ?? 1.02;
+  // سرعة طبيعية زي المدرس البشري + نغمة ثابتة عشان الصوت يبان حقيقي مش روبوت
+  utterance.rate = options.rate ?? 0.9;
+  utterance.pitch = options.pitch ?? 1;
   utterance.volume = 1;
+  // فواصل صغيرة على علامات الترقيم بتخلي الإيقاع بشري أكتر
+  utterance.text = String(text)
+    .slice(0, 400)
+    .replace(/,/g, ', ')
+    .replace(/\.\s*/g, '. … ')
+    .replace(/\?\s*/g, '? … ');
   try {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);

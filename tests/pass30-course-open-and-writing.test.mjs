@@ -37,7 +37,7 @@ test('pass30: الفيديو الأول في الكورس، والملفات م�
   assert.match(contents, /cc-segments/);
   assert.match(contents, /fileSegments/);
   assert.match(contents, /ملفات PDF/);
-  assert.match(contents, /وحدات/);
+  assert.match(contents, /className=\"cc-launcher\"/);
   assert.match(styles, /\.cc-segments\{/);
   assert.match(styles, /\.cc-segment li a\{/);
   assert.match(styles, /\.cc-panel-video\{grid-column:1\/-1\}/);
@@ -63,5 +63,5 @@ test('pass30: مساعد الكتابة بيولّد برومبت ووصف غن�
 });
 
 test('pass30: نسخة الكاش اتحدّثت', () => {
-  assert.match(sw, /adel-academy-shell-v84/);
+  assert.match(sw, /adel-academy-shell-v85/);
 });

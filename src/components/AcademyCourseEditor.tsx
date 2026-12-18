@@ -49,6 +49,10 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
   const [newFiles, setNewFiles] = useState('');
   // الواجب
   const [assignmentTitle, setAssignmentTitle] = useState('');
+  const [assignmentOnce, setAssignmentOnce] = useState(true);
+  const [assignmentHours, setAssignmentHours] = useState(100);
+  const [assignmentMinutes, setAssignmentMinutes] = useState('');
+  const [assignmentNotice, setAssignmentNotice] = useState('');
   const [assignmentText, setAssignmentText] = useState('');
   const [assignmentKey, setAssignmentKey] = useState('');
   // الامتحان
@@ -206,7 +210,18 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
     setBusy(true);
     const { data, error } = await supabase
       .from('assignments')
-      .insert({ course_id: courseId, title: assignmentTitle.trim(), instructions: assignmentText.trim() || null, max_score: 100, published: true, created_by: profileId })
+      .insert({
+        course_id: courseId,
+        title: assignmentTitle.trim(),
+        instructions: assignmentText.trim() || null,
+        max_score: 100,
+        published: true,
+        created_by: profileId,
+        single_attempt: assignmentOnce,
+        open_window_hours: Math.max(1, Math.min(720, Number(assignmentHours) || 100)),
+        duration_minutes: assignmentMinutes ? Math.max(5, Math.min(240, Number(assignmentMinutes) || 30)) : null,
+        notice: assignmentNotice.trim() || null,
+      })
       .select('id')
       .single();
     if (error || !data?.id) { setBusy(false); onError(error?.message || 'مش قادر أضيف الواجب.'); return; }
@@ -343,6 +358,19 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
                 <label>اسم الواجب<input value={assignmentTitle} onChange={(event) => setAssignmentTitle(event.target.value)} placeholder="واجب الوحدة الأولى" /></label>
                 <label>نص الواجب<textarea rows={3} value={assignmentText} onChange={(event) => setAssignmentText(event.target.value)} /></label>
                 <label>نموذج الإجابة (اللي انت بتبعته)<textarea rows={3} value={assignmentKey} onChange={(event) => setAssignmentKey(event.target.value)} /></label>
+                <label className="cce-check">
+                  <input type="checkbox" checked={assignmentOnce} onChange={(event) => setAssignmentOnce(event.target.checked)} />
+                  الواجب/الامتحان يتفتح مرة واحدة بس
+                </label>
+                <label>نافذة الفتح (ساعة)
+                  <input type="number" min={1} max={720} value={assignmentHours} onChange={(event) => setAssignmentHours(Number(event.target.value) || 100)} />
+                </label>
+                <label>مدة الامتحان (دقيقة — اختياري)
+                  <input type="number" min={5} max={240} value={assignmentMinutes} onChange={(event) => setAssignmentMinutes(event.target.value)} placeholder="30" />
+                </label>
+                <label>تنويه للطالب قبل ما يبدأ
+                  <input value={assignmentNotice} onChange={(event) => setAssignmentNotice(event.target.value)} placeholder="مثال: ركّز — المحاولة واحدة." />
+                </label>
               </div>
               <button type="button" className="primary" disabled={busy} onClick={() => { void saveAssignment(); }}><Save size={15} /> أضف الواجب + نموذج الإجابة</button>
               <ul className="cce-list">

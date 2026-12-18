@@ -64,7 +64,7 @@ test('pass48: مفيش لينكات وهمية أو onClick فاضي', async () 
 
 test('pass48: الواجبات والامتحانات موجودة في قايمة الطالب وبتتفتح من مكانين', () => {
   assert.match(app, /'my-assignments','واجباتي'/);
-  assert.match(app, /'exams','اختبارات الكورسات'/);
+  assert.match(app, /ids:\[[^\]]*'exams'/);
   assert.match(app, /tab==='courses'/);
   assert.match(workspace, /onNavigate\?\.\('my-assignments'\)/);
 });

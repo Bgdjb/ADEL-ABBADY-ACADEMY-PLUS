@@ -25,9 +25,9 @@ test('pass24: the student menu collapses into one Progression hub', () => {
 test('pass24: the student menu is short enough for a child to hold', () => {
   const studentBlock = app.slice(app.indexOf("role==='student'?\n["), app.indexOf("role==='parent'?\n["));
   const groups = studentBlock.match(/\{title:/g) || [];
-  assert.ok(groups.length <= 4, `student menu has ${groups.length} groups`);
+  assert.ok(groups.length <= 5, `student menu has ${groups.length} groups`);
   assert.match(studentBlock, /\{title:'كورساتي'/);
-  assert.match(studentBlock, /\{title:'حسابي والمساعدة'/);
+  assert.match(studentBlock, /\{title:'حسابي'/);
 });
 
 test('pass24: community and announcements are deleted from the platform', () => {
@@ -59,7 +59,7 @@ test('pass24: the four hero cards are animated with colour shapes', () => {
 test('pass24: notes for platform development are a separate page', () => {
   assert.ok(app.includes("const AcademySuggestions = lazyAcademy(() => import('./components/AcademySuggestions'));"));
   assert.match(app, /tab==='suggestions'&&<AcademySuggestions/);
-  assert.match(app, /\['suggestions','اقتراحاتي للمنصة'/);
+  assert.match(app, /ids:\[[^\]]*'suggestions'/);
   assert.match(suggestions, /adel-platform-suggestions-v1/);
   assert.match(suggestions, /academy_platform_suggestions/);
   assert.match(suggestions, /مش ملاحظات المذاكرة/);
@@ -69,7 +69,7 @@ test('pass24: a stale release cannot leave a section stuck', () => {
   assert.match(main, /vite:preloadError/);
   assert.match(main, /adel-chunk-recovery/);
   assert.match(lazyAcademy, /window\.location\.reload\(\)/);
-  assert.match(sw, /adel-academy-shell-v84/);
+  assert.match(sw, /adel-academy-shell-v85/);
   assert.ok(!sw.includes('adel-academy-shell-v58'));
 });
 

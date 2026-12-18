@@ -21,7 +21,7 @@ const DIFF_LABEL: Record<number, string> = { 1: '🟢 سهل', 2: '🟡 متوس
 type SubmissionRow = { assignment_id: string; score?: number | null; submitted_at?: string | null };
 type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean; locked?: boolean | null };
 type Unit = { id: string; course_id: string; title: string };
-type Assignment = { id: string; course_id: string; title: string; due_at?: string | null; max_score?: number | null };
+type Assignment = { id: string; course_id: string; title: string; due_at?: string | null; max_score?: number | null; single_attempt?: boolean | null; open_window_hours?: number | null; duration_minutes?: number | null; notice?: string | null };
 type Resource = { id: string; course_id: string; title: string; resource_type?: string | null; external_url?: string | null; storage_path?: string | null };
 
 const COURSE_COLUMNS = 'id,title,grade_level,published,description,price_egp,sale_price_egp,cover_spec,created_at';
@@ -56,7 +56,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
         courseQuery,
         supabase.from('course_units').select('id,course_id,title').limit(500),
         supabase.from('lessons').select('id,unit_id,title,lesson_type,media_path,published,locked').eq('published', true).limit(500),
-        supabase.from('assignments').select('id,course_id,title,due_at,max_score').limit(300),
+        supabase.from('assignments').select('id,course_id,title,due_at,max_score,single_attempt,open_window_hours,duration_minutes,notice').limit(300),
         supabase.from('course_resources').select('id,course_id,title,resource_type,external_url,storage_path').limit(500),
       ]);
       if (!alive) return;
@@ -107,6 +107,9 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const [examResult, setExamResult] = useState<{ percent?: number; percentage?: number; score?: number; max_score?: number } | null>(null);
   const [examBusy, setExamBusy] = useState(false);
   const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
+  const [openWindows, setOpenWindows] = useState<Record<string, { state: string; expires_at?: string | null; message?: string }>>({});
+  const [openingId, setOpeningId] = useState('');
+  const [lockBusy, setLockBusy] = useState('');
   const [submitted, setSubmitted] = useState<Record<string, string>>({});
   const [savingAssignment, setSavingAssignment] = useState('');
   const [progressVersion, setProgressVersion] = useState(0);
@@ -209,6 +212,46 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
       .sort((a, b) => (Number(a.difficulty) || 2) - (Number(b.difficulty) || 2)),
     [questions, courseId],
   );
+
+  /** فتح الواجب (مرة واحدة) عبر السيرفر — بيعرف يقفل ويطلب دعم. */
+  async function openAssignmentWindow(assignment: Assignment) {
+    if (!supabase) return;
+    setOpeningId(assignment.id);
+    const { data, error } = await supabase.rpc('academy_open_assignment', { p_assignment_id: assignment.id });
+    setOpeningId('');
+    if (error) { setOpenWindows((current) => ({ ...current, [assignment.id]: { state: 'error', message: error.message } })); return; }
+    const row = Array.isArray(data) ? data[0] : data;
+    setOpenWindows((current) => ({
+      ...current,
+      [assignment.id]: { state: String(row?.state || 'active'), expires_at: row?.expires_at || null, message: String(row?.message || '') },
+    }));
+  }
+
+  async function requestAssignmentHelp(assignmentId: string) {
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc('academy_request_assignment_reopen', { p_assignment_id: assignmentId });
+    const state = error ? 'error' : String(data || 'requested');
+    setOpenWindows((current) => ({
+      ...current,
+      [assignmentId]: {
+        ...(current[assignmentId] || { state: 'locked' }),
+        state: 'locked',
+        message: state === 'pending' ? 'طلبك عند الدعم — استنى ساعة وهيفتح لوحده.' : state === 'already-submitted' ? 'إنت سلّمت الواجب خلاص.' : state === 'error' ? error!.message : 'وصل طلبك للدعم — بعد ساعة الواجب هيفتح لوحده.',
+      },
+    }));
+  }
+
+  /** فتح/قفل المحاضرة يدوي (مدير أو مدرس). */
+  async function toggleLessonLock(lesson: Lesson) {
+    if (!supabase || !canEdit) return;
+    setLockBusy(lesson.id);
+    const next = !lesson.locked;
+    const { error } = await supabase.from('lessons').update({ locked: next }).eq('id', lesson.id);
+    setLockBusy('');
+    if (error) { onError?.(error.message); return; }
+    setLessons((current) => current.map((row) => (row.id === lesson.id ? { ...row, locked: next } : row)));
+    onMessage?.(next ? 'قفلنا المحاضرة — الطالب مش هيشوفها غير لما تفتحها.' : 'المحاضرة اتفتحت للطلاب.');
+  }
 
   async function submitAssignmentInline(assignmentId: string) {
     if (!supabase || !studentId) { onError?.('سجّل الدخول الأول عشان تسلّم الواجب.'); return; }
@@ -417,12 +460,12 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                 </section>
               )}
 
-              <nav className="cc-steps" aria-label="خطوات الكورس">
-                <a href="#cc-video">① 🎬 الفيديو</a>
-                <a href="#cc-files">② 📄 الملفات</a>
-                <a href="#cc-assignment">③ 📝 الواجب</a>
-                <a href="#cc-exam">④ 🧠 الامتحان</a>
-                <a href="#cc-next">⑤ 🚀 الكورس اللي بعده</a>
+              <nav className="cc-launcher" aria-label="كل حاجة في الكورس لوحدها">
+                <a href="#cc-video" className="cc-launch"><span>🎬</span><b>الفيديو</b><small>{data.videos.length ? `${data.videos.length} درس` : 'لسه مفيش'}</small></a>
+                <a href="#cc-files" className="cc-launch"><span>📄</span><b>المرفقات</b><small>{data.files.length + data.courseResources.length + data.pdfs.length ? 'PDF وملفات' : 'لسه مفيش'}</small></a>
+                <a href="#cc-assignment" className="cc-launch"><span>📝</span><b>الواجب</b><small>{data.courseAssignments.length ? `${data.courseAssignments.length} واجب` : 'من غير واجب'}</small></a>
+                <a href="#cc-exam" className="cc-launch"><span>🧠</span><b>الامتحان</b><small>{courseQuestions.length ? `${courseQuestions.length} سؤال` : 'لسه مفيش'}</small></a>
+                <a href="#cc-next" className="cc-launch"><span>🚀</span><b>اللي بعده</b><small>{nextCourse ? 'كورس جديد' : 'آخر كورس'}</small></a>
               </nav>
 
               <section className="cc-summary">
@@ -433,7 +476,6 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   <span>📄 {data.pdfs.length} PDF</span>
                   <span>🔗 {data.links.length} رابط</span>
                   <span>📎 {data.courseResources.length} مرفق</span>
-                  <span>📚 {data.courseUnits.length} وحدة</span>
                 </div>
               </section>
 
@@ -504,6 +546,17 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                                 <span>{isLocked ? '🔒 ' : ''}{lesson.title}</span>
                                 <em>{isLocked ? 'مقفولة' : youtubeIdOf(lesson.media_path || '') ? '▶️ يوتيوب' : 'داخل المنصة'}</em>
                               </button>
+                              {canEdit && (
+                                <button
+                                  type="button"
+                                  className={'cc-lock-btn' + (lesson.locked ? ' locked' : '')}
+                                  disabled={lockBusy === lesson.id}
+                                  title={lesson.locked ? 'افتح المحاضرة للطلاب' : 'اقفل المحاضرة للطلاب'}
+                                  onClick={() => { void toggleLessonLock(lesson); }}
+                                >
+                                  {lesson.locked ? '🔓 افتح' : '🔒 اقفل'}
+                                </button>
+                              )}
                             </li>
                           );
                         })}
@@ -577,8 +630,43 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                             <span>{assignment.title}</span>
                             <em>{assignment.max_score ? `${assignment.max_score} درجة` : 'واجب'}</em>
                           </div>
+                          {(assignment.notice || assignment.single_attempt) && (
+                            <p className="cc-assignment-notice">
+                              📣 {assignment.notice || 'الواجب ده بيتفتح مرة واحدة بس.'}
+                              {assignment.single_attempt && (
+                                <> نافذتك <b>{(assignment.open_window_hours || 100).toLocaleString('ar-EG')} ساعة</b> من أول فتح، وبعدها يقفل خالص — ولو النت قطع أو التليفون فصل، كلّم الدعم وهنفتحهولك بعد ساعة.</>
+                              )}
+                              {assignment.duration_minutes ? <> المدة المحددة: <b>{assignment.duration_minutes} دقيقة</b>.</> : null}
+                            </p>
+                          )}
+                          {assignment.single_attempt && studentId && !submitted[assignment.id] && (() => {
+                            const win = openWindows[assignment.id];
+                            if (!win || win.state === 'locked' || win.state === 'error') {
+                              return (
+                                <div className="cc-window">
+                                  {win?.message && <p className="cc-window-msg">{win.message}</p>}
+                                  <div className="cc-window-actions">
+                                    <button type="button" className="primary" disabled={openingId === assignment.id} onClick={() => { void openAssignmentWindow(assignment); }}>
+                                      {openingId === assignment.id ? 'بنفتح…' : win?.state === 'locked' ? '🔁 جرّب تفتح تاني' : '🔓 افتح الواجب (مرة واحدة)'}
+                                    </button>
+                                    {win?.state === 'locked' && (
+                                      <button type="button" className="ws-action" onClick={() => { void requestAssignmentHelp(assignment.id); }}>🆘 كلّم الدعم</button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            }
+                            return (
+                              <p className="cc-window-open">
+                                ⏳ فاضل <b>{win.expires_at ? Math.max(0, Math.round((new Date(win.expires_at).getTime() - Date.now()) / 3600000)) : assignment.open_window_hours || 100} ساعة</b>
+                                {win.message ? ` — ${win.message}` : ''}
+                              </p>
+                            );
+                          })()}
                           {submitted[assignment.id] ? (
                             <p className="cc-done">✅ إجابتك اتسلّمت — استنى درجة المستر.</p>
+                          ) : studentId && assignment.single_attempt && !['opened', 'active', 'reopened'].includes(openWindows[assignment.id]?.state || '') ? (
+                            <p className="cc-empty">🔒 افتح الواجب الأول من الزرار اللي فوق عشان تبدأ.</p>
                           ) : studentId ? (
                             <>
                               <textarea
@@ -608,6 +696,13 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
 
                 <section className="cc-panel" id="cc-exam">
                   <b>🧠 الامتحان — امتحن من هنا على طول</b>
+                  <p className="cc-assignment-notice">
+                    📣 <b>تنويه قبل الامتحان:</b> خُد نفسك — الأسئلة بتتصحح فورًا والنتيجة بتظهر على طول.
+                    {data.courseAssignments.find((row) => row.duration_minutes)?.duration_minutes
+                      ? ` المدة المتاحة: ${data.courseAssignments.find((row) => row.duration_minutes)?.duration_minutes} دقيقة.`
+                      : ' المدرس ممكن يحدد مدة للامتحان من إعدادات الواجب.'}
+                    {' '}ابدأ بالفيديو الأول، وبعدين المرفقات، والامتحان آخر خطوة.
+                  </p>
                   {courseQuestions.length === 0 ? <p className="cc-empty">مفيش أسئلة امتحان على الكورس ده لسه — المستر بينزّلها قريب.</p> : (
                     <div className="cc-exam">
                       {courseQuestions.map((question, index) => {
@@ -649,19 +744,6 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   )}
                 </section>
 
-                <section className="cc-panel">
-                  <b>📚 الوحدات والترتيب</b>
-                  {data.courseUnits.length === 0 ? <p className="cc-empty">الكورس لسه من غير وحدات.</p> : (
-                    <ol>
-                      {data.courseUnits.map((unit) => (
-                        <li key={unit.id}>
-                          <span>{unit.title}</span>
-                          <em>{data.videos.filter((lesson) => lesson.unit_id === unit.id).length + data.files.filter((lesson) => lesson.unit_id === unit.id).length} عنصر</em>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </section>
               </div>
 
               <section className="cc-next" id="cc-next">
