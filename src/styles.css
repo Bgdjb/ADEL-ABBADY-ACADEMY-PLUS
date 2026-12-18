@@ -6720,3 +6720,10 @@ button,input,select,textarea{font-family:inherit}
 .app[data-theme="dark"] .enroll-modal{background:#0f2035;color:#eaf3ff}
 .app[data-theme="dark"] .enroll-modal h3{color:#eaf3ff}
 @media(max-width:900px){.cs-body,.kl-grid{grid-template-columns:1fr}.cs-two{grid-template-columns:1fr 1fr}.kl-hero,.cs-hero{flex-direction:column;align-items:flex-start}}
+
+/* المزامنة التلقائية (أغلفة + شرح فيديوهات) */
+.kl-sync{display:flex;align-items:center;gap:9px;background:#eefaf8;border:1px solid #cdeee9;color:#0b6f67;border-radius:13px;padding:10px 13px;font-size:12.5px;font-weight:800}
+.kl-sync.running{background:#fff8e8;border-color:#f3dda5;color:#8a5a00}
+.kl-sync b{font-size:11.5px;color:#0b6f67;background:#fff;border-radius:999px;padding:2px 8px}
+.app[data-theme="dark"] .kl-sync{background:#0d2622;border-color:#1d4a44;color:#8fe3da}
+.app[data-theme="dark"] .kl-sync.running{background:#241d0a;border-color:#4a3c14;color:#f6d68a}

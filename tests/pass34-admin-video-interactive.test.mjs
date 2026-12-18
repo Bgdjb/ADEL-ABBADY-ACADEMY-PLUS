@@ -43,5 +43,5 @@ test('pass34: حاجات تفاعلية — تعليم الفصول + ملاحظ
   assert.match(contents, /adel-course-notes-v1/);
   assert.match(contents, /addCourseNote/);
   assert.match(styles, /\.cc-notes\{/);
-  assert.match(sw, /adel-academy-shell-v81/);
+  assert.match(sw, /adel-academy-shell-v82/);
 });

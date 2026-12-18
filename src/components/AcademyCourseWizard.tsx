@@ -150,6 +150,29 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
       if (courseError || !course?.id) throw new Error(courseError?.message || 'مش قادر أعمل الكورس.');
       const courseId = String(course.id);
 
+      // 🎨 تلقائي: غلاف كوميكس بالذكاء الاصطناعي للكورس الجديد (لو الدالة متاحة)
+      void (async () => {
+        try {
+          const coverResponse = await supabase.functions.invoke('academy-cover', {
+            body: { title: title.trim(), subject: auto.subject, grade: yearLabel || '' },
+          });
+          let coverPayload: any = coverResponse.data || null;
+          const coverContext: any = (coverResponse.error as any)?.context;
+          if (!coverPayload && coverContext && typeof coverContext.clone === 'function') {
+            try {
+              coverPayload = await coverContext.clone().json();
+            } catch {
+              coverPayload = null;
+            }
+          }
+          if (coverPayload?.spec) {
+            await supabase.from('courses').update({ cover_spec: coverPayload.spec, cover_style: coverPayload.spec.layout }).eq('id', courseId);
+          }
+        } catch {
+          /* الغلاف التلقائي اختياري — الكورس بيكمل عادي */
+        }
+      })();
+
       setProgress('بنضيف الوحدة والدروس…');
       const { data: unit, error: unitError } = await supabase
         .from('course_units')

@@ -25,5 +25,5 @@ test('pass36: رسومات أغنى على غلاف كل كورس', () => {
   assert.match(cover, /comicSpecFor/);
   assert.match(cover, /cca-halftone/);
   assert.match(cover, /ActionLettering/);
-  assert.match(sw, /adel-academy-shell-v81/);
+  assert.match(sw, /adel-academy-shell-v82/);
 });

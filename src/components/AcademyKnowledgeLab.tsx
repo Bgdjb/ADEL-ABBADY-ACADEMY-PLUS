@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   BookOpenText, Brain, FileText, Image as ImageIcon, Loader2, Save, Sparkles, Trash2, Upload, Video,
 } from 'lucide-react';
 import { chunkText, tokenize } from '../lib/knowledgeBase';
+import { lessonsToSync, normalizeTranscript, syncSummary, videoKnowledgeTitle } from '../lib/autoKnowledge';
+import type { VideoLesson } from '../lib/autoKnowledge';
 
 type Props = {
   supabase: SupabaseClient | null;
@@ -34,6 +36,8 @@ export default function AcademyKnowledgeLab({ supabase, profileId, onMessage, on
   const [reading, setReading] = useState(false);
   const [note, setNote] = useState('');
   const [filter, setFilter] = useState('');
+  const [sync, setSync] = useState<{ running: boolean; done: number; total: number; note: string }>({ running: false, done: 0, total: 0, note: '' });
+  const autoRan = useRef(false);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -49,6 +53,74 @@ export default function AcademyKnowledgeLab({ supabase, profileId, onMessage, on
   useEffect(() => {
     void load();
   }, [load]);
+
+  /** مزامنة تلقائية: بيسحب شرح فيديوهات يوتيوب ويعلّم البوت منه من غير أي زرار. */
+  useEffect(() => {
+    if (!supabase || !profileId || autoRan.current) return;
+    autoRan.current = true;
+    let cancelled = false;
+    (async () => {
+      const [lessonsResult, unitsResult, knownResult] = await Promise.all([
+        supabase.from('lessons').select('id,title,unit_id,media_path,published').eq('published', true).not('media_path', 'is', null).limit(400),
+        supabase.from('course_units').select('id,course_id').limit(400),
+        supabase.from('academy_knowledge').select('lesson_id').not('lesson_id', 'is', null).limit(1000),
+      ]);
+      if (cancelled) return;
+      const unitCourse = new Map<string, string>(((unitsResult.data || []) as any[]).map((row) => [String(row.id), String(row.course_id)]));
+      const known = ((knownResult.data || []) as any[]).map((row) => String(row.lesson_id));
+      const queue = lessonsToSync(((lessonsResult.data || []) as VideoLesson[]), known, 15);
+      if (!queue.length) return;
+      setSync({ running: true, done: 0, total: queue.length, note: 'بذاكر فيديوهات الكورس تلقائيًا…' });
+      let saved = 0;
+      let skipped = 0;
+      for (const lesson of queue) {
+        if (cancelled) break;
+        try {
+          const response = await supabase.functions.invoke('academy-video-knowledge', { body: { videoUrl: lesson.media_path } });
+          let payload: any = response.data || null;
+          const context: any = (response.error as any)?.context;
+          if (!payload && context && typeof context.clone === 'function') {
+            try {
+              payload = await context.clone().json();
+            } catch {
+              payload = null;
+            }
+          }
+          const text = normalizeTranscript(String(payload?.text || ''));
+          if (text.length < 80) {
+            skipped += 1;
+          } else {
+            const { error } = await supabase.from('academy_knowledge').insert({
+              course_id: unitCourse.get(String(lesson.unit_id)) || null,
+              lesson_id: lesson.id,
+              title: videoKnowledgeTitle(lesson, String(payload?.title || '')),
+              kind: 'video',
+              content: text,
+              created_by: profileId,
+              published: true,
+            });
+            if (error) skipped += 1;
+            else saved += 1;
+          }
+        } catch {
+          skipped += 1;
+        }
+        if (!cancelled) setSync((current) => ({ ...current, done: current.done + 1, note: syncSummary(saved, skipped) }));
+      }
+      if (!cancelled) {
+        setSync((current) => ({ ...current, running: false, note: syncSummary(saved, skipped) }));
+        if (saved) {
+          onMessage?.(`اتعلمت من ${saved} فيديو تلقائيًا 🎬`);
+          await load();
+        }
+      }
+    })().catch(() => {
+      if (!cancelled) setSync((current) => ({ ...current, running: false, note: 'المزامنة التلقائية محتاجة اتصال بالسيرفر.' }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase, profileId, load, onMessage]);
 
   const stats = useMemo(() => {
     const chunks = rows.reduce((total, row) => total + chunkText(row.content).length, 0);
@@ -174,6 +246,14 @@ export default function AcademyKnowledgeLab({ supabase, profileId, onMessage, on
           <b>{stats.chunks}</b><small>جزء متعلم</small>
         </div>
       </header>
+
+      {(sync.running || sync.note) && (
+        <div className={'kl-sync' + (sync.running ? ' running' : '')} role="status">
+          {sync.running ? <Loader2 size={15} className="img2text-spin" /> : <Sparkles size={15} />}
+          <span>{sync.note}</span>
+          {sync.total > 0 && <b>{sync.done}/{sync.total}</b>}
+        </div>
+      )}
 
       <div className="kl-grid">
         <section className="kl-form">
