@@ -1224,3 +1224,20 @@ npm run build    # type-check + production build
 - **صور وأشكال:** معمل الكلمات، تحدي التهجئة، عبارات المحادثة، جمل الأكاديمية، ومركز المذاكرة كلهم بقى لهم هيرو بصورة وتنسيق أحلى + إيموجي.
 - **قاعدة البيانات:** migration `20261220090000_pass50_exams_certificates_windows.sql` — أعمدة ربط الأسئلة بالدروس، `academy_assignment_opens`، `assignments.single_attempt/open_window_hours/duration_minutes/notice`، دوال الفتح/الإعادة/فتح المدرس، وtriggers الشهادات.
 - الكاش بقى `v85` · الاختبارات **377/377**.
+
+## باتش 51 — حماية أقوى · بحث سريع · تحدي الدقيقة · تنظيم وإتاحة للجميع
+
+**الحماية 🛡️**
+- مكتبة أمان مركزية `src/lib/security.ts`: `safeUrl` (بترفض `javascript:` و`vbscript:` و`data:text/html` والروابط الشبكية)، `cleanText`, `escapeHtml`, `safeFileName`, `safeNextPath` (منع open-redirect).
+- كل روابط الفيديو/الملفات القادمة من الداتابيز بقت بتعدّي على `safeUrl` قبل ما تتحط في الصفحة.
+- تقييد محاولات الدخول على الجهاز: بعد ٥ محاولات غلط → دقيقة انتظار تصاعدية لحد ١٥ دقيقة، وبتتصفّر أول ما يدخل صح.
+- سياسة محتوى CSP في `index.html` + `X-Content-Type-Options: nosniff` + `public/.well-known/security.txt` + دليل `docs/SECURITY.md`.
+- قاعدة البيانات: منع تعديل `academy_role` و`requested_role` و`account_status` من العميل نهائيًا — الأدوار بتتغير من الدوال الإدارية بس، والعميل يقدر يحدّث بياناته الشخصية فقط.
+
+**تجربة أسهل وأجمل ✨**
+- **بحث سريع Ctrl/⌘+K**: نافذة بحث بالكيبورد (أسهم + Enter + Esc) بتوصلك لأي صفحة في المنصة من غير ما تدور في القوائم، وزر عائم على الموبايل.
+- **تحدي الدقيقة ⏱️** في «ابدأ من هنا»: ٦٠ ثانية من كلمات القاموس، نقاط وسلسلة، وXP، وأفضل نتيجة محفوظة على الجهاز وفي حسابك (`academy_minute_scores` مع trigger بيمنع نقص النتيجة).
+- **إتاحة للجميع**: skip-link، `:focus-visible` واضح، أهداف لمس ٤٤px على الموبايل، احترام `prefers-reduced-motion`، وتحسينات مسافات وخطوط في كل الصفحات.
+
+**قاعدة البيانات:** migration `20261221090000_pass51_security_and_minute_challenge.sql`.
+**الكاش:** `v86` · **الاختبارات:** 387/387.

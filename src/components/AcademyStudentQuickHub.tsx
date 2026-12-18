@@ -1,4 +1,6 @@
 import { ArrowLeft, CalendarClock, ClipboardList, PlayCircle, Sparkles, Target, Trophy } from 'lucide-react';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import AcademyMinuteChallenge from './AcademyMinuteChallenge';
 
 type Assignment = { id: string; title: string; due_at?: string | null; max_score?: number | null; course_id?: string | null };
 
@@ -7,6 +9,8 @@ type Props = {
   coursesCount: number;
   assignments?: Assignment[];
   onNavigate: (tab: string) => void;
+  studentId?: string | null;
+  supabase?: SupabaseClient | null;
 };
 
 const CHOICES = [
@@ -35,7 +39,7 @@ function dueLabel(value?: string | null): { text: string; tone: 'soon' | 'late' 
 }
 
 /** 🏠 بداية الطالب — كل اللي محتاجه في صف واحد بالصور، والواجبات على بعد دوسة. */
-export default function AcademyStudentQuickHub({ name, coursesCount, assignments = [], onNavigate }: Props) {
+export default function AcademyStudentQuickHub({ name, coursesCount, assignments = [], onNavigate, studentId, supabase }: Props) {
   const upcoming = [...assignments]
     .sort((a, b) => {
       const first = a.due_at ? new Date(a.due_at).getTime() : Number.MAX_SAFE_INTEGER;
@@ -88,6 +92,8 @@ export default function AcademyStudentQuickHub({ name, coursesCount, assignments
           ))}
         </div>
       </section>
+
+      <AcademyMinuteChallenge studentId={studentId} supabase={supabase} />
 
       <section className="qh-due">
         <header>

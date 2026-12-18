@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, ListVideo, Maximize2, Pause, Play, Youtube } from 'lucide-react';
+import { safeUrl } from '../lib/security';
 
 /**
  * مشغّل فيديو الكورس ▶️ — بيشغّل فيديو يوتيوب جوه المنصة بكل خصائص يوتيوب
@@ -165,7 +166,7 @@ export default function AcademyYouTubePlayer({
         <Youtube size={26} />
         <b>الرابط مش رابط يوتيوب</b>
         <p>الزم رابط زي <code>https://www.youtube.com/watch?v=…</code> أو <code>https://youtu.be/…</code>.</p>
-        {url && <a href={url} target="_blank" rel="noreferrer">افتح الرابط في تاب جديد <ExternalLink size={14} /></a>}
+        {url && <a href={safeUrl(url)} target="_blank" rel="noreferrer noopener">افتح الرابط في تاب جديد <ExternalLink size={14} /></a>}
       </div>
     );
   }

@@ -52,5 +52,5 @@ test('pass39: من صورة إلى نص (OCR) — إجابات وأسئلة بم
   assert.match(studio, /importFromImage/);
   assert.match(studio, /difficulty: Math\.min\(3, Math\.max\(1, Number\(question\.difficulty\) \|\| 2\)\)/);
   assert.match(styles, /\.img2text\{/);
-  assert.match(sw, /adel-academy-shell-v85/);
+  assert.match(sw, /adel-academy-shell-v86/);
 });
