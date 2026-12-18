@@ -6964,3 +6964,77 @@ button,input,select,textarea{font-family:inherit}
 .academy-vocab-hero-art{display:flex;align-items:center;gap:10px}
 .academy-vocab-hero-art img{width:56px;height:56px;border-radius:16px;object-fit:cover;border:2px solid #d9ece8;box-shadow:0 10px 18px -16px rgba(11,49,64,.8)}
 @media(max-width:640px){.pb-art,.sn-art,.sb-art{width:64px;height:64px;border-radius:14px}}
+
+/* ═════════════ PASS 51 — حماية + إمكانية وصول + بحث سريع + تحدي الدقيقة ═════════════ */
+/* ١) إمكانية الوصول: تخطي المحتوى، تركيز واضح، لمس أكبر */
+.skip-link{position:fixed;inset-inline-start:12px;top:-80px;z-index:1200;background:#0b5c57;color:#fff;padding:10px 18px;border-radius:0 0 14px 14px;font-weight:800;text-decoration:none;transition:top .2s ease}
+.skip-link:focus{top:0}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #0ea5a4;outline-offset:3px;border-radius:8px}
+@media (pointer:coarse){.nav-item,.ws-action,.top-actions button,.sidebar button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* ٢) زر البحث السريع + نافذة البحث */
+.cmd-fab{position:fixed;inset-inline-end:18px;bottom:20px;z-index:940;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.24);background:linear-gradient(135deg,#0f766e,#0b3b48);color:#fff;border-radius:999px;padding:11px 16px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 18px 30px -18px rgba(4,18,28,.9)}
+.cmd-fab span{font-size:16px}
+.cmd-fab:hover{transform:translateY(-2px);box-shadow:0 22px 36px -20px rgba(4,18,28,.95)}
+.cmd-backdrop{position:fixed;inset:0;z-index:1300;background:rgba(4,18,28,.55);backdrop-filter:blur(6px);display:grid;place-items:start center;padding:12vh 16px 16px}
+.cmd-palette{width:min(620px,100%);border-radius:20px;background:#fff;border:1px solid #dbe7f3;box-shadow:0 40px 70px -40px rgba(4,18,28,.9);overflow:hidden;animation:cmdIn .18s ease}
+@keyframes cmdIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.cmd-input-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eef3f8}
+.cmd-input-row input{flex:1;border:0;font-size:15px;font-family:inherit;background:transparent;padding:6px 2px}
+.cmd-input-row input:focus{outline:none}
+.cmd-input-row kbd{font-size:10px;border:1px solid #dbe7f3;border-radius:6px;padding:2px 6px;color:#64748b;background:#f8fafc}
+.cmd-list{list-style:none;margin:0;padding:8px;max-height:52vh;overflow:auto}
+.cmd-list button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:start;font-family:inherit}
+.cmd-list button.active{background:linear-gradient(135deg,#eefbf8,#f0f7ff)}
+.cmd-emoji{width:26px;text-align:center;font-size:16px}
+.cmd-copy{display:grid;flex:1}
+.cmd-copy b{font-size:13.5px;color:#0b3140}
+.cmd-copy small{font-size:11px;color:#64748b}
+.cmd-go{color:#94a3b8;font-size:13px}
+.cmd-empty{margin:0;padding:22px;text-align:center;color:#64748b;font-size:13px}
+.cmd-foot{display:flex;gap:12px;flex-wrap:wrap;padding:9px 16px;border-top:1px solid #eef3f8;background:#f8fafc;font-size:10.5px;color:#64748b}
+.app[data-theme="dark"] .cmd-palette{background:#0f1d27;border-color:#1e3444;color:#e6f1f8}
+.app[data-theme="dark"] .cmd-input-row{border-color:#1e3444}
+.app[data-theme="dark"] .cmd-input-row input{color:#e6f1f8}
+.app[data-theme="dark"] .cmd-copy b{color:#e6f1f8}
+.app[data-theme="dark"] .cmd-list button.active{background:linear-gradient(135deg,#0b2b2a,#102333)}
+.app[data-theme="dark"] .cmd-foot{background:#0a141c;border-color:#1e3444}
+
+/* ٣) تحدي الدقيقة */
+.minute-challenge{margin-top:14px;border:1px solid #ffe0a3;border-radius:20px;padding:16px;background:linear-gradient(160deg,#fffbef,#fff)}
+.mc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mc-head h3{margin:2px 0 4px;font-size:17px;color:#8a5a00}
+.mc-head p{margin:0;font-size:12px;color:#7a6a4a;max-width:52ch;line-height:1.7}
+.mc-stats{display:flex;gap:8px}
+.mc-stats span{display:grid;place-items:center;background:#fff4d6;border:1px solid #ffdf9b;border-radius:12px;padding:6px 12px;font-size:10px;color:#8a5a00;font-weight:800}
+.mc-stats b{font-size:16px}
+.mc-start{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.mc-start p{margin:0;font-size:12px;color:#7a6a4a}
+.mc-timer{position:relative;height:22px;border-radius:999px;background:#fdeccf;overflow:hidden;margin:12px 0 8px}
+.mc-timer span{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width 1s linear}
+.mc-timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:#5a4600}
+.mc-scores{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:800;color:#8a5a00}
+.mc-question{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:14px;border-radius:16px;background:#062a33;color:#fff}
+.mc-question b{font-size:26px;letter-spacing:.5px}
+.mc-theme{font-size:10.5px;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px}
+.mc-say{margin-inline-start:auto;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+.mc-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.mc-options button{border:1.5px solid #f0d9a7;background:#fff;color:#0b3140;border-radius:14px;padding:12px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .12s ease,border-color .12s ease,background .12s ease}
+.mc-options button:hover{transform:translateY(-2px);border-color:#f59e0b}
+.mc-options button.right{border-color:#22c55e;background:#ecfdf5}
+.mc-result{display:grid;place-items:center;gap:6px;text-align:center;padding:18px;border-radius:16px;background:#fffaf0;border:1px dashed #f3d79a;margin-top:12px}
+.mc-result-emoji{font-size:38px}
+.app[data-theme="dark"] .minute-challenge{background:linear-gradient(160deg,#241c07,#1a1408);border-color:#6b4e12}
+.app[data-theme="dark"] .mc-head h3{color:#ffd166}
+.app[data-theme="dark"] .mc-options button{background:#0f1d27;border-color:#3f3116;color:#f6e6c2}
+.app[data-theme="dark"] .mc-result{background:#241c07;border-color:#6b4e12;color:#f6e6c2}
+@media(max-width:640px){.cmd-fab b{display:none}.cmd-fab{padding:12px 14px}}
+
+/* ٤) تنظيم عام: مسافات وخطوط أوضح */
+.content{line-height:1.75}
+.section-head h3{letter-spacing:.2px}
+.workspace h1,.workspace h2,.cc-head h2,.ex-hero h2{line-height:1.4}
+.ws-card,.cc-panel,.ex-item,.me-item{transition:box-shadow .2s ease,border-color .2s ease}
+.ws-card:hover,.cc-panel:hover{box-shadow:0 18px 30px -28px rgba(11,49,64,.7)}
+@media(max-width:700px){.content{padding-inline:12px}.topbar{padding-inline:10px}}

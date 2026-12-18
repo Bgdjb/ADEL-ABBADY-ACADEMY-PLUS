@@ -1,0 +1,5 @@
+Contact: https://github.com/Bgdjb/ADEL-ABBADY-ACADEMY-PLUS/issues
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: ar, en
+Canonical: https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/.well-known/security.txt
+Policy: https://github.com/Bgdjb/ADEL-ABBADY-ACADEMY-PLUS/blob/main/docs/SECURITY.md

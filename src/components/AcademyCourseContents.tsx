@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { safeUrl } from '../lib/security';
 import { gateStateFor, pathStateFor, recordGate, sortCoursesForPath } from '../lib/courseGate';
 import { coursePercent, isLessonWatched, markLessonWatched, watchedCount } from '../lib/courseProgress';
 import { addXp } from '../lib/studentXp';
@@ -497,7 +498,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                           })()}
                         />
                       ) : currentVideo ? (
-                        <a className="cc-video-open" href={currentVideo.media_path || '#'} target="_blank" rel="noreferrer">
+                        <a className="cc-video-open" href={safeUrl(currentVideo.media_path)} target="_blank" rel="noreferrer noopener">
                           ▶️ شغّل «{currentVideo.title}» في تاب جديد
                         </a>
                       ) : null}
@@ -610,7 +611,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                             {segment.items.map((item) => (
                               <li key={item.id}>
                                 <span>{item.title}</span>
-                                {item.url ? <a href={item.url} target="_blank" rel="noreferrer">افتح ↗</a> : <em>{item.kind}</em>}
+                                {item.url ? <a href={safeUrl(item.url)} target="_blank" rel="noreferrer noopener">افتح ↗</a> : <em>{item.kind}</em>}
                               </li>
                             ))}
                           </ul>
