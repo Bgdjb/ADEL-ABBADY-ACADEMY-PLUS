@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Copy, Loader2, Save, Shuffle, Sparkles, WandSparkles } from 'lucide-react';
 import CourseCoverArt from './CourseCoverArt';
@@ -6,6 +6,7 @@ import {
   COMIC_LAYOUTS, COMIC_PALETTES, COMIC_SCENES, comicSpecFor, coverPromptFor, normalizeSpec, paletteFor,
 } from '../lib/comicCover';
 import type { ComicSpec } from '../lib/comicCover';
+import { coursesMissingCover } from '../lib/autoKnowledge';
 
 type Props = {
   supabase: SupabaseClient | null;
@@ -23,6 +24,8 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState('');
+  const [auto, setAuto] = useState<{ running: boolean; note: string }>({ running: false, note: '' });
+  const autoRan = useRef(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -53,6 +56,53 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
     setSpec(comicSpecFor(course));
     setNote('');
   }, [course?.id]);
+
+  /** تلقائي: أي كورس لسه من غير غلاف بيتولّد له غلاف كوميكس بالذكاء الاصطناعي لوحده. */
+  useEffect(() => {
+    if (!supabase || autoRan.current) return;
+    const queue = coursesMissingCover(courses, 3);
+    if (!queue.length) return;
+    autoRan.current = true;
+    let cancelled = false;
+    (async () => {
+      setAuto({ running: true, note: `بصمّم أغلفة ${queue.length} كورس تلقائيًا…` });
+      let saved = 0;
+      for (let index = 0; index < queue.length; index += 1) {
+        if (cancelled) break;
+        const target = queue[index];
+        setAuto({ running: true, note: `بصمّم غلاف "${target.title}" (${index + 1}/${queue.length})…` });
+        try {
+          const response = await supabase.functions.invoke('academy-cover', {
+            body: { title: target.title, subject: target.subject || 'English', grade: target.grade_level || '' },
+          });
+          let payload: any = response.data || null;
+          const context: any = (response.error as any)?.context;
+          if (!payload && context && typeof context.clone === 'function') {
+            try {
+              payload = await context.clone().json();
+            } catch {
+              payload = null;
+            }
+          }
+          if (!payload?.spec) continue;
+          const generated = normalizeSpec(payload.spec, comicSpecFor(target));
+          const { error } = await supabase.from('courses').update({ cover_spec: generated, cover_style: generated.layout }).eq('id', target.id);
+          if (error) continue;
+          saved += 1;
+          setCourses((current) => current.map((row) => (row.id === target.id ? { ...row, cover_spec: generated } : row)));
+        } catch {
+          /* نكمل الباقي */
+        }
+      }
+      if (!cancelled) {
+        setAuto({ running: false, note: saved ? `✅ اتولّد ${saved} غلاف بالذكاء الاصطناعي تلقائيًا.` : 'مقدرتش أولّد أغلفة جديدة دلوقتي — جرّب بعد شوية.' });
+        if (saved) onMessage?.(`اتولّد ${saved} غلاف بالذكاء الاصطناعي تلقائيًا 🎨`);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase, courses, onMessage]);
 
   const patch = useCallback((next: Partial<ComicSpec>) => {
     setSpec((current) => (current ? { ...current, ...next } : current));
@@ -138,6 +188,13 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
         </div>
         <div className="cs-hero-emoji">{spec?.emoji || '🦸'}</div>
       </header>
+
+      {(auto.running || auto.note) && (
+        <div className={'kl-sync' + (auto.running ? ' running' : '')} role="status">
+          {auto.running ? <Loader2 size={15} className="img2text-spin" /> : <Sparkles size={15} />}
+          <span>{auto.note}</span>
+        </div>
+      )}
 
       <div className="cs-picker">
         <label>الكورس
