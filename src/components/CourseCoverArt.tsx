@@ -71,6 +71,9 @@ export default function CourseCoverArt({
         <Frame palette={palette} />
       </svg>
 
+      {resolved.badge && <span className="cca-badge">{resolved.badge}</span>}
+      {resolved.quote && <span className="cca-quote">{resolved.quote}</span>}
+      {resolved.headline && <span className="cca-headline">{resolved.headline}</span>}
       <div className="course-cover-emblem cca-emblem" style={{ color: palette.accent }}>{resolved.emoji}</div>
       {showTitle && (
         <div className="course-cover-copy cca-copy">

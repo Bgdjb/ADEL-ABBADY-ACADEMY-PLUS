@@ -26,6 +26,9 @@ type Spec = {
   emoji: string;
   hero: string;
   villain: string;
+  headline: string;
+  quote: string;
+  badge: string;
 };
 
 const clean = (value: unknown, limit: number, fallback: string) => {
@@ -44,6 +47,9 @@ function sanitize(raw: any): Spec {
     emoji: clean(row.emoji, 4, "🦸"),
     hero: clean(row.hero, 22, "عبّادي"),
     villain: clean(row.villain, 22, "مستر جرامر"),
+    headline: clean(row.headline, 46, ""),
+    quote: clean(row.quote, 70, ""),
+    badge: clean(row.badge, 16, "").toUpperCase(),
   };
 }
 
@@ -88,16 +94,23 @@ Deno.serve(async (req) => {
     const subject = clean(body?.subject, 60, "English");
     const grade = clean(body?.grade, 60, "");
     const tone = clean(body?.tone, 60, "heroic");
+    const description = clean(body?.description, 700, "");
+    const topics = clean(body?.topics, 300, "");
 
     const key = (Deno.env.get("GEMINI_API_KEY") || "").trim();
     if (!key) return json({ error: "مصمّم الأغلفة محتاج GEMINI_API_KEY في أسرار Supabase.", needsKey: true }, 503);
 
-    const prompt = `أنت مدير فني لأكاديمية إنجليزي مصرية اسمها ADEL ABBADY ENGLISH ACADEMY. هوية الأكاديمية: تركواز + دهبي، كوميكس عربي حضري.
-اختار غلاف كوميكس لكورس اسمه "${title}" (المادة: ${subject}${grade ? `، المرحلة: ${grade}` : ""})، بنبرة ${tone}.
-لازم تكون الصورة: الطالب/البطل بيتصارع مع القاعدة أو الامتحان أو الكلمات — مش صورة عادية.
-أرجع JSON فقط بدون أي كلام إضافي بهذا الشكل:
-{"layout":"duel|hero|burst|spotlight|panels|villain","palette":"teal-gold|midnight-gold|royal-teal|emerald-ink|amber-ink|comic-royal","scene":"stage|city|space|arena|class","action":"٣ كلمات إنجليزي كبيرة كابشن كوميكس بحروف كابيتال وينتهي بعلامة تعجب","tagline":"سطر عربي قصير جدًا يوصف الصراع","emoji":"إيموجي واحد مناسب","hero":"اسم بطل قصير بالعربي","villain":"اسم الخصم بالعربي (مثال: مستر جرامر، وحش الأزمنة، ظل الامتحان)"}
-قواعد: action إنجليزي فقط وحروف كابيتال، tagline عربي بسيط أقل من ٦٠ حرف، متكررش نفس التخطيط دايمًا، وخلي الخصم مرتبط بمحتوى الكورس.`;
+    const prompt = [
+      "أنت مدير فني وكاتب كوميكس لأكاديمية إنجليزي مصرية اسمها ADEL ABBADY ENGLISH ACADEMY.",
+      "الهوية: تركواز + دهبي، كوميكس عربي حضري، خطوط حبر سميكة وتظليل نقطي (halftone).",
+      `الكورس: "${title}" — المادة: ${subject}${grade ? `، المرحلة: ${grade}` : ""}، النبرة: ${tone}.`,
+      description ? `وصف الكورس (استوحِ منه القصة والمشهد والخصم): "${description}"` : "",
+      topics ? `مواضيع الكورس: ${topics}` : "",
+      "المطلوب: غلاف كوميكس مستوحى من وصف الكورس نفسه — البطل بيعافر القاعدة أو الامتحان أو الكلمات اللي في الوصف، وكل عنصر في الغلاف ليه معنى.",
+      "أرجع JSON فقط بدون أي كلام إضافي بالشكل:",
+      '{"layout":"duel|hero|burst|spotlight|panels|villain","palette":"teal-gold|midnight-gold|royal-teal|emerald-ink|amber-ink|comic-royal","scene":"stage|city|space|arena|class","action":"٣ كلمات إنجليزي كابيتال مستوحاة من الوصف وتنتهي بعلامة تعجب","tagline":"سطر عربي قصير جدًا يوصف الصراع","headline":"عنوان عربي كبير على الغلاف مستوحى من فكرة الكورس (أقل من ٤٦ حرف)","quote":"جملة في بالونة كوميكس بأقل من ٧٠ حرف","badge":"شارة قصيرة إنجليزي زي UNIT 3 أو REVIEW أو GRADE 12","emoji":"إيموجي واحد","hero":"اسم بطل قصير بالعربي","villain":"اسم الخصم بالعربي من محتوى الكورس"}',
+      "قواعد: الخصم لازم يكون من محتوى الكورس (قاعدة/امتحان/كلمات)، ومتكررش نفس التخطيط دايماً.",
+    ].filter(Boolean).join("\n");
 
     let lastError = "";
     for (const model of attempts()) {

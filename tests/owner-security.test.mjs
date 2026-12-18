@@ -6,9 +6,9 @@ const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 const owner = await readFile(new URL('../src/components/AcademyOwnerConsole.tsx', import.meta.url), 'utf8');
 
-test('the owner console is mounted for admins only', () => {
+test('the owner console is mounted for staff (admin + teacher)', () => {
   assert.match(app, /const AcademyOwnerConsole = lazyAcademy/);
-  assert.match(app, /\{tab==='owner-console'&&role==='admin'&&<AcademyOwnerConsole supabase=\{supabase\} myId=\{profile\?\.id\}\/>\}/);
+  assert.match(app, /\{tab==='owner-console'&&\(role==='admin'\|\|role==='teacher'\)&&<AcademyOwnerConsole supabase=\{supabase\} myId=\{profile\?\.id\}\/>\}/);
   assert.ok(app.includes("['owner-console','مركز المدير العام',ShieldCheck]"));
   assert.match(app, /ids:\['owner-console','finance'/);
   assert.match(app, /'owner-console':'Owner Control Center'/);

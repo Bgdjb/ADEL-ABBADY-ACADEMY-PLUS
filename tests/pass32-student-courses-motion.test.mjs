@@ -9,7 +9,7 @@ const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 test('pass32: كورسات الطالب بتظهر بعدد فيديوهات وواجبات وملفات', () => {
-  assert.match(app, /function CourseGrid\(\{courses,role,enroll,onPriceEdit,openCourse,onManage,stats\}:any\)/);
+  assert.match(app, /function CourseGrid\(\{courses,role,enroll,onPriceEdit,openCourse,onManage,onDelete,stats\}:any\)/);
   assert.match(app, /const st=stats\?\.\[c\.id\]\|\|null;/);
   assert.match(app, /className="course-meta"/);
   assert.match(app, /stats=\{courseStats\}/);
@@ -45,5 +45,5 @@ test('pass32: حركة ورسومات وإيموجي في الكورسات', () 
 test('pass32: صفحة الكورس فيها رسومات متحركة والفيديو أول بلوك مميز', () => {
   assert.match(contents, /cc-hero-float/);
   assert.match(styles, /\.cc-panel-video\{/);
-  assert.match(sw, /adel-academy-shell-v83/);
+  assert.match(sw, /adel-academy-shell-v84/);
 });

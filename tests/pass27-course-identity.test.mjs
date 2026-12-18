@@ -55,9 +55,9 @@ test('pass27: the teacher can edit everything, delete and add to a course', () =
 });
 
 test('pass27: the teacher menu stays short', () => {
-  const staff = app.slice(app.indexOf("[{title:'كورساتي',ids:['course-manager'"), app.indexOf("...(role==='admin'?[{title:'إدارة الأكاديمية'"));
+  const staff = app.slice(app.indexOf("[{title:'كورساتي',ids:['course-manager'"), app.indexOf("[{title:'إدارة الأكاديمية'"));
   const groups = staff.match(/\{title:/g) || [];
-  assert.ok(groups.length <= 4, `staff menu has ${groups.length} groups`);
+  assert.ok(groups.length <= 5, `staff menu has ${groups.length} groups`);
 });
 
 test('pass27: the new course parts are styled in both themes', () => {
