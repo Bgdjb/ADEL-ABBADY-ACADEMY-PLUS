@@ -20,7 +20,7 @@ test('pass32: شريط تنظيم للطالب — كمّل من هنا + واج
   assert.match(app, /function StudentCourseStrip\(/);
   assert.match(app, /كمّل من هنا/);
   assert.match(app, /className="sc-strip"/);
-  assert.match(app, /<StudentCourseStrip courses=\{[^}]*\} assignments=\{assignments\}/);
+  assert.match(app, /<StudentCourseStrip [^>]*courses=\{[^}]*\} assignments=\{assignments\}/);
   assert.match(styles, /\.sc-strip\{/);
 });
 

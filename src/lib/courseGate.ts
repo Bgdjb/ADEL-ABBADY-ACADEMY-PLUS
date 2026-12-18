@@ -1,8 +1,10 @@
 /**
  * قفل الكورسات المتسلسل 🔒
  *
- * كل كورس منفصل: الطالب ميفتحش الكورس اللي بعده غير لما يخلص واجب وامتحان
- * الكورس اللي قبله ويجيب درجة النجاح (60%).
+ * القفل بيتحدد على **محتوى الكورس الحقيقي**:
+ * - كورس فيديوهات بس → يخلص الفيديوهات = الكورس اللي بعده يفتح.
+ * - فيه واجب و/أو امتحان → لازم يخلصهم بدرجة النجاح (60%) مع الفيديوهات.
+ * - كورس من غير أي محتوى → مفيش حاجة تتقفل عليه.
  */
 
 export const GATE_KEY = 'adel-course-gate-v1';
@@ -55,9 +57,23 @@ export function recordGate(courseId: string | undefined | null, kind: 'exam' | '
   }
 }
 
-export function isCoursePassed(courseId: string): boolean {
+/**
+ * هل الطالب خلّص الكورس ده فعلًا؟
+ * القياس على محتوى الكورس: فيديوهات تتفرج، وواجب/امتحان لو موجودين بدرجة النجاح.
+ * الكورس اللي فيه فيديوهات بس بيكتمل بمجرد مشاهدة كل الفيديوهات.
+ */
+export function isCoursePassed(courseId: string, requirement?: CourseRequirement, progress?: CourseProgressInfo): boolean {
   const gate = getGate(courseId);
-  return Number(gate.exam || 0) >= PASS_PERCENT && Number(gate.assignment || 0) >= PASS_PERCENT;
+  const videos = Math.max(0, Number(requirement?.videos || 0));
+  const assignments = Math.max(0, Number(requirement?.assignments || 0));
+  const exams = Math.max(0, Number(requirement?.exams || 0));
+  if (videos + assignments + exams === 0) {
+    return Number(gate.exam || 0) >= PASS_PERCENT && Number(gate.assignment || 0) >= PASS_PERCENT;
+  }
+  if (videos > 0 && Number(progress?.watched || 0) < videos) return false;
+  if (assignments > 0 && Number(gate.assignment || 0) < PASS_PERCENT) return false;
+  if (exams > 0 && Number(gate.exam || 0) < PASS_PERCENT) return false;
+  return true;
 }
 
 export type GateState = {
@@ -65,39 +81,78 @@ export type GateState = {
   passed: boolean;
   needsExam: boolean;
   needsAssignment: boolean;
+  needsVideos: boolean;
   reason: string;
+  /** المطلوب من الكورس ده فعلًا (فيديوهات/واجب/امتحان) */
+  requires?: { videos: number; assignments: number; exams: number };
 };
+
+/** محتوى الكورس الحقيقي — القفل بيتحدد على أساسه مش على أساس افتراضات. */
+export type CourseRequirement = { videos?: number; assignments?: number; exams?: number };
+/** تقدّم الطالب الحقيقي (عدد الفيديوهات اللي خلصها). */
+export type CourseProgressInfo = { watched?: number };
 
 /**
  * @param courseId الكورس المطلوب فتحه
  * @param previousIds الكورسات اللي قبله بالترتيب
  */
-export function gateStateFor(courseId: string, previousIds: string[]): GateState {
-  const passed = isCoursePassed(courseId);
-  if (passed) return { locked: false, passed: true, needsExam: false, needsAssignment: false, reason: 'خلصت الكورس ده ✅' };
-  const blockedBy = previousIds.find((id) => id !== courseId && !isCoursePassed(id));
+export function gateStateFor(
+  courseId: string,
+  previousIds: string[],
+  requirement?: CourseRequirement,
+  progress?: CourseProgressInfo,
+  context?: { requirements?: Record<string, CourseRequirement>; progress?: Record<string, CourseProgressInfo> },
+): GateState {
+  const videos = Math.max(0, Number(requirement?.videos || 0));
+  const assignments = Math.max(0, Number(requirement?.assignments || 0));
+  const exams = Math.max(0, Number(requirement?.exams || 0));
+  const requires = { videos, assignments, exams };
+
   const gate = getGate(courseId);
-  const needsExam = Number(gate.exam || 0) < PASS_PERCENT;
-  const needsAssignment = Number(gate.assignment || 0) < PASS_PERCENT;
+  const needsVideos = videos > 0 && Number(progress?.watched || 0) < videos;
+  const needsAssignment = assignments > 0 && Number(gate.assignment || 0) < PASS_PERCENT;
+  const needsExam = exams > 0 && Number(gate.exam || 0) < PASS_PERCENT;
+
+  // كورس فاضي من غير أي محتوى: مفيش حاجة تتقفل عليه
+  const hasContent = videos + assignments + exams > 0;
+  const passed = hasContent
+    ? !needsVideos && !needsAssignment && !needsExam
+    : Boolean(gate.exam || gate.assignment);
+
+  if (passed) {
+    return { locked: false, passed: true, needsExam: false, needsAssignment: false, needsVideos: false, requires, reason: 'خلصت الكورس ده ✅' };
+  }
+
+  const blockedBy = previousIds.find(
+    (id) => id !== courseId && !isCoursePassed(id, context?.requirements?.[id], context?.progress?.[id]),
+  );
   if (blockedBy) {
     return {
       locked: true,
       passed: false,
       needsExam,
       needsAssignment,
-      reason: 'الكورس ده مقفول لحد ما تخلّص الكورس اللي قبله وتنجح في واجبه وامتحانه 🔒',
+      needsVideos,
+      requires,
+      reason: 'الكورس ده مقفول لحد ما تخلّص الكورس اللي قبله 🔒',
     };
   }
+
+  const missing: string[] = [];
+  if (needsVideos) missing.push('فيديوهات الكورس');
+  if (needsAssignment) missing.push('الواجب (٦٠٪ على الأقل)');
+  if (needsExam) missing.push('امتحان الكورس (٦٠٪ على الأقل)');
+
   return {
     locked: false,
     passed: false,
     needsExam,
     needsAssignment,
-    reason: needsExam && needsAssignment
-      ? 'سلّم الواجب وامتحن الكورس (٦٠٪ على الأقل) وافتح الشهادة.'
-      : needsExam
-        ? 'فاضل امتحان الكورس — ٦٠٪ على الأقل.'
-        : 'فاضل تسليم الواجب.',
+    needsVideos,
+    requires,
+    reason: missing.length
+      ? `فاضل: ${missing.join(' + ')} — وبعدها الكورس اللي بعده يفتح.`
+      : 'كمّل الكورس وافتح اللي بعده.',
   };
 }
 
@@ -114,10 +169,20 @@ export function sortCoursesForPath<T extends { created_at?: string | null; grade
 }
 
 /** هل الكورس ده هو التالي المتاح للطالب؟ (الكورس الجديد مقفول لحد ما اللي قبله ينجح) */
-export function pathStateFor<T extends { id: string }>(list: T[]): Array<{ course: T; gate: GateState }> {
+export function pathStateFor<T extends { id: string }>(
+  list: T[],
+  requirements?: Record<string, CourseRequirement>,
+  progress?: Record<string, CourseProgressInfo>,
+): Array<{ course: T; gate: GateState }> {
   const ordered = sortCoursesForPath(list as unknown as Array<T & { created_at?: string | null }>);
   return ordered.map((course, index) => ({
     course,
-    gate: gateStateFor(course.id, ordered.slice(0, index).map((row) => row.id)),
+    gate: gateStateFor(
+      course.id,
+      ordered.slice(0, index).map((row) => row.id),
+      requirements?.[course.id],
+      progress?.[course.id],
+      { requirements, progress },
+    ),
   }));
 }

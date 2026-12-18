@@ -22,7 +22,7 @@ test('pass34: القفل على الكورس الجديد — ترتيب مسا�
   assert.match(gate, /export function sortCoursesForPath/);
   assert.match(gate, /export function pathStateFor/);
   assert.match(app, /import \{gateStateFor,isCoursePassed,pathStateFor\} from '\.\/lib\/courseGate'/);
-  assert.match(app, /const pathRows=pathStateFor\(courses as Course\[\]\);/);
+  assert.match(app, /pathRows=pathStateFor\(courses,(reqMap|requirements)/);
   assert.match(contents, /sortCoursesForPath\(courses\)/);
 });
 
