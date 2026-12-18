@@ -47,7 +47,7 @@ test('mobile academy navigation and account access remain reachable on small scr
 });
 
 test('each release rotates the PWA shell cache and removes older academy caches', () => {
-  assert.match(worker, /adel-academy-shell-v74/);
+  assert.match(worker, /adel-academy-shell-v75/);
   assert.match(worker, /key !== CACHE_NAME/);
   assert.match(worker, /caches\.delete\(key\)/);
 });
@@ -59,11 +59,13 @@ test('QR wordmark overlay is positioned relative to the QR image, not the dialog
   assert.match(await readFile(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.academy-qr-image\{position:relative/);
 });
 
-test('QR is generated from the live academy URL and offers an SVG version', () => {
-  assert.match(academyQr, /qrPngUrl=.*api\.qrserver\.com/);
-  assert.match(academyQr, /qrSvgUrl=.*format=svg/);
-  assert.match(academyQr, /encodeURIComponent\(academyUrl\)/);
+test('QR is generated offline from the live academy URL and offers a PNG download', () => {
+  assert.match(academyQr, /import\('qrcode'\)/);
+  assert.match(academyQr, /QR\.toDataURL\(academyUrl/);
+  assert.doesNotMatch(academyQr, /api\.qrserver\.com/);
+  assert.match(academyQr, /academyUrl = 'https:\/\/bgdjb\.github\.io\/ADEL-ABBADY-ACADEMY-PLUS\/'/);
   assert.match(academyQr, /ADEL ABBADY ACADEMY/);
+  assert.match(academyQr, /AcademyQuickLogin/);
 });
 
 test('offline worker warms the app bundles and caches only same-origin static assets', () => {
