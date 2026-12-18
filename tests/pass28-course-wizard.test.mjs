@@ -7,6 +7,7 @@ const wizard = readFileSync(new URL('../src/components/AcademyCourseWizard.tsx',
 const workspace = readFileSync(new URL('../src/components/AcademyWorkspace.tsx', import.meta.url), 'utf8');
 const contents = readFileSync(new URL('../src/components/AcademyCourseContents.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const intake = readFileSync(new URL('../src/lib/examIntake.ts', import.meta.url), 'utf8');
 
 test('pass28: one workshop creates the whole course in the order the owner asked', () => {
   assert.ok(existsSync(new URL('../src/components/AcademyCourseWizard.tsx', import.meta.url)));
@@ -20,15 +21,16 @@ test('pass28: the wizard writes every table the platform needs', () => {
   for (const table of ["from('courses')", "from('course_units')", "from('lessons')", "from('course_resources')", "from('assignments')", "from('assignment_answer_keys')", "from('question_bank')"]) {
     assert.ok(wizard.includes(table), `${table} insert missing`);
   }
-  assert.match(wizard, /answer_key: \{ answer: question\.options\[question\.answerIndex\]/);
+  assert.match(intake, /answer_key: \{ answer: question\.answer \}/);
+  assert.match(wizard, /toQuestionRows\(finalQuestions/);
   assert.match(wizard, /published: true/);
 });
 
 test('pass28: the exam parser understands the pasted formats', () => {
   assert.match(wizard, /export function parseExamQuestions/);
-  assert.match(wizard, /includes\('\|'\)/);
-  assert.match(wizard, /answer\|correct\|الإجابة/);
-  assert.match(wizard, /questions\.push\(\{ prompt, options/);
+  assert.match(intake, /includes\('\|'\)/);
+  assert.match(intake, /answer\|correct\|الإجابة/);
+  assert.match(intake, /questions\.push\(\{ prompt, options/);
 });
 
 test('pass28: a student can finally sit a course exam', () => {
