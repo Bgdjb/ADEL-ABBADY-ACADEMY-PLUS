@@ -25,5 +25,5 @@ test('pass36: رسومات أغنى على غلاف كل كورس', () => {
   assert.match(cover, /function decorFor\(identity: CourseIdentity\)/);
   assert.match(cover, /sparkle\(44, 40, 9\)/);
   assert.match(cover, /decorFor\(identity\)/);
-  assert.match(sw, /adel-academy-shell-v77/);
+  assert.match(sw, /adel-academy-shell-v78/);
 });

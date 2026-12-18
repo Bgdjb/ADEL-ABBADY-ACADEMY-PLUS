@@ -67,5 +67,5 @@ test('filler sections are gone and real learning shortcuts come first', () => {
   const order = [...shortcuts[1].matchAll(/tab:'([a-z-]+)'/g)].map((m) => m[1]);
   assert.deepEqual(order.slice(0, 5), ['courses', 'my-assignments', 'exam-bank', 'course-contents', 'my-account']);
   assert.ok(order.includes('funny'), 'the games stay available, just later');
-  assert.match(app, /ids:\['courses','my-learning','my-assignments','assignments','course-contents','exams','exam-bank','my-account'\]/);
+  assert.match(app, /ids:\['courses','study-studio','my-learning','my-assignments','assignments','course-contents','exams','exam-bank','my-account'\]/);
 });

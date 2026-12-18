@@ -60,6 +60,6 @@ test('all three staff pages are in the menu with labels and emojis', () => {
   }
   assert.match(app, /'teacher-hub':'Teacher Hub'/);
   assert.match(app, /'teacher-hub':'🎓'/);
-  assert.match(app, /ids:\['course-manager','courses','studio','assignment-studio','question-bank','exam-studio'/);
+  assert.match(app, /ids:\['course-manager','courses','study-studio','studio','assignment-studio','question-bank','exam-studio'/);
   assert.match(css, /html body\[data-theme="dark"\] \.th-tiles button/);
 });
