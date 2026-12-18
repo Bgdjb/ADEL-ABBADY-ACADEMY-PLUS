@@ -51,6 +51,7 @@ export default function AcademySentences() {
   return (
     <div className="academy-sentences" dir="rtl">
       <header className="sn-hero">
+        <img className="sn-art" src="./heroes/hero-4.webp?v=5" alt="" loading="lazy" />
         <div>
           <span className="eyebrow">SENTENCE LIBRARY</span>
           <h2>جمل الأكاديمية 📚</h2>

@@ -11,6 +11,7 @@ import { addCertificate } from '../lib/localCertificates';
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
 type Item = { id?: string; q: string; options: string[]; a: number; why: string; skill: Skill; difficulty?: number };
+type LessonRow = { id: string; title: string };
 
 const QUESTIONS: Question[] = [
   { q: 'She ___ to school every day.', options: ['go', 'goes', 'going', 'gone'], a: 1, why: 'المضارع البسيط مع he/she/it بنضيف s للفعل.', skill: 'قواعد' },
@@ -52,6 +53,16 @@ const QUESTIONS: Question[] = [
   { q: "He's afraid ___ spiders.", options: ['from', 'of', 'with', 'at'], a: 1, why: 'afraid of = خايف من.', skill: 'استخدام' },
   { q: 'She apologised ___ being late.', options: ['of', 'for', 'at', 'to'], a: 1, why: 'apologise for = يعتذر عن.', skill: 'استخدام' },
 ];
+
+/** سلم الصعوبة: من الأسهل للمستحيل — الطالب بيختار بنفسه. */
+const LEVELS = [
+  { id: 'all', label: 'الكل', emoji: '🎲', max: null, hint: 'خلطة من كل المستويات' },
+  { id: 'easy', label: 'سهل', emoji: '🟢', max: 1, hint: 'أسئلة مباشرة للتدفئة' },
+  { id: 'medium', label: 'متوسط', emoji: '🟡', max: 2, hint: 'قواعد أساسية بسياق' },
+  { id: 'hard', label: 'صعب', emoji: '🟠', max: 3, hint: 'تمييز بين القواعد' },
+  { id: 'xhard', label: 'صعب جدًا', emoji: '🔴', max: 4, hint: 'أسئلة ثانوية عامة' },
+  { id: 'impossible', label: 'مستحيل', emoji: '💀', max: 5, hint: 'للمحترفين بس' },
+] as const;
 
 const EXAM_SIZES = [10, 20, 30];
 const PASS = 60;
@@ -99,7 +110,15 @@ function localBank(): Item[] {
   }
 }
 
-export default function AcademyExamBank({ studentName, supabase }: { studentName?: string; supabase?: SupabaseClient | null }) {
+/** الصف بيفتح الصعوبة المناسبة أول مرة — طالب ثالثة ثانوي مش هيبدأ بأسئلة سهلة. */
+function defaultLevel(grade?: string | null) {
+  const text = String(grade || '');
+  if (/ثالث|الثالث|3rd|12/.test(text)) return 'hard' as const;
+  if (/ثاني|الثاني|2nd|11/.test(text)) return 'medium' as const;
+  return 'all' as const;
+}
+
+export default function AcademyExamBank({ studentName, supabase, gradeLevel }: { studentName?: string; supabase?: SupabaseClient | null; gradeLevel?: string | null }) {
   const [skill, setSkill] = useState<'الكل' | Skill>('الكل');
   const [seed, setSeed] = useState(() => (Date.now() % 100000) + 1);
   const [size, setSize] = useState(10);
@@ -112,6 +131,14 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
   const [grading, setGrading] = useState(false);
   const [gradingError, setGradingError] = useState('');
   const [grades, setGrades] = useState<Record<string, { answer_index: number; explanation: string }>>({});
+  const [level, setLevel] = useState<(typeof LEVELS)[number]['id']>(() => defaultLevel(gradeLevel));
+  const [lessons, setLessons] = useState<LessonRow[]>([]);
+  const [lessonQuery, setLessonQuery] = useState('');
+  const [lessonTitle, setLessonTitle] = useState('');
+  const [lessonPool, setLessonPool] = useState<Item[] | null>(null);
+  const [lessonBusy, setLessonBusy] = useState(false);
+  const [lessonNote, setLessonNote] = useState('');
+  const [certNote, setCertNote] = useState('');
 
   useEffect(() => {
     try {
@@ -148,6 +175,55 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
     };
   }, [supabase]);
 
+  useEffect(() => {
+    let alive = true;
+    async function loadLessons() {
+      if (!supabase) return;
+      const { data } = await supabase.from('lessons').select('id,title').eq('published', true).order('title').limit(200);
+      if (alive && Array.isArray(data)) setLessons(data.map((row: any) => ({ id: String(row.id), title: String(row.title || '') })));
+    }
+    void loadLessons();
+    return () => { alive = false; };
+  }, [supabase]);
+
+  /** امتحان فوري على درس: بندوّر على الدرس بالاسم وبنجهّز الأسئلة فورًا. */
+  async function startLessonExam(title: string) {
+    const clean = title.trim();
+    if (!clean || !supabase) { setLessonNote('محتاج تكون داخل بحساب عشان نطلعلك أسئلة الدرس.'); return; }
+    setLessonBusy(true);
+    setLessonNote('');
+    const { data, error } = await supabase.rpc('academy_lesson_exam', { p_lesson_title: clean, p_limit: size, p_max_difficulty: levelMax() });
+    setLessonBusy(false);
+    if (error) { setLessonNote('معرفناش نجهّز الامتحان: ' + error.message); return; }
+    const rows = Array.isArray(data) ? data : [];
+    if (!rows.length) {
+      setLessonNote(`مفيش أسئلة على «${clean}» لسه — اطلب من المستر يضيف أسئلة للدرس أو جرّب امتحان شامل.`);
+      return;
+    }
+    const items: Item[] = rows.map((row: any) => ({
+      id: String(row.id),
+      q: String(row.prompt || ''),
+      options: (Array.isArray(row.options) ? row.options : []).map(String),
+      a: -1,
+      why: String(row.explanation || ''),
+      skill: toSkill(row.skill),
+      difficulty: Number(row.difficulty) || 2,
+    })).filter((row) => row.q && row.options.length === 4);
+    if (!items.length) { setLessonNote('أسئلة الدرس مش جاهزة للامتحان (لازم ٤ اختيارات) — المستر يقدر يظبطها في ثانية.'); return; }
+    setLessonPool(items);
+    setLessonTitle(clean);
+    setAnswers({});
+    setSubmitted(false);
+    setResult(null);
+    setGrades({});
+    setSeed((Date.now() % 100000) + 1);
+  }
+
+  function levelMax() {
+    const row = LEVELS.find((entry) => entry.id === level);
+    return row && row.max !== null ? row.max : null;
+  }
+
   // امتحان متدرّج: سهل → متوسط → صعب
   const ladder = (list: Item[]) => list
     .map((item, index) => ({ item, index, rank: Number(item.difficulty) || (index >= 24 ? 3 : index >= 12 ? 2 : 1) }))
@@ -155,12 +231,22 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
     .map((row) => row.item);
 
   const exam = useMemo(() => {
-    const pick = (pool: Item[]) => (skill === 'الكل' ? pool : pool.filter((question) => question.skill === skill));
+    const cap = levelMax();
+    const inLevel = (pool: Item[]) => (cap === null ? pool : pool.filter((question) => (Number(question.difficulty) || 2) <= cap));
+    const pick = (pool: Item[]) => {
+      const bySkill = skill === 'الكل' ? pool : pool.filter((question) => question.skill === skill);
+      const byLevel = inLevel(bySkill);
+      return byLevel.length ? byLevel : bySkill;
+    };
+    if (lessonPool && lessonPool.length) {
+      return ladder(inLevel(skill === 'الكل' ? lessonPool : lessonPool.filter((question) => question.skill === skill)))
+        .slice(0, Math.min(size, lessonPool.length));
+    }
     const cloud = pick(remotePool);
     if (cloud.length >= size) return ladder(shuffle(cloud, seed).slice(0, size));
     const builtIn: Item[] = QUESTIONS.map((question) => ({ ...question }));
     return ladder(shuffle(pick(builtIn), seed).slice(0, Math.min(size, pick(builtIn).length)));
-  }, [skill, seed, remotePool, size]);
+  }, [skill, seed, remotePool, size, level, lessonPool]);
 
   const answered = Object.keys(answers).length;
   const correct = result?.correct ?? 0;
@@ -171,6 +257,15 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
   function choose(position: number, option: number) {
     if (submitted) return;
     setAnswers((current) => ({ ...current, [position]: option }));
+  }
+
+  /** شهادة تلقائية من السيرفر أول ما ينجح — من غير ما يدوس زرار. */
+  async function autoCertificate(score: number, total: number) {
+    const title = lessonTitle ? `امتحان درس · ${lessonTitle}` : `امتحان ${skill === 'الكل' ? 'شامل' : skill}`;
+    if (!supabase) { setCertNote('شهادتك اتحفظت على جهازك 🎓'); return; }
+    const { data, error } = await supabase.rpc('academy_issue_exam_certificate', { p_title: title, p_score: score, p_total: total });
+    if (error) { setCertNote('الشهادة على جهازك — والسحابة هتاخدها مع أول اتصال.'); return; }
+    setCertNote(data ? `شهادتك اتسجلت في حسابك تلقائيًا ✅ (${title})` : 'شهادتك محفوظة على جهازك 🎓');
   }
 
   function saveAttempt(score: number, total: number) {
@@ -218,10 +313,11 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
       void addCertificate({
         student: name || studentName,
         kind: 'اجتياز امتحان',
-        title: `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
+        title: lessonTitle ? `امتحان درس · ${lessonTitle}` : `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
         score,
         total: exam.length,
       });
+      if (score >= exam.length * 0.6) void autoCertificate(score, exam.length);
       return;
     }
     const score = exam.reduce((total, question, position) => total + (answers[position] === question.a ? 1 : 0), 0);
@@ -231,14 +327,19 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
     void addCertificate({
       student: name || studentName,
       kind: 'اجتياز امتحان',
-      title: `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
+      title: lessonTitle ? `امتحان درس · ${lessonTitle}` : `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
       score,
       total: exam.length,
     });
+    if (score >= exam.length * 0.6) void autoCertificate(score, exam.length);
   }
 
   function restart(nextSkill: 'الكل' | Skill = skill) {
     setSkill(nextSkill);
+    setLessonPool(null);
+    setLessonTitle('');
+    setLessonNote('');
+    setCertNote('');
     setSeed((Date.now() % 100000) + 1);
     setAnswers({});
     setSubmitted(false);
@@ -282,6 +383,64 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
           {remotePool.length > 0 && <div><b>{remotePool.length}</b><small>سؤال من المستر 🎓</small></div>}
         </div>
       </header>
+
+      <section className="ex-lesson-picker" aria-label="امتحان على درس">
+        <div className="ex-panel-head">
+          <b>🎯 امتحان على درس معيّن</b>
+          <small>اكتب اسم الدرس، ودوس «قع عليه» — الامتحان يجهز في نفس اللحظة.</small>
+        </div>
+        <div className="ex-lesson-form">
+          <input
+            list="ex-lesson-list"
+            value={lessonQuery}
+            onChange={(event) => setLessonQuery(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void startLessonExam(lessonQuery); } }}
+            placeholder="مثال: Present Perfect — Unit 3"
+          />
+          <datalist id="ex-lesson-list">
+            {lessons.map((lesson) => <option key={lesson.id} value={lesson.title} />)}
+          </datalist>
+          <button type="button" className="primary" disabled={lessonBusy} onClick={() => { void startLessonExam(lessonQuery); }}>
+            {lessonBusy ? 'بنجهّز…' : '⚡ قع عليه'}
+          </button>
+          {lessonTitle && <button type="button" className="secondary" onClick={() => restart()}>✖️ شيل الدرس</button>}
+        </div>
+        {lessons.length > 0 && (
+          <div className="ex-lesson-chips">
+            {lessons.slice(0, 6).map((lesson) => (
+              <button type="button" key={lesson.id} className="ex-lesson-chip" onClick={() => { setLessonQuery(lesson.title); void startLessonExam(lesson.title); }}>
+                📘 {lesson.title}
+              </button>
+            ))}
+          </div>
+        )}
+        {lessonNote && <p className="ex-note">⚠️ {lessonNote}</p>}
+      </section>
+
+      <section className="ex-levels" aria-label="اختيار مستوى الصعوبة">
+        <div className="ex-panel-head">
+          <b>🪜 سلّم الصعوبة</b>
+          <small>{lessonTitle ? `الامتحان الحالي على درس: ${lessonTitle}` : 'اختار مستواك — من السهل للمستحيل.'}</small>
+        </div>
+        <div className="ex-level-chips">
+          {LEVELS.map((row) => (
+            <button
+              type="button"
+              key={row.id}
+              className={'ex-level' + (level === row.id ? ' active' : '')}
+              onClick={() => setLevel(row.id)}
+              title={row.hint}
+            >
+              <span>{row.emoji}</span>{row.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <p className="ex-notice">
+        📣 <b>تنويه قبل ما تبدأ:</b> امتحن نفسك بهدوء — التصحيح فوري، والشهادة بتتسجل تلقائي لو جبت ٦٠٪ أو أكتر.
+        لو قفلت الصفحة في النص، المحاولة بتتحسب خلاص، فخُد وقتك.
+      </p>
 
       <div className="ex-progress">
         <span style={{ width: `${exam.length ? (answered / exam.length) * 100 : 0}%` }} />
@@ -349,6 +508,7 @@ export default function AcademyExamBank({ studentName, supabase }: { studentName
           <b>{passed ? 'مبروك! نجحت' : 'مش بعيد — جرّب تاني'}</b>
           <p>درجتك: <b>{correct}</b> من {exam.length} · النسبة <b>{percent}%</b></p>
           <div className="ex-scorebar"><span style={{ width: `${percent}%` }} /></div>
+          {certNote && <p className="ex-cert-note">🎓 {certNote}</p>}
           <div className="ex-result-actions">
             <button type="button" className="secondary" onClick={() => restart()}>🔄 امتحان جديد</button>
             <button type="button" onClick={() => speak(exam[0]?.q || 'Good job')}>🔊 اسمع سؤال</button>

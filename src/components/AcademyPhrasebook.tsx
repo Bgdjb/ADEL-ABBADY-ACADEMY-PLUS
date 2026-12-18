@@ -160,6 +160,7 @@ export default function AcademyPhrasebook() {
   return (
     <div className="academy-phrasebook" dir="rtl">
       <header className="pb-hero">
+        <img className="pb-art" src="./heroes/hero-team.webp?v=5" alt="" loading="lazy" />
         <div>
           <span className="eyebrow">EVERYDAY ENGLISH</span>
           <h2>عبارات المحادثة اليومية 💬</h2>

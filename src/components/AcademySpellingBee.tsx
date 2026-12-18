@@ -128,6 +128,7 @@ export default function AcademySpellingBee() {
   return (
     <div className="academy-spelling" dir="rtl">
       <header className="sb-hero">
+        <img className="sb-art" src="./heroes/study-hero-a.webp?v=5" alt="" loading="lazy" />
         <div>
           <span className="eyebrow">SPELLING BEE</span>
           <h2>تحدي التهجئة 🐝</h2>

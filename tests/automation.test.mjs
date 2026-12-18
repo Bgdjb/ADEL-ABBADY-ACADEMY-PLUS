@@ -68,7 +68,7 @@ test('30 assistants and all hero characters are rendered with neutral page trans
 });
 
 test('El Abbady Bot unifies AI chat, cumulative review and honest local fallbacks', () => {
-  assert.match(app, /\['ai-team','العبادي بوت',Bot\]/);
+  assert.match(app, /\['ai-team','Al Abbady Bot',Bot\]/);
   assert.match(component, /محادثة العبادي بوت/);
   assert.match(component, /agentId: 'student'/);
   assert.match(component, /localBotAnswer/);

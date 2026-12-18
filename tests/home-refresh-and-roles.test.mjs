@@ -10,7 +10,7 @@ test('the donations page is gone and the student notes take its place', () => {
   assert.equal(/tab==='donations'/.test(app), false);
   assert.equal(/\['donations','مبادرات الدعم'/.test(app), false);
   assert.match(app, /\['notes','ملاحظاتك',PenLine\]/);
-  assert.match(app, /ids:\['my-profile','notes','suggestions'/);
+  assert.match(app, /ids:\['my-account','my-profile','certificates','notes','suggestions'\]/);
   assert.match(app, /\{title:'بروجريشن 🚀'/);
   assert.match(app, /\{tab==='notes'&&<AcademyNotes studentId=\{profile\?\.id\|\|'guest'\}/);
 });

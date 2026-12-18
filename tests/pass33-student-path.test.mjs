@@ -9,7 +9,7 @@ const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 test('pass33: الكورس خطوة بخطوة — اشترك ثم فيديو ثم ملفات ثم واجب ثم امتحان ثم اللي بعده', () => {
   assert.match(contents, /الخطوة ١ — اشترك في الكورس/);
-  assert.match(contents, /className="cc-steps"/);
+  assert.match(contents, /className="cc-launcher"/);
   assert.match(contents, /href="#cc-video"/);
   assert.match(contents, /href="#cc-files"/);
   assert.match(contents, /href="#cc-assignment"/);
@@ -48,5 +48,5 @@ test('pass33: صفحة البداية للزائر فيها كورسات حقي�
   assert.match(app, /className="public-course-card"/);
   assert.match(app, /setMode\('login'\);setAuthOpen\(true\);setGuestMode\(false\);setError\(''\)/);
   assert.match(styles, /\.public-courses-grid\{/);
-  assert.match(sw, /adel-academy-shell-v84/);
+  assert.match(sw, /adel-academy-shell-v85/);
 });
