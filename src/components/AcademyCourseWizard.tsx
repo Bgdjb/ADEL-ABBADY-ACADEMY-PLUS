@@ -1,11 +1,19 @@
 import { useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { BookOpen, CheckCircle2, FileText, ListChecks, Plus, Rocket, Trash2, Video, Wand2 } from 'lucide-react';
+import {
+  BookOpen, CheckCircle2, FileText, Image as ImageIcon, ListChecks, Lock, LockOpen, Plus,
+  Rocket, Sparkles, Trash2, Upload, Video, Wand2,
+} from 'lucide-react';
 import CourseCoverArt from './CourseCoverArt';
 import {
   craftLessonDescription, craftQualityNotes, craftRichDescription,
   craftTranscriptStub, parseLessonLink, smartCourseDefaults,
 } from '../lib/smartCourse';
+import { suggestCourseIdentity } from '../lib/courseFactory';
+import {
+  DIFFICULTY_STEPS, fromOcrQuestions, parseExamText,
+  toMultipleChoice, toQuestionRows, type IntakeQuestion,
+} from '../lib/examIntake';
 
 /**
  * معمل إنشاء الكورس 🧪 — كل حاجة في صفحة واحدة:
@@ -36,66 +44,33 @@ const YEARS: Array<[string, string]> = [
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-/** بيقرأ أسئلة الاختيار من متعدد من نص حر: "1. السؤال" + "A) ..." + "Answer: B" أو صيغة الأنابيب. */
+/** بيقرأ أسئلة الاختيار من متعدد من نص حر (نفس القارئ المستخدم في استوديو الامتحانات). */
 export function parseExamQuestions(text: string, keyText = ''): ParsedQuestion[] {
-  const raw = String(text || '').replace(/\r/g, '');
-  const questions: ParsedQuestion[] = [];
-  const blocks = raw.split(/\n(?=\s*\d{1,2}[).\-]\s)/);
+  return parseExamText(text, keyText).map((question) => {
+    const answerIndex = Math.max(0, question.options.indexOf(question.answer));
+    return {
+      prompt: question.prompt,
+      options: question.options,
+      answerIndex,
+      explanation: question.explanation || undefined,
+    };
+  });
+}
 
-  for (const block of blocks) {
-    const lines = block.split('\n').map((line) => line.trim()).filter(Boolean);
-    if (!lines.length) continue;
-
-    // صيغة أنابيب: question | A | B | C | D | B
-    if (lines.length === 1 && lines[0].includes('|')) {
-      const parts = lines[0].split('|').map((part) => part.trim()).filter(Boolean);
-      if (parts.length >= 4) {
-        const prompt = parts[0].replace(/^\d+[).\-]\s*/, '');
-        const tail = parts[parts.length - 1];
-        const answerIndex = /^[A-Fa-f]$/.test(tail) ? LETTERS.indexOf(tail.toUpperCase()) : Number(tail) - 1;
-        const options = parts.slice(1, parts.length - 1).map((option) => option.replace(/^[A-Fa-f][).\-]\s*/, ''));
-        if (prompt && options.length >= 2) {
-          questions.push({ prompt, options, answerIndex: Math.max(0, Math.min(options.length - 1, answerIndex)) });
-          continue;
-        }
+/** بنحوّل الأسئلة لنص منظم عشان المستخدم يعدّله بنفسه بسهولة. */
+export function questionsToText(list: IntakeQuestion[]): string {
+  return list
+    .map((question, index) => {
+      const body = [`${index + 1}. ${question.prompt}`];
+      question.options.forEach((option, optionIndex) => body.push(`${LETTERS[optionIndex] || optionIndex + 1}) ${option}`));
+      if (question.answer) {
+        const at = question.options.indexOf(question.answer);
+        body.push(`Answer: ${at >= 0 ? LETTERS[at] : question.answer}`);
       }
-    }
-
-    const prompt = lines[0].replace(/^\d{1,2}[).\-]\s*/, '').trim();
-    const options: string[] = [];
-    let answerIndex = -1;
-    let explanation = '';
-    for (const line of lines.slice(1)) {
-      const option = line.match(/^[A-Fa-f][).\-:]\s*(.+)$/);
-      const answer = line.match(/^(?:answer|correct|الإجابة|الاجابة|الصح)\s*[:=\-]?\s*(.+)$/i);
-      const explain = line.match(/^(?:explanation|explain|التفسير|التعليل)\s*[:=\-]?\s*(.+)$/i);
-      if (option) options.push(option[1].trim());
-      else if (answer) {
-        const value = answer[1].trim();
-        answerIndex = /^[A-Fa-f]$/.test(value) ? LETTERS.indexOf(value.toUpperCase()) : Number(value) - 1;
-      } else if (explain) explanation = explain[1].trim();
-      else if (options.length && !answerIndex) options[options.length - 1] += ' ' + line;
-    }
-    if (prompt && options.length >= 2) {
-      questions.push({ prompt, options, answerIndex: answerIndex >= 0 ? answerIndex : 0, explanation: explanation || undefined });
-    }
-  }
-
-  // نموذج إجابة منفصل: "1-B 2-C" أو "B C A D" أو سطر لكل سؤال
-  if (keyText.trim()) {
-    const tokens = keyText.toUpperCase().match(/\b[A-F]\b|\b[1-6]\b/g) || [];
-    const letters = keyText.toUpperCase().match(/\b[A-F]\b/g) || [];
-    const source = letters.length >= questions.length ? letters : tokens;
-    source.forEach((token, index) => {
-      if (!questions[index]) return;
-      const asLetter = LETTERS.indexOf(token);
-      const asNumber = Number(token) - 1;
-      const indexValue = asLetter >= 0 ? asLetter : asNumber;
-      if (indexValue >= 0 && indexValue < questions[index].options.length) questions[index].answerIndex = indexValue;
-    });
-  }
-
-  return questions;
+      if (question.explanation) body.push(`Explanation: ${question.explanation}`);
+      return body.join('\n');
+    })
+    .join('\n\n');
 }
 
 function lines(text: string): string[] {
@@ -113,6 +88,14 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
   const [assignmentKey, setAssignmentKey] = useState('');
   const [examText, setExamText] = useState('');
   const [examKey, setExamKey] = useState('');
+  const [lockedLessons, setLockedLessons] = useState<Record<number, boolean>>({});
+  const [mcqMode, setMcqMode] = useState(true);
+  const [difficulty, setDifficulty] = useState(2);
+  const [questionEdits, setQuestionEdits] = useState<Record<number, Partial<IntakeQuestion>>>({});
+  const [descriptionOverride, setDescriptionOverride] = useState('');
+  const [ideaLines, setIdeaLines] = useState<string[]>([]);
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [identityNote, setIdentityNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
   const [done, setDone] = useState<null | { courseId: string; lessons: number; files: number; questions: number; assignment: boolean }>(null);
@@ -122,10 +105,18 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
   const yearLabel = YEARS.find(([value]) => value === effectiveYear)?.[1] || '';
   const videoList = lines(videos);
   const fileList = lines(filesText);
-  const questions = useMemo(() => parseExamQuestions(examText, examKey), [examText, examKey]);
+  const parsedQuestions = useMemo(() => parseExamText(examText, examKey), [examText, examKey]);
+  const questions = useMemo<IntakeQuestion[]>(
+    () => parsedQuestions.map((question, index) => ({ ...question, difficulty, ...(questionEdits[index] || {}) })),
+    [parsedQuestions, questionEdits, difficulty],
+  );
+  const finalQuestions = useMemo<IntakeQuestion[]>(
+    () => (mcqMode ? questions.map((question, index) => toMultipleChoice(question, questions, index)) : questions),
+    [questions, mcqMode],
+  );
   const description = useMemo(
-    () => (title.trim().length > 3 ? craftRichDescription({ title, gradeLevel: yearLabel, subject: auto.subject }) : ''),
-    [title, yearLabel, auto.subject],
+    () => descriptionOverride || (title.trim().length > 3 ? craftRichDescription({ title, gradeLevel: yearLabel, subject: auto.subject }) : ''),
+    [descriptionOverride, title, yearLabel, auto.subject],
   );
 
   const canCreate = title.trim().length > 2 && !busy;
@@ -195,6 +186,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           duration_seconds: minutes * 60,
           sort_order: index + 1,
           published: true,
+          locked: Boolean(lockedLessons[index]),
           quality_sources: info.kind === 'youtube' ? [{ label: 'يوتيوب', url: info.clearUrl }] : [],
         });
         if (lessonError) throw new Error('درس رقم ' + (index + 1) + ': ' + lessonError.message);
@@ -254,19 +246,9 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
       }
 
       let questionsCount = 0;
-      if (questions.length) {
+      if (finalQuestions.length) {
         setProgress('بنضيف أسئلة الامتحان…');
-        const rows = questions.map((question) => ({
-          course_id: courseId,
-          skill: auto.subject || 'english',
-          question_type: 'mcq',
-          prompt: question.prompt,
-          options: question.options,
-          answer_key: { answer: question.options[question.answerIndex] || question.options[0] },
-          explanation: question.explanation || null,
-          difficulty: 2,
-          created_by: profileId,
-        }));
+        const rows = toQuestionRows(finalQuestions, { courseId, createdBy: profileId, subject: auto.subject || 'english' });
         const { error: questionsError } = await supabase.from('question_bank').insert(rows);
         if (questionsError) throw new Error('الأسئلة: ' + questionsError.message);
         questionsCount = rows.length;
@@ -280,6 +262,99 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
     } finally {
       setBusy(false);
       setProgress('');
+    }
+  }
+
+  /** اقتراحات اسم ووصف محلية — بتظهر فورًا ومحتاجة نت. */
+  function suggestLocalIdea() {
+    const ideas = suggestCourseIdentity({ title, gradeLabel: yearLabel, subject: auto.subject });
+    const first = ideas[0];
+    setIdeaLines(ideas.map((idea) => idea.name));
+    if (!title.trim() || title.trim().length < 6) setTitle(first.name);
+    setDescriptionOverride(first.description);
+    setIdentityNote('اتولدت أفكار محلية على هوية الأكاديمية — عدّل الاسم والوصف زي ما تحب.');
+    onMessage('✨ جهزت لك اسم ووصف وهوية للكورس.');
+  }
+
+  /** نفس الحاجة بس بلمسة من العبادي بوت (لو المفتاح شغال). */
+  async function suggestAiIdea() {
+    suggestLocalIdea();
+    if (!supabase || busy) return;
+    setBusy(true);
+    setProgress('بنطلب من العبادي بوت اسم ووصف…');
+    try {
+      const response = await supabase.functions.invoke('academy-ai-chat', {
+        body: {
+          agentId: 'architect',
+          grade: yearLabel,
+          message: `اكتب اسم كورس إنجليزي جذاب (سطر واحد) ووصف تسويقي قصير (٣ أسطر) لمستوى ${yearLabel || 'عام'} في مادة ${auto.subject || 'الإنجليزية'} بعنوان «${title || 'كورس جديد'}». ابدأ الاسم بسطر فيه كلمة NAME: ثم الوصف بعد سطر فيه DESCRIPTION:.`,
+        },
+      });
+      let payload: any = response.data || null;
+      const context: any = (response.error as any)?.context;
+      if (!payload && context && typeof context.clone === 'function') {
+        try {
+          payload = await context.clone().json();
+        } catch {
+          payload = null;
+        }
+      }
+      const answer = typeof payload?.answer === 'string' ? payload.answer.trim() : '';
+      if (!answer) {
+        setIdentityNote(payload?.error ? `العبادي بوت مش متاح: ${payload.error} — الأفكار المحلية فوق جاهزة.` : 'العبادي بوت مش متاح دلوقتي — الأفكار المحلية فوق جاهزة.');
+        return;
+      }
+      const nameMatch = answer.match(/NAME\s*:\s*(.+)/i);
+      const descMatch = answer.match(/DESCRIPTION\s*:\s*([\s\S]+)/i);
+      if (nameMatch) setTitle(nameMatch[1].replace(/[*_`]/g, '').trim().slice(0, 120));
+      setDescriptionOverride((descMatch ? descMatch[1] : answer).replace(/[*_`]/g, '').trim().slice(0, 2400));
+      setIdentityNote('اسم ووصف من العبادي بوت — عدّلهم زي ما تحب.');
+    } catch (error) {
+      setIdentityNote(error instanceof Error ? error.message : 'تعذر الاتصال بالعبادي بوت.');
+    } finally {
+      setBusy(false);
+      setProgress('');
+    }
+  }
+
+  /** قراءة صورة/صور الامتحان واستخراج الأسئلة تلقائيًا. */
+  async function readExamImage(files: FileList | null) {
+    if (!files || !files.length) return;
+    if (!supabase) {
+      onError('تحتاج اتصال بالسيرفر عشان نقرأ الصور.');
+      return;
+    }
+    setOcrBusy(true);
+    try {
+      let appended = '';
+      for (const file of Array.from(files).slice(0, 6)) {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('تعذر قراءة الملف.'));
+          reader.readAsDataURL(file);
+        });
+        const response = await supabase.functions.invoke('academy-ocr', { body: { image: dataUrl, mode: 'questions' } });
+        let payload: any = response.data || null;
+        const context: any = (response.error as any)?.context;
+        if (!payload && context && typeof context.clone === 'function') {
+          try {
+            payload = await context.clone().json();
+          } catch {
+            payload = null;
+          }
+        }
+        const extracted = fromOcrQuestions(payload?.questions);
+        if (extracted.length) appended += '\n' + questionsToText(extracted);
+        else if (typeof payload?.text === 'string' && payload.text.trim()) appended += '\n' + payload.text.trim();
+      }
+      if (!appended.trim()) throw new Error('مقدرتش أطلع أسئلة من الصور — جرّب صورة أوضح أو اكتب الأسئلة يدويًا.');
+      setExamText((current) => (current.trim() ? current + '\n' : '') + appended.trim());
+      onMessage('📸 اتقرأت الصور وظهرت الأسئلة — راجعها وعدّل أي حاجة قبل الحفظ.');
+    } catch (error) {
+      onError(error instanceof Error ? error.message : 'تعذر قراءة الصور.');
+    } finally {
+      setOcrBusy(false);
     }
   }
 
@@ -342,10 +417,29 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
               <input value={auto.subject} readOnly />
             </label>
           </div>
+          <div className="cw-identity">
+            <button type="button" className="ws-action" disabled={busy} onClick={suggestLocalIdea}>
+              <Sparkles size={15} /> اقترح اسم ووصف
+            </button>
+            <button type="button" className="ws-action" disabled={busy} onClick={() => void suggestAiIdea()}>
+              <Wand2 size={15} /> {busy && progress ? progress : 'خلي العبادي بوت يكتبهم'}
+            </button>
+            {!!ideaLines.length && (
+              <div className="cw-ideas">
+                {ideaLines.map((idea) => (
+                  <button type="button" key={idea} className={title === idea ? 'active' : ''} onClick={() => setTitle(idea)}>{idea}</button>
+                ))}
+              </div>
+            )}
+            {identityNote && <small className="cw-identity-note">{identityNote}</small>}
+          </div>
+          <label>وصف الكورس (تلقائي — عدّله براحتك)
+            <textarea rows={4} value={description} onChange={(event) => setDescriptionOverride(event.target.value)} placeholder="اكتب الاسم أو اضغط «اقترح اسم ووصف»" />
+          </label>
           <div className="cw-preview">
             <b>هوية الكورس والغلاف (تلقائي)</b>
             <CourseCoverArt course={{ title: title || 'كورس الأكاديمية', subject: auto.subject }} />
-            <p>{description || 'اكتب الاسم وهتلاقي الوصف والهوية ظهروا هنا فورًا.'}</p>
+            <p>{description ? description.split('\n')[0] : 'اكتب الاسم وهتلاقي الوصف والهوية ظهروا هنا فورًا.'}</p>
           </div>
           <button type="button" className="primary" disabled={title.trim().length < 3} onClick={() => setStep(2)}>التالي: الفيديوهات ←</button>
         </section>
@@ -356,6 +450,24 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           <h3><Video size={16} /> ٢ — روابط الفيديوهات (يوتيوب)</h3>
           <p className="cw-hint">لزق كل رابط في سطر. أي فيديو يوتيوب هيفتح جوه المنصة بكل خصائصه، وهيتقسم فصول تلقائي.</p>
           <textarea rows={6} value={videos} onChange={(event) => setVideos(event.target.value)} placeholder={'https://www.youtube.com/watch?v=...\nhttps://youtu.be/...'} />
+          {!!videoList.length && (
+            <div className="cw-locks">
+              <b><Lock size={14} /> اقفل المحاضرات اللي تحبها (اختياري)</b>
+              <small>المحاضرة المقفولة بتظهر للطالب بعلامة 🔒 لحد ما تفتحها إنت.</small>
+              {videoList.map((link, index) => {
+                const locked = Boolean(lockedLessons[index]);
+                return (
+                  <div className={'cw-lock-row' + (locked ? ' is-locked' : '')} key={link + index}>
+                    <span>الدرس {index + 1}</span>
+                    <em>{link.length > 42 ? link.slice(0, 42) + '…' : link}</em>
+                    <button type="button" onClick={() => setLockedLessons((current) => ({ ...current, [index]: !locked }))}>
+                      {locked ? <Lock size={14} /> : <LockOpen size={14} />} {locked ? 'مقفولة' : 'مفتوحة'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <div className="cw-row">
             <button type="button" className="ws-action" onClick={() => setStep(1)}>→ رجوع</button>
             <button type="button" className="primary" onClick={() => setStep(3)}>التالي: الملفات ←</button>
@@ -365,8 +477,9 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
 
       {step === 3 && (
         <section className="cw-card">
-          <h3><FileText size={16} /> ٣ — الـPDF والمرفقات</h3>
-          <p className="cw-hint">لزق روابط الملفات (PDF أو أي مرفق) — سطر لكل ملف. ومحتاج ترفع ملف؟ من «استوديو المحتوى» بعد الإنشاء.</p>
+          <h3><FileText size={16} /> ٣ — الـPDF والمرفقات <span className="cw-optional">اختياري</span></h3>
+          <p className="cw-hint">لزق روابط الملفات (PDF أو أي مرفق) — سطر لكل ملف. تقدر تتخطى الخطوة دي وتضيف الملفات بعدين من «استوديو المحتوى».</p>
+          <span className="cw-skip">مش إجباري — الكورس بيتحفظ عادي من غير أي مرفق.</span>
           <textarea rows={5} value={filesText} onChange={(event) => setFilesText(event.target.value)} placeholder={'https://.../unit1.pdf\nhttps://.../worksheet.pdf'} />
           <div className="cw-row">
             <button type="button" className="ws-action" onClick={() => setStep(2)}>→ رجوع</button>
@@ -377,7 +490,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
 
       {step === 4 && (
         <section className="cw-card">
-          <h3><ListChecks size={16} /> ٤ — الواجب + نموذج الإجابة</h3>
+          <h3><ListChecks size={16} /> ٤ — الواجب + نموذج الإجابة <span className="cw-optional">اختياري</span></h3>
           <label>عنوان الواجب<input value={assignmentTitle} onChange={(event) => setAssignmentTitle(event.target.value)} /></label>
           <label>نص الواجب / التعليمات
             <textarea rows={4} value={assignmentText} onChange={(event) => setAssignmentText(event.target.value)} placeholder="اكتب المطلوب من الطالب…" />
@@ -394,10 +507,15 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
 
       {step === 5 && (
         <section className="cw-card">
-          <h3><ListChecks size={16} /> ٥ — الامتحان + نموذج الإجابة</h3>
-          <p className="cw-hint">
-            الصق الأسئلة بالشكل ده (سطر لكل اختيار) أو صيغة سريعة: <code>السؤال | A | B | C | D | B</code>.
-          </p>
+          <h3><ListChecks size={16} /> ٥ — الامتحان + نموذج الإجابة <span className="cw-optional">اختياري</span></h3>
+          <div className="cw-intake">
+            <label className="cw-upload">
+              <Upload size={15} /> ارفع صورة/صور الامتحان (بنستخرج الأسئلة تلقائي)
+              <input type="file" accept="image/*" multiple hidden onChange={(event) => { void readExamImage(event.target.files); event.target.value = ''; }} />
+            </label>
+            {ocrBusy && <small className="cw-ocr-busy"><ImageIcon size={13} /> بنقرأ الصور… استنى شوية.</small>}
+            <span className="cw-hint">أو الصق الأسئلة نصًا: سطر لكل اختيار، أو صيغة سريعة <code>السؤال | A | B | C | D | B</code>.</span>
+          </div>
           <textarea
             rows={9}
             value={examText}
@@ -407,16 +525,46 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           <label>نموذج الإجابة (اختياري لو كاتبه جوه الأسئلة)
             <textarea rows={2} value={examKey} onChange={(event) => setExamKey(event.target.value)} placeholder="B C A D" />
           </label>
+          <div className="cw-row cw-exam-options">
+            <label className="cw-check">
+              <input type="checkbox" checked={mcqMode} onChange={(event) => setMcqMode(event.target.checked)} />
+              حوّل الأسئلة المقالية لاختيار من متعدد تلقائيًا
+            </label>
+            <label>درجة الصعوبة
+              <select value={difficulty} onChange={(event) => setDifficulty(Number(event.target.value))}>
+                {DIFFICULTY_STEPS.map((step) => <option key={step.value} value={step.value}>{step.emoji} {step.label}</option>)}
+              </select>
+            </label>
+          </div>
           <div className="cw-parse">
-            <b>الأسئلة اللي اتقريت: {questions.length}</b>
-            {questions.length > 0 && (
-              <ol>
-                {questions.slice(0, 4).map((question, index) => (
-                  <li key={index}>
-                    {question.prompt} — الإجابة: <b>{question.options[question.answerIndex]}</b>
-                  </li>
-                ))}
-              </ol>
+            <b>الأسئلة اللي اتقريت: {finalQuestions.length}</b>
+            {!!finalQuestions.length && <small>راجعها وعدّل أي سؤال أو إجابة قبل الحفظ — التعديل هنا هو اللي بيتحفظ.</small>}
+            <ol className="cw-question-edit">
+              {finalQuestions.map((question, index) => (
+                <li key={index}>
+                  <div className="cw-question-head">
+                    <span className="cw-q-no">{index + 1}</span>
+                    <span className="cw-q-badge">{DIFFICULTY_STEPS.find((step) => step.value === difficulty)?.label}</span>
+                    <button type="button" className="cw-q-remove" onClick={() => setQuestionEdits((current) => ({ ...current, [index]: { ...current[index], prompt: '', answer: '' } }))}>حذف</button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={question.prompt}
+                    onChange={(event) => setQuestionEdits((current) => ({ ...current, [index]: { ...current[index], prompt: event.target.value } }))}
+                  />
+                  <div className="cw-question-answer">
+                    <input
+                      value={question.answer}
+                      placeholder="الإجابة النموذجية"
+                      onChange={(event) => setQuestionEdits((current) => ({ ...current, [index]: { ...current[index], answer: event.target.value } }))}
+                    />
+                    <small>{question.options.length ? question.options.join(' · ') : 'سؤال مقالي'}</small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {finalQuestions.length > 0 && (
+              <button type="button" className="ws-action" onClick={() => setQuestionEdits({})}>رجّع الأسئلة زي ما اتقرأت</button>
             )}
           </div>
           <div className="cw-review">
@@ -426,7 +574,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
               <li>🎬 فيديوهات: {videoList.length}</li>
               <li>📄 ملفات: {fileList.length}</li>
               <li>📝 واجب: {assignmentText.trim() || assignmentKey.trim() ? assignmentTitle : 'بدون'}</li>
-              <li>🧠 أسئلة: {questions.length}</li>
+              <li>🧠 أسئلة: {finalQuestions.length}</li>
             </ul>
           </div>
           <div className="cw-row">

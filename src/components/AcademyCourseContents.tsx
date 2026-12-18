@@ -19,7 +19,7 @@ type ExamQuestion = { id: string; course_id: string; prompt: string; options?: u
 
 const DIFF_LABEL: Record<number, string> = { 1: '🟢 سهل', 2: '🟡 متوسط', 3: '🔴 صعب' };
 type SubmissionRow = { assignment_id: string; score?: number | null; submitted_at?: string | null };
-type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean };
+type Lesson = { id: string; unit_id: string; title: string; lesson_type?: string | null; media_path?: string | null; published?: boolean; locked?: boolean | null };
 type Unit = { id: string; course_id: string; title: string };
 type Assignment = { id: string; course_id: string; title: string; due_at?: string | null; max_score?: number | null };
 type Resource = { id: string; course_id: string; title: string; resource_type?: string | null; external_url?: string | null; storage_path?: string | null };
@@ -55,7 +55,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
       let [courseResult, unitResult, lessonResult, assignmentResult, resourceResult] = await Promise.all([
         courseQuery,
         supabase.from('course_units').select('id,course_id,title').limit(500),
-        supabase.from('lessons').select('id,unit_id,title,lesson_type,media_path,published').eq('published', true).limit(500),
+        supabase.from('lessons').select('id,unit_id,title,lesson_type,media_path,published,locked').eq('published', true).limit(500),
         supabase.from('assignments').select('id,course_id,title,due_at,max_score').limit(300),
         supabase.from('course_resources').select('id,course_id,title,resource_type,external_url,storage_path').limit(500),
       ]);
@@ -476,14 +476,22 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       </div>
 
                       <ul className="cc-video-list">
-                        {data.videos.map((lesson) => (
-                          <li key={lesson.id} className={lesson.id === currentVideo?.id ? 'active' : ''}>
-                            <button type="button" onClick={() => setWatching(lesson.id)}>
-                              <span>{lesson.title}</span>
-                              <em>{youtubeIdOf(lesson.media_path || '') ? '▶️ يوتيوب' : 'داخل المنصة'}</em>
-                            </button>
-                          </li>
-                        ))}
+                        {data.videos.map((lesson) => {
+                          const isLocked = Boolean(lesson.locked) && !canEdit;
+                          return (
+                            <li key={lesson.id} className={(lesson.id === currentVideo?.id ? 'active ' : '') + (isLocked ? 'is-locked' : '')}>
+                              <button
+                                type="button"
+                                disabled={isLocked}
+                                title={isLocked ? 'المحاضرة دي مقفولة — المستر هيفتحها في وقتها' : lesson.title}
+                                onClick={() => { if (!isLocked) setWatching(lesson.id); }}
+                              >
+                                <span>{isLocked ? '🔒 ' : ''}{lesson.title}</span>
+                                <em>{isLocked ? 'مقفولة' : youtubeIdOf(lesson.media_path || '') ? '▶️ يوتيوب' : 'داخل المنصة'}</em>
+                              </button>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </>
                   )}
