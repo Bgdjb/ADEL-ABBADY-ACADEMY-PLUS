@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Check, Copy, Download, ExternalLink, LogIn, QrCode, X } from 'lucide-react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import AcademyQuickLogin from './AcademyQuickLogin';
+// الكاميرا ومكتبات المسح بتتحمّل بس لما المستخدم يفتح تاب الدخول السريع
+const AcademyQuickLogin = lazy(() => import('./AcademyQuickLogin'));
 
 const academyUrl = 'https://bgdjb.github.io/ADEL-ABBADY-ACADEMY-PLUS/';
 
@@ -99,7 +100,9 @@ export default function AcademyQR({
                 <small>الرمز متولّد داخل الموقع — مفيش أي خدمة خارجية بتشوف الرابط.</small>
               </>
             ) : (
-              <AcademyQuickLogin supabase={supabase ?? null} isStaff={isStaff} onMessage={onMessage} onError={onError} />
+              <Suspense fallback={<span className="academy-qr-loading">بنجهّز الكاميرا…</span>}>
+                <AcademyQuickLogin supabase={supabase ?? null} isStaff={isStaff} onMessage={onMessage} onError={onError} />
+              </Suspense>
             )}
           </section>
         </div>
