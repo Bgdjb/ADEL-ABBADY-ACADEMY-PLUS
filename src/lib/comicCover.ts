@@ -29,6 +29,12 @@ export type ComicSpec = {
   emoji: string;
   hero: string;
   villain: string;
+  /** سطر عربي كبير فوق الغلاف (مستوحى من وصف الكورس) */
+  headline?: string;
+  /** كلام في بالونة كوميكس */
+  quote?: string;
+  /** شارة صغيرة (UNIT 3 · GRADE 12 · REVIEW) */
+  badge?: string;
 };
 
 export const COMIC_PALETTES: ComicPalette[] = [
@@ -138,7 +144,19 @@ export function comicSpecFor(course: { id?: string; title?: string; subject?: st
     emoji: pick(EMOJIS, seed, 5),
     hero: pick(HEROES, seed, 13),
     villain: pick(VILLAINS, seed, 17),
+    headline: '',
+    quote: '',
+    badge: '',
   };
+}
+
+/** أول سطر مفيد من وصف الكورس — بنبني عليه الغلاف. */
+export function descriptionHook(course: { description?: string | null }): string {
+  const line = String(course.description || '')
+    .split(/\n+/)
+    .map((row) => row.replace(/[*_`#>-]/g, '').trim())
+    .find((row) => row.length > 16);
+  return (line || '').slice(0, 180);
 }
 
 /** تنظيف مواصفات جاية من الذكاء الاصطناعي — أي حقل غلط بيرجع للافتراضي. */
@@ -160,21 +178,29 @@ export function normalizeSpec(raw: unknown, fallback: ComicSpec): ComicSpec {
     emoji: text(row.emoji, 4, fallback.emoji),
     hero: text(row.hero, 22, fallback.hero),
     villain: text(row.villain, 22, fallback.villain),
+    headline: text(row.headline, 46, fallback.headline || ''),
+    quote: text(row.quote, 70, fallback.quote || ''),
+    badge: text(row.badge, 16, fallback.badge || '').toUpperCase(),
   };
 }
 
 /** برومبت جاهز لو حب يستخدمه مع مولّد صور خارجي. */
-export function coverPromptFor(course: { title?: string; subject?: string | null }, spec: ComicSpec): string {
+export function coverPromptFor(course: { title?: string; subject?: string | null; description?: string | null }, spec: ComicSpec): string {
   const palette = paletteFor(spec.palette);
+  const hook = descriptionHook(course);
   return [
-    `Comic-book cover illustration, bold ink outlines, halftone dot shading, dramatic rim light.`,
+    `Comic-book cover illustration, bold ink outlines, halftone dot shading, dramatic rim light, Egyptian urban comic style.`,
+    `Story to inspire the art: ${hook || `a student master English ${course.subject || 'grammar'}.`}`,
     `Scene: ${spec.scene}. Layout: ${spec.layout}.`,
-    `${spec.hero} facing ${spec.villain} — the student battles English ${course.subject || 'grammar'}.`,
+    `${spec.hero} facing ${spec.villain} — the student battles the English lesson itself.`,
     `Big comic lettering reads "${spec.action}".`,
+    spec.headline ? `Arabic headline banner: "${spec.headline}".` : '',
+    spec.quote ? `Speech bubble: "${spec.quote}".` : '',
+    spec.badge ? `Small corner badge: "${spec.badge}".` : '',
     `Palette: deep ${palette.deep}, teal ${palette.base}, gold ${palette.accent}.`,
     `Clean empty space at the bottom for the course title "${course.title || ''}".`,
-    `No logos, no watermarks, no text other than the action lettering.`,
-  ].join(' ');
+    `No logos, no watermarks, no text other than the lettering above.`,
+  ].filter(Boolean).join(' ');
 }
 
 export function specKey(spec: ComicSpec): string {

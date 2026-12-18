@@ -42,7 +42,7 @@ test('the 500+ capacity centre reads real counts and documents the scale plan', 
   assert.match(scale, /const capacity = 500/);
   assert.match(scale, /select\('\*', \{ count: 'exact', head: true \}\)/);
   assert.match(scale, /خطة الاستيعاب/);
-  assert.match(app, /tab==='scale-center'&&role==='admin'/);
+  assert.match(app, /tab==='scale-center'&&\(role==='admin'\|\|role==='teacher'\)/);
 });
 
 test('new surfaces keep readable text in both themes', () => {

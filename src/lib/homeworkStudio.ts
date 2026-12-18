@@ -7,7 +7,7 @@ import { dictionaryWords } from '../data/academyDictionary';
 import { generateQuestions } from './aiPractice';
 import { buildQuestionSet } from './studyStudio';
 
-export type HwType = 'mcq' | 'spelling' | 'translate_ar_en' | 'translate_en_ar' | 'match' | 'fill';
+export type HwType = 'mcq' | 'choose' | 'spelling' | 'translate_ar_en' | 'translate_en_ar' | 'match' | 'fill' | 'rewrite';
 export type HomeworkSource = 'grade' | 'grammar' | 'lesson' | 'words';
 
 export type HwQuestion = {
@@ -27,6 +27,8 @@ export const HW_TYPES: { id: HwType; label: string; emoji: string; hint: string 
   { id: 'translate_en_ar', label: 'ترجمة إنجليزي ← عربي', emoji: '🔁', hint: 'حوّل الكلمة للعربي' },
   { id: 'match', label: 'مطابقة', emoji: '🧩', hint: 'اختار المعنى الصح' },
   { id: 'fill', label: 'إكمال الجملة', emoji: '🧱', hint: 'كمّل الفراغ' },
+  { id: 'choose', label: 'Choose — اختار الصح', emoji: '✅', hint: 'اختار الكلمة المكتوبة صح من ٤' },
+  { id: 'rewrite', label: 'Rewrite — أعد الصياغة', emoji: '🔁', hint: 'أعد كتابة الجملة بالإجابة الصح' },
 ];
 
 export const HW_SOURCES: { id: HomeworkSource; label: string; emoji: string; hint: string }[] = [
@@ -108,6 +110,28 @@ function seededSort<T>(values: T[], seed: number): T[] {
 function pickDistinct<T>(values: T[], count: number, seed: number): T[] {
   const ordered = seededSort(values, seed);
   return ordered.slice(0, Math.max(0, Math.min(count, ordered.length)));
+}
+
+/** نسخة مكتوبة غلط من الكلمة (لأسئلة Choose). */
+function misspell(word: string, seed: number): string {
+  const letters = word.split('');
+  if (letters.length < 3) return word + word.slice(-1);
+  const position = Math.abs(seed) % (letters.length - 1);
+  const copy = [...letters];
+  const first = copy[position];
+  copy[position] = copy[position + 1];
+  copy[position + 1] = first;
+  const swapped = copy.join('');
+  if (swapped !== word) return swapped;
+  return word.slice(0, 1) + word.slice(2) + word.slice(1, 2);
+}
+
+function chooseOptions(word: string, pool: string[], seed: number): string[] {
+  const wrong = [misspell(word, seed + 1), misspell(word, seed + 3), misspell(word, seed + 5)]
+    .filter((value, index, list) => value !== word && list.indexOf(value) === index);
+  const fillers = pool.filter((item) => item.toLowerCase() !== word.toLowerCase() && !wrong.includes(item));
+  while (wrong.length < 3 && fillers.length) wrong.push(fillers.shift() as string);
+  return [word, ...wrong.slice(0, 3)];
 }
 
 /** كلمات مبدئية لو المدرس مكتبش كلمات (من قاموس الأكاديمية). */
@@ -202,12 +226,28 @@ export function generateHomework(input: GenerateHomeworkInput): HwQuestion[] {
           .map((question) => ({ prompt: question.prompt, options: question.options, answer: question.answer, hint: question.why })),
       );
       addFillFrom(generated.filter((question) => question.options.length < 2).map((question) => ({ prompt: question.prompt, answer: question.answer })));
+      if (types.includes('rewrite')) {
+        generated
+          .filter((question) => question.options.length < 2 && question.answer)
+          .slice(0, Math.max(2, Math.round(count / 2)))
+          .forEach((question) => {
+            built.push({
+              id: nextId('rewrite'),
+              type: 'rewrite',
+              prompt: `Rewrite — أعد كتابة الجملة بالكلمة الصح: ${question.prompt}`,
+              options: [],
+              answer: question.answer,
+              hint: question.why || 'راجع القاعدة وحاول تاني.',
+              difficulty,
+            });
+          });
+      }
     }
   }
 
   // ٣) أنواع الكلمات (Spelling / ترجمة / مطابقة)
   const words = hasArabic.length ? hasArabic : wordPool;
-  if (words.length && types.some((type) => ['spelling', 'translate_ar_en', 'translate_en_ar', 'match'].includes(type))) {
+  if (words.length && types.some((type) => ['spelling', 'translate_ar_en', 'translate_en_ar', 'match', 'choose', 'rewrite'].includes(type))) {
     words.forEach((word, wordIndex) => {
       if (types.includes('spelling') && word.ar) {
         built.push({
@@ -239,6 +279,31 @@ export function generateHomework(input: GenerateHomeworkInput): HwQuestion[] {
           options: [],
           answer: word.ar || '—',
           hint: 'اكتب المعنى بالعربي.',
+          difficulty,
+        });
+      }
+      if (types.includes('choose') && word.en.length >= 3) {
+        const options = chooseOptions(word.en, words.map((item) => item.en), seed + wordIndex);
+        built.push({
+          id: nextId('choose'),
+          type: 'choose',
+          prompt: `Choose — اختار الكلمة المكتوبة صح${word.ar ? ` (المعنى: «${word.ar}»)` : ''}`,
+          options,
+          answer: word.en,
+          hint: `عدد حروفها ${word.en.replace(/\s/g, '').length}.`,
+          difficulty,
+        });
+      }
+      if (types.includes('rewrite')) {
+        built.push({
+          id: nextId('rewrite'),
+          type: 'rewrite',
+          prompt: word.ar
+            ? `Rewrite — اكتب جملة كاملة بالإنجليزي فيها كلمة «${word.en}» (المعنى: ${word.ar}).`
+            : `Rewrite — اكتب جملة كاملة بالإنجليزي فيها كلمة «${word.en}».`,
+          options: [],
+          answer: word.en,
+          hint: 'الجملة لازم تكون كاملة وفيها الكلمة المطلوبة.',
           difficulty,
         });
       }
@@ -292,7 +357,7 @@ export function applyAnswerKey(questions: HwQuestion[], keyText: string): HwQues
       const target = 'ABCDEF'.indexOf(optionLetter[0].toUpperCase());
       return { ...question, answer: question.options[target] || question.answer };
     }
-    if (question.type === 'mcq' || question.type === 'match') {
+    if (question.type === 'mcq' || question.type === 'match' || question.type === 'choose') {
       const matched = question.options.find((option) => normalize(option) === normalize(line));
       return { ...question, answer: matched || line };
     }

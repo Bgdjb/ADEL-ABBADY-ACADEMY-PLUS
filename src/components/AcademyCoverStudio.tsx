@@ -14,7 +14,7 @@ type Props = {
   onError?: (message: string) => void;
 };
 
-type CourseRow = { id: string; title: string; subject?: string | null; grade_level?: string | null; cover_spec?: unknown };
+type CourseRow = { id: string; title: string; description?: string | null; subject?: string | null; grade_level?: string | null; cover_spec?: unknown };
 
 /** 🎨 استوديو الأغلفة — المستر يولّد غلاف كوميكس بالذكاء الاصطناعي لكل كورس ويحفظه. */
 export default function AcademyCoverStudio({ supabase, onMessage, onError }: Props) {
@@ -33,7 +33,7 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
     (async () => {
       const { data } = await supabase
         .from('courses')
-        .select('id,title,subject,grade_level,cover_spec')
+        .select('id,title,description,subject,grade_level,cover_spec')
         .order('created_at', { ascending: false })
         .limit(200);
       if (!alive) return;
@@ -73,7 +73,7 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
         setAuto({ running: true, note: `بصمّم غلاف "${target.title}" (${index + 1}/${queue.length})…` });
         try {
           const response = await supabase.functions.invoke('academy-cover', {
-            body: { title: target.title, subject: target.subject || 'English', grade: target.grade_level || '' },
+            body: { title: target.title, subject: target.subject || 'English', grade: target.grade_level || '', description: target.description || '' },
           });
           let payload: any = response.data || null;
           const context: any = (response.error as any)?.context;
@@ -128,7 +128,7 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
     setNote('');
     try {
       const response = await supabase.functions.invoke('academy-cover', {
-        body: { title: course.title, subject: course.subject || 'English', grade: course.grade_level || '' },
+        body: { title: course.title, subject: course.subject || 'English', grade: course.grade_level || '', description: String(course.description || '') },
       });
       let payload: any = response.data || null;
       const context: any = (response.error as any)?.context;
@@ -261,6 +261,12 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
             <label>سطر عربي تحت الغلاف
               <input value={spec.tagline} maxLength={60} onChange={(event) => patch({ tagline: event.target.value })} />
             </label>
+            <label>عنوان عربي كبير على الغلاف (مستوحى من الوصف)
+              <input value={spec.headline || ''} maxLength={46} onChange={(event) => patch({ headline: event.target.value })} />
+            </label>
+            <label>جملة في بالونة كوميكس
+              <input value={spec.quote || ''} maxLength={70} onChange={(event) => patch({ quote: event.target.value })} />
+            </label>
             <div className="cs-two">
               <label>البطل
                 <input value={spec.hero} maxLength={22} onChange={(event) => patch({ hero: event.target.value })} />
@@ -270,6 +276,9 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
               </label>
               <label>إيموجي
                 <input value={spec.emoji} maxLength={4} onChange={(event) => patch({ emoji: event.target.value })} />
+              </label>
+              <label>شارة (UNIT 3)
+                <input value={spec.badge || ''} maxLength={16} onChange={(event) => patch({ badge: event.target.value.toUpperCase() })} />
               </label>
             </div>
           </div>

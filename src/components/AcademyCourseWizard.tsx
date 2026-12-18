@@ -154,7 +154,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
       void (async () => {
         try {
           const coverResponse = await supabase.functions.invoke('academy-cover', {
-            body: { title: title.trim(), subject: auto.subject, grade: yearLabel || '' },
+            body: { title: title.trim(), subject: auto.subject, grade: yearLabel || '', description: description },
           });
           let coverPayload: any = coverResponse.data || null;
           const coverContext: any = (coverResponse.error as any)?.context;

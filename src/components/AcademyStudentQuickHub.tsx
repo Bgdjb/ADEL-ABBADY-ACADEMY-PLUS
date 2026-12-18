@@ -9,6 +9,12 @@ type Props = {
   onNavigate: (tab: string) => void;
 };
 
+const CHOICES = [
+  { id: 'practice', title: 'مراجعة هادية', hint: 'سؤال صعب؟ خُد نفسك واسأل.', art: './heroes/study-hero-a.webp?v=5', emoji: '🛡️' },
+  { id: 'exam-bank', title: 'امتحن نفسك', hint: 'شوية أسئلة كل يوم وخلاص.', art: './heroes/study-hero-b.webp?v=5', emoji: '🧪' },
+  { id: 'notes', title: 'اكتب ملاحظاتك', hint: 'اللي بتكتبه بيفضل معاك.', art: './heroes/study-hero-c.webp?v=5', emoji: '📝' },
+];
+
 const TILES = [
   { id: 'my-learning', title: 'كمّل الكورس', hint: 'فيديوهات ودروسك بالترتيب', emoji: '🎬', art: './heroes/ironman-hero.webp?v=5', Icon: PlayCircle },
   { id: 'my-assignments', title: 'واجباتي', hint: 'سلّم واجبك في دوسة', emoji: '📝', art: './heroes/deadpool-hero.webp?v=5', Icon: ClipboardList },
@@ -63,6 +69,25 @@ export default function AcademyStudentQuickHub({ name, coursesCount, assignments
           </button>
         ))}
       </div>
+
+      <section className="qh-choose" aria-label="اختار مغامرتك">
+        <header>
+          <b>اختار مغامرتك 🦸‍♂️</b>
+          <small>٣ طرق للمذاكرة — دوس على اللي يناسبك.</small>
+        </header>
+        <div className="qh-choose-grid">
+          {CHOICES.map((choice) => (
+            <button type="button" key={choice.id} className="qh-choose-card" onClick={() => onNavigate(choice.id)}>
+              <img src={choice.art} alt="" loading="lazy" />
+              <span className="qh-choose-copy">
+                <b>{choice.emoji} {choice.title}</b>
+                <small>{choice.hint}</small>
+              </span>
+              <span className="qh-choose-go" aria-hidden="true">يلا ←</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="qh-due">
         <header>

@@ -6801,3 +6801,32 @@ button,input,select,textarea{font-family:inherit}
 .student-quick-row button:hover{background:#f0fbff;transform:translateY(-1px)}
 .app[data-theme="dark"] .student-quick-row button{background:#0f2035;border-color:#243a56;color:#cfe6f2}
 @media(max-width:520px){.student-quick-row button{flex:1 1 44%;justify-content:center}}
+
+/* ══ PASS 49 · غلاف أذكى (عنوان + بالونة + شارة) + زر حذف الكورس ══ */
+.cca-badge{position:absolute;top:38px;inset-inline-start:12px;background:#04121c;color:#ffd166;border:1.5px solid #ffd166;border-radius:8px;padding:3px 9px;font-size:9.5px;font-weight:900;letter-spacing:.8px;box-shadow:0 6px 14px -8px rgba(0,0,0,.9)}
+.cca-headline{position:absolute;top:52px;inset-inline-end:12px;max-width:52%;text-align:end;color:#fff;font-size:13px;font-weight:900;line-height:1.5;text-shadow:0 3px 10px rgba(0,0,0,.65);background:linear-gradient(90deg,rgba(4,18,28,0),rgba(4,18,28,.55));padding:3px 8px;border-radius:8px}
+.cca-quote{position:absolute;bottom:64px;inset-inline-start:10px;max-width:46%;background:#fffdf4;color:#231a05;border:2px solid #04121c;border-radius:14px 14px 14px 4px;padding:6px 9px;font-size:10px;font-weight:800;line-height:1.55;box-shadow:0 8px 16px -10px rgba(0,0,0,.85);transform:rotate(-1.6deg)}
+.cca-quote::after{content:'';position:absolute;bottom:-8px;inset-inline-start:14px;width:10px;height:10px;background:#fffdf4;border-inline-end:2px solid #04121c;border-bottom:2px solid #04121c;transform:rotate(45deg)}
+.text-btn.danger{color:#b42318;border-color:#f3c9c4;background:#fff5f4}
+.text-btn.danger:hover{background:#fdeceb}
+.app[data-theme="dark"] .text-btn.danger{color:#ffb4ab;background:#2a1113;border-color:#5a2320}
+@media(max-width:520px){.cca-quote{max-width:60%;font-size:9px}.cca-headline{font-size:11.5px;max-width:56%}}
+
+/* ══ PASS 49 · اختار مغامرتك (صور المذاكرة الثلاثة جوّه الهَب) ══ */
+.qh-choose{margin-top:14px;border:1px solid #e3ecf7;border-radius:18px;padding:12px 14px;background:linear-gradient(180deg,#fff,#f6fbff)}
+.qh-choose header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.qh-choose header b{font-size:14px;color:#0f766e}
+.qh-choose header small{font-size:11.5px;color:#64748b}
+.qh-choose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qh-choose-card{position:relative;display:flex;flex-direction:column;gap:6px;border:1px solid #dbe7f3;border-radius:14px;padding:0;overflow:hidden;background:#fff;cursor:pointer;text-align:start;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.qh-choose-card:hover{transform:translateY(-3px);border-color:#0f766e;box-shadow:0 14px 26px -18px rgba(15,118,110,.65)}
+.qh-choose-card img{width:100%;height:104px;object-fit:cover;object-position:top center;display:block}
+.qh-choose-copy{display:grid;gap:2px;padding:0 10px}
+.qh-choose-copy b{font-size:12.5px;color:#0b3140}
+.qh-choose-copy small{font-size:10.5px;color:#64748b;line-height:1.5}
+.qh-choose-go{position:absolute;top:8px;inset-inline-start:8px;background:rgba(4,18,28,.72);color:#ffd166;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:800}
+.app[data-theme="dark"] .qh-choose{background:linear-gradient(180deg,#0d1a24,#0a141c);border-color:#1e3444}
+.app[data-theme="dark"] .qh-choose header b{color:#5eead4}
+.app[data-theme="dark"] .qh-choose-card{background:#0f1d27;border-color:#1e3444}
+.app[data-theme="dark"] .qh-choose-copy b{color:#e6f1f8}
+@media(max-width:640px){.qh-choose-grid{grid-template-columns:1fr}.qh-choose-card{flex-direction:row;align-items:center}.qh-choose-card img{width:96px;height:78px;flex:0 0 auto}}
