@@ -74,7 +74,7 @@ test('El Abbady Bot unifies AI chat, cumulative review and honest local fallback
   assert.match(component, /localBotAnswer/);
   assert.match(component, /cumulativePlan\(grade\)/);
   assert.match(component, /مساعدة محلية/);
-  assert.match(component, /مفتاح الذكاء الاصطناعي مركزي/);
+  assert.match(component, /جاوبتك من أدوات الأكاديمية المحلية/)
   assert.match(component, /adel-bot-chat-/);
   assert.match(component, /مسح المحادثة/);
 });
