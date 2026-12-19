@@ -64,7 +64,7 @@ test('٦) الستايل والكاش', () => {
   assert.ok(styles.includes('.ex-mix'));
   assert.ok(styles.includes('.ex-level-band'));
   assert.ok(styles.includes('.ex-q .ex-diff'));
-  assert.ok(sw.includes('adel-academy-shell-v93'));
+  assert.ok(sw.includes('adel-academy-shell-v94'));
 });
 
 let failed = 0;

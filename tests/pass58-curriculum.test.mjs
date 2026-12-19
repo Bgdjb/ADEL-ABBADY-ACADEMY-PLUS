@@ -14,6 +14,7 @@ const types = await read('src/data/curriculum/types.ts');
 const prep = await read('src/data/curriculum/prep.ts');
 const secondary = await read('src/data/curriculum/secondary.ts');
 const bac = await read('src/data/curriculum/baccalaureate.ts');
+const term2 = await read('src/data/curriculum/term2.ts');
 const index = await read('src/data/englishCurriculum.ts');
 const engine = await read('src/lib/curriculum.ts');
 const bank = await read('src/components/AcademyExamBank.tsx');
@@ -39,14 +40,18 @@ test('١) الصفوف الثمانية موجودة بالترتيب', () => {
   }
   assert.ok(index.includes('FIRST_PREP') && index.includes('SECOND_BACCALAUREATE'));
   assert.ok(index.includes('export const CURRICULUM: CurriculumGrade[]'));
+  assert.ok(index.includes('TERM_TWO'), 'الترم الثاني مدموج');
 });
 
 test('٢) كل درس فيه القاعدة والصيغة والأمثلة والأخطاء والكلمات المفتاحية', () => {
   for (const field of ['rule', 'form', 'examples', 'mistakes', 'keys', 'drill']) {
     assert.ok(types.includes(field + ':'), `الحقل ${field} مش موجود في النوع`);
   }
-  const lessonCount = (prep + secondary + bac).split("      id: '").length - 1;
-  assert.equal(lessonCount, 64, `عدد الدروس لازم ٦٤ — الموجود ${lessonCount}`);
+  // باتش 59: الترم الأول (٨ لكل صف) + الترم الثاني (٤ إضافية) = ٦٤ + ٣٢
+  const termOne = (prep + secondary + bac).split("      id: '").length - 1;
+  const termTwo = term2.split("      id: '").length - 1;
+  assert.equal(termOne, 64, `دروس الترم الأول لازم ٦٤ — الموجود ${termOne}`);
+  assert.equal(termTwo, 32, `دروس الترم الثاني لازم ٣٢ — الموجود ${termTwo}`);
 });
 
 test('٣) محرّك المنهج بيحوّل الدرس لشرح وأسئلة وملخص وبرومبت', () => {
@@ -80,7 +85,7 @@ test('٦) الستايل والكاش', () => {
   assert.ok(styles.includes('.ex-curr-lesson') || styles.includes('.ex-curriculum-chip'));
   assert.ok(styles.includes('.study-curriculum-lessons'));
   assert.ok(styles.includes('.app[data-theme="dark"] .ex-curriculum'));
-  assert.ok(sw.includes('adel-academy-shell-v93'));
+  assert.ok(sw.includes('adel-academy-shell-v94'));
 });
 
 let failed = 0;

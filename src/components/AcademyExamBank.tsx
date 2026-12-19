@@ -8,7 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { speak } from '../lib/speech';
 import { addCertificate } from '../lib/localCertificates';
 import { difficultyBand, difficultyLabel, difficultyMix, isJunkQuestion, rateDifficulty, spreadByDifficulty } from '../lib/examQuality';
-import { CURRICULUM, findLesson, gradeOf, lessonQuestions } from '../lib/curriculum';
+import { CURRICULUM, findLesson, gradeOf, lessonQuestions, lessonsByTerm } from '../lib/curriculum';
 
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
@@ -145,6 +145,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
   const [lessonNote, setLessonNote] = useState('');
   const [certNote, setCertNote] = useState('');
   const [currGrade, setCurrGrade] = useState(() => gradeOf(gradeLevel)?.key || CURRICULUM[0].key);
+  const [currTerm, setCurrTerm] = useState<number>(0);
 
   useEffect(() => {
     try {
@@ -264,6 +265,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
   }
 
   const curriculumGrade = gradeOf(currGrade) || CURRICULUM[0];
+  const curriculumLessons = lessonsByTerm(curriculumGrade.key, currTerm);
 
   function levelMax() {
     const row = LEVELS.find((entry) => entry.id === level);
@@ -489,8 +491,21 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
             </button>
           ))}
         </div>
+        <div className="ex-curr-terms">
+          {[{ id: 0, short: 'الترمين' }, { id: 1, short: 'الترم الأول' }, { id: 2, short: 'الترم الثاني' }].map((term) => (
+            <button
+              type="button"
+              key={term.id}
+              className={'ex-curr-term' + (currTerm === term.id ? ' active' : '')}
+              onClick={() => setCurrTerm(term.id)}
+            >
+              {term.short}
+              <em>{lessonsByTerm(curriculumGrade.key, term.id).length}</em>
+            </button>
+          ))}
+        </div>
         <div className="ex-curr-lessons">
-          {curriculumGrade.lessons.map((lesson) => (
+          {curriculumLessons.map((lesson) => (
             <button
               type="button"
               key={lesson.id}
@@ -499,6 +514,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
             >
               <b>{lesson.ar}</b>
               <small dir="ltr">{lesson.en}</small>
+              <em className="ex-curr-termbadge">{(lesson.term || 1) === 2 ? 'ترم ٢' : 'ترم ١'}</em>
             </button>
           ))}
         </div>

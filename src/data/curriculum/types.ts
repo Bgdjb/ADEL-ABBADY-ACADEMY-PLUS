@@ -23,6 +23,8 @@ export type CurriculumLesson = {
   mistakes: string[];
   /** كلمات مفتاحية إنجليزية بتحفظها للذكاء الاصطناعي */
   keys: string[];
+  /** الترم الدراسي: ١ أو ٢ (الافتراضي ١) */
+  term?: 1 | 2;
   /** تدريبات جاهزة (بتغذّي بنك الامتحانات أوفلاين) */
   drill: CurriculumDrill[];
 };

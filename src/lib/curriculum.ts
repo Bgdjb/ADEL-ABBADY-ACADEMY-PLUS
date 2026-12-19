@@ -5,9 +5,11 @@
  */
 import {
   CURRICULUM,
+  TERMS,
   curriculumStats,
   findLesson,
   gradeOf,
+  lessonsByTerm,
   lessonsOf,
   searchCurriculum,
   type CurriculumGrade,
@@ -15,7 +17,7 @@ import {
 } from '../data/englishCurriculum';
 import { rateDifficulty } from './examQuality';
 
-export { CURRICULUM, curriculumStats, findLesson, gradeOf, lessonsOf, searchCurriculum };
+export { CURRICULUM, TERMS, curriculumStats, findLesson, gradeOf, lessonsByTerm, lessonsOf, searchCurriculum };
 export type { CurriculumGrade, CurriculumLesson };
 
 export type CurriculumQuestion = {
