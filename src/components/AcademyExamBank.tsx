@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { speak } from '../lib/speech';
 import { addCertificate } from '../lib/localCertificates';
+import { difficultyBand, difficultyLabel, difficultyMix, isJunkQuestion, rateDifficulty, spreadByDifficulty } from '../lib/examQuality';
 
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
@@ -53,6 +54,9 @@ const QUESTIONS: Question[] = [
   { q: "He's afraid ___ spiders.", options: ['from', 'of', 'with', 'at'], a: 1, why: 'afraid of = خايف من.', skill: 'استخدام' },
   { q: 'She apologised ___ being late.', options: ['of', 'for', 'at', 'to'], a: 1, why: 'apologise for = يعتذر عن.', skill: 'استخدام' },
 ];
+
+/** البنك المدمج بصعوبة محسوبة من شكل السؤال نفسه — مش رقم ثابت للكل. */
+const BANK: Item[] = QUESTIONS.map((question) => ({ ...question, difficulty: rateDifficulty(question) }));
 
 /** سلم الصعوبة: من الأسهل للمستحيل — الطالب بيختار بنفسه. */
 const LEVELS = [
@@ -162,7 +166,9 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
             .map((row: any): Item | null => {
               const options = Array.isArray(row?.options) ? row.options.map(String) : [];
               if (!row?.prompt || options.length !== 4) return null;
-              return { id: String(row.id), q: String(row.prompt), options, a: -1, why: '', skill: toSkill(row.skill) };
+              const q = String(row.prompt);
+              if (isJunkQuestion(q, options)) return null;
+              return { id: String(row.id), q, options, a: -1, why: '', skill: toSkill(row.skill), difficulty: rateDifficulty({ prompt: q, options }) };
             })
             .filter((row): row is Item => Boolean(row));
         }
@@ -207,8 +213,8 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
       a: -1,
       why: String(row.explanation || ''),
       skill: toSkill(row.skill),
-      difficulty: Number(row.difficulty) || 2,
-    })).filter((row) => row.q && row.options.length === 4);
+      difficulty: Number(row.difficulty) || rateDifficulty({ prompt: String(row.prompt || ''), options: (Array.isArray(row.options) ? row.options : []).map(String) }),
+    })).filter((row) => row.q && row.options.length === 4 && !isJunkQuestion(row.q, row.options));
     if (!items.length) { setLessonNote('أسئلة الدرس مش جاهزة للامتحان (لازم ٤ اختيارات) — المستر يقدر يظبطها في ثانية.'); return; }
     setLessonPool(items);
     setLessonTitle(clean);
@@ -219,33 +225,52 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
     setSeed((Date.now() % 100000) + 1);
   }
 
+  // تغيير مستوى الصعوبة = امتحان جديد فعلاً (مش نفس الأسئلة)
+  useEffect(() => {
+    setAnswers({});
+    setSubmitted(false);
+    setResult(null);
+    setGrades({});
+    setGradingError('');
+    setSeed((Date.now() % 100000) + 1);
+  }, [level]);
+
   function levelMax() {
     const row = LEVELS.find((entry) => entry.id === level);
     return row && row.max !== null ? row.max : null;
   }
 
-  // امتحان متدرّج: سهل → متوسط → صعب
-  const ladder = (list: Item[]) => list
-    .map((item, index) => ({ item, index, rank: Number(item.difficulty) || (index >= 24 ? 3 : index >= 12 ? 2 : 1) }))
-    .sort((a, b) => a.rank - b.rank)
-    .map((row) => row.item);
-
+  /**
+   * امتحان متدرّج بجد: بنفلتر على مدى الصعوبة اللي الطالب اختاره،
+   * ولو المدى ضيّق جدًا بنوسّعه خطوة واحدة، وبعدها بنوزّع الأسئلة على المدى
+   * كله من الأسهل للأصعب — مش مجرد shuffle عشوائي.
+   */
   const exam = useMemo(() => {
-    const cap = levelMax();
-    const inLevel = (pool: Item[]) => (cap === null ? pool : pool.filter((question) => (Number(question.difficulty) || 2) <= cap));
-    const pick = (pool: Item[]) => {
-      const bySkill = skill === 'الكل' ? pool : pool.filter((question) => question.skill === skill);
-      const byLevel = inLevel(bySkill);
-      return byLevel.length ? byLevel : bySkill;
+    const band = difficultyBand(level);
+    const narrow = (pool: Item[], expand: number) => {
+      const min = Math.max(1, band.min - expand);
+      const max = Math.min(5, band.max + expand);
+      return pool.filter((question) => {
+        const value = Math.round(Number(question.difficulty) || rateDifficulty({ prompt: question.q, options: question.options, why: question.why }));
+        return value >= min && value <= max;
+      });
+    };
+    const forSkill = (pool: Item[]) => (skill === 'الكل' ? pool : pool.filter((question) => question.skill === skill));
+    const fit = (pool: Item[]) => {
+      const base = narrow(pool, 0);
+      if (base.length >= Math.min(size, 3)) return base;
+      const wider = narrow(pool, 1);
+      return wider.length ? wider : pool;
     };
     if (lessonPool && lessonPool.length) {
-      return ladder(inLevel(skill === 'الكل' ? lessonPool : lessonPool.filter((question) => question.skill === skill)))
-        .slice(0, Math.min(size, lessonPool.length));
+      const pool = fit(forSkill(lessonPool));
+      return spreadByDifficulty(pool.length ? pool : forSkill(lessonPool), Math.min(size, lessonPool.length), seed);
     }
-    const cloud = pick(remotePool);
-    if (cloud.length >= size) return ladder(shuffle(cloud, seed).slice(0, size));
-    const builtIn: Item[] = QUESTIONS.map((question) => ({ ...question }));
-    return ladder(shuffle(pick(builtIn), seed).slice(0, Math.min(size, pick(builtIn).length)));
+    const cloud = fit(forSkill(remotePool));
+    if (cloud.length >= size) return spreadByDifficulty(cloud, size, seed);
+    const local = fit(forSkill(BANK));
+    const combined = cloud.length ? [...cloud, ...local] : local;
+    return spreadByDifficulty(combined.length ? combined : forSkill(BANK), Math.min(size, combined.length || size), seed);
   }, [skill, seed, remotePool, size, level, lessonPool]);
 
   const answered = Object.keys(answers).length;
@@ -387,7 +412,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
       <section className="ex-lesson-picker" aria-label="امتحان على درس">
         <div className="ex-panel-head">
           <b>🎯 امتحان على درس معيّن</b>
-          <small>اكتب اسم الدرس، ودوس «قع عليه» — الامتحان يجهز في نفس اللحظة.</small>
+          <small>اكتب اسم الدرس أو اختاره من اللي تحت، ودوس «اعمل امتحان الدرس» — الأسئلة تجهز في نفس اللحظة.</small>
         </div>
         <div className="ex-lesson-form">
           <input
@@ -401,7 +426,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
             {lessons.map((lesson) => <option key={lesson.id} value={lesson.title} />)}
           </datalist>
           <button type="button" className="primary" disabled={lessonBusy} onClick={() => { void startLessonExam(lessonQuery); }}>
-            {lessonBusy ? 'بنجهّز…' : '⚡ قع عليه'}
+            {lessonBusy ? 'بنجهّز…' : '⚡ اعمل امتحان الدرس'}
           </button>
           {lessonTitle && <button type="button" className="secondary" onClick={() => restart()}>✖️ شيل الدرس</button>}
         </div>
@@ -420,7 +445,10 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
       <section className="ex-levels" aria-label="اختيار مستوى الصعوبة">
         <div className="ex-panel-head">
           <b>🪜 سلّم الصعوبة</b>
-          <small>{lessonTitle ? `الامتحان الحالي على درس: ${lessonTitle}` : 'اختار مستواك — من السهل للمستحيل.'}</small>
+          <small>
+            {lessonTitle ? `الامتحان الحالي على درس: ${lessonTitle}` : 'اختار مستواك — من السهل للمستحيل.'}
+            {' · '}كل مستوى بيجيب أسئلة في مدى صعوبته فعلاً.
+          </small>
         </div>
         <div className="ex-level-chips">
           {LEVELS.map((row) => (
@@ -432,7 +460,21 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
               title={row.hint}
             >
               <span>{row.emoji}</span>{row.label}
+              <em className="ex-level-band">
+                {difficultyBand(row.id).min === difficultyBand(row.id).max
+                  ? `صعوبة ${difficultyBand(row.id).min}`
+                  : `${difficultyBand(row.id).min}–${difficultyBand(row.id).max}`}
+              </em>
             </button>
+          ))}
+        </div>
+        <div className="ex-mix" aria-label="توزيع صعوبة الامتحان">
+          <b>🧪 توزيع صعوبة الامتحان الحالي:</b>
+          {difficultyMix(exam).map((row) => (
+            <span key={row.id} className={row.count ? 'on' : ''}>
+              {difficultyLabel(row.id).emoji} {difficultyLabel(row.id).label}
+              <em>{row.count}</em>
+            </span>
           ))}
         </div>
       </section>
@@ -461,6 +503,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
                 <span className="ex-num">{position + 1}</span>
                 <b dir="ltr">{question.q}</b>
                 <small>{question.skill}</small>
+                <small className="ex-diff">{difficultyLabel(question.difficulty).emoji} {difficultyLabel(question.difficulty).label}</small>
               </div>
               <div className="ex-options">
                 {question.options.map((option, optionIndex) => (
