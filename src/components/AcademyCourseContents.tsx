@@ -133,6 +133,10 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const [quizResult, setQuizResult] = useState<Record<string, { percent: number; correct: number; total: number }>>({});
   const [progressVersion, setProgressVersion] = useState(0);
   const [noteText, setNoteText] = useState('');
+  // باتش 56: كل قسم في الكورس بيتطوى ويفتح بالضغط عليه.
+  const [closedSections, setClosedSections] = useState<Record<string, boolean>>({});
+  const openSection = (key: string) => !closedSections[key];
+  const toggleSection = (key: string) => setClosedSections((current) => ({ ...current, [key]: !current[key] }));
   const [savedNotes, setSavedNotes] = useState<Array<{ id: string; text: string; at: string }>>([]);
 
   useEffect(() => {
@@ -549,10 +553,10 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
               )}
 
               <nav className="cc-launcher" aria-label="كل حاجة في الكورس لوحدها">
-                <a href="#cc-video" className="cc-launch"><span>🎬</span><b>الفيديو</b><small>{data.videos.length ? `${data.videos.length} درس` : 'لسه مفيش'}</small></a>
-                <a href="#cc-files" className="cc-launch"><span>📄</span><b>PDF</b><small>{data.files.length + data.courseResources.length + data.pdfs.length ? 'ملفات وكتب' : 'اختياري — لسه مفيش'}</small></a>
-                <a href="#cc-assignment" className="cc-launch"><span>📝</span><b>الواجب</b><small>{data.courseAssignments.length ? `${data.courseAssignments.length} واجب` : 'من غير واجب'}</small></a>
-                <a href="#cc-exam" className="cc-launch"><span>🧠</span><b>الامتحان</b><small>{courseQuestions.length ? `${courseQuestions.length} سؤال` : 'لسه مفيش'}</small></a>
+                <a href="#cc-video" className="cc-launch" onClick={() => setClosedSections((current) => ({ ...current, video: false }))}><span>🎬</span><b>الفيديو</b><small>{data.videos.length ? `${data.videos.length} درس` : 'لسه مفيش'}</small></a>
+                <a href="#cc-files" className="cc-launch" onClick={() => setClosedSections((current) => ({ ...current, files: false }))}><span>📄</span><b>PDF</b><small>{data.files.length + data.courseResources.length + data.pdfs.length ? 'ملفات وكتب' : 'اختياري — لسه مفيش'}</small></a>
+                <a href="#cc-assignment" className="cc-launch" onClick={() => setClosedSections((current) => ({ ...current, assignment: false }))}><span>📝</span><b>الواجب</b><small>{data.courseAssignments.length ? `${data.courseAssignments.length} واجب` : 'من غير واجب'}</small></a>
+                <a href="#cc-exam" className="cc-launch" onClick={() => setClosedSections((current) => ({ ...current, exam: false }))}><span>🧠</span><b>الامتحان</b><small>{courseQuestions.length ? `${courseQuestions.length} سؤال` : 'لسه مفيش'}</small></a>
                 <a href="#cc-next" className="cc-launch"><span>🚀</span><b>اللي بعده</b><small>{nextCourse ? 'كورس جديد' : 'آخر كورس'}</small></a>
               </nav>
 
@@ -574,9 +578,30 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                 </div>
               </section>
 
+              {(onNavigate || enrolled !== null) && (
+                <section className="cc-status-strip">
+                  <div className="cc-status-state">
+                    {enrolled === true ? '✅ إنت ملتحق بالكورس' : enrolled === false ? '🎟️ إنت لسه مش ملتحق — الالتحاق بيفتح الواجب والامتحان والشهادة' : '⏳ بنتأكد من حالة الالتحاق…'}
+                  </div>
+                  <p className="cc-required">⚡ محتاج ٦٠٪ على الأقل في الواجب والامتحان عشان تفتح الكورس اللي بعده وتستلم شهادتك.</p>
+                  {onNavigate && (
+                    <div className="cc-status-actions">
+                      {enrolled === false && <button type="button" className="primary" onClick={() => onEnroll?.(course.id)}>التحق بالكورس ←</button>}
+                      <button type="button" className="ws-action" onClick={() => onNavigate('my-assignments')}>📝 واجباتي</button>
+                      <button type="button" className="ws-action" onClick={() => onNavigate('exams')}>🧠 امتحن الكورس</button>
+                    </div>
+                  )}
+                </section>
+              )}
+
               <div className="cc-grid">
                 <section className="cc-panel cc-panel-video" id="cc-video">
-                  <b>🎬 فيديو الكورس</b>
+                  <button type="button" className={'cc-panel-head' + (openSection('video') ? ' is-open' : '')} aria-expanded={openSection('video')} onClick={() => toggleSection('video')}>
+                    <b>🎬 فيديو الكورس</b>
+                    <span>{data.videos.length ? `${data.videos.length} درس` : 'لسه مفيش'}</span>
+                    <em aria-hidden="true">⌄</em>
+                  </button>
+                  {openSection('video') && <div className="cc-panel-body">
                   {data.videos.length === 0 ? <p className="cc-empty">مفيش فيديوهات منشورة في الكورس.</p> : (
                     <>
                       {currentVideo && currentMedia?.kind === 'youtube' ? (
@@ -669,44 +694,17 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       </ul>
                     </>
                   )}
+                  </div>}
                 </section>
 
-                <section className="cc-panel">
-                  <b>📝 الواجبات والامتحانات</b>
-                  {data.courseAssignments.length === 0 ? <p className="cc-empty">مفيش واجبات على الكورس.</p> : (
-                    <ul>
-                      {data.courseAssignments.map((item) => (
-                        <li key={item.id}>
-                          <span>{item.title}</span>
-                          <em>{item.max_score ? `${item.max_score} درجة` : 'بدون درجة'}</em>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {onNavigate && (<>
-                    <div className="cc-enroll">
-                      {enrolled === false && (
-                        <>
-                          <b>🎟️ إنت لسه مش ملتحق بالكورس</b>
-                          <p>التحق مجانًا عشان تقدر تسلّم الواجب وتمتحن وتفتح الكورس اللي بعده.</p>
-                          <button type="button" className="primary" onClick={() => onEnroll?.(course.id)}>التحق بالكورس ←</button>
-                        </>
-                      )}
-                      {enrolled === true && <span className="cc-enrolled">✅ إنت ملتحق بالكورس</span>}
-                    </div>
-                    <div className="cc-required">
-                      <b>⚡ مطلوب منك في الكورس</b>
-                      <p>سلّم الواجب وامتحن الكورس — لازم تجيب ٦٠٪ على الأقل عشان تفتح الكورس اللي بعده وتاخد شهادتك.</p>
-                      <div className="cc-required-actions">
-                        <button type="button" className="primary" onClick={() => onNavigate('my-assignments')}>📝 افتح واجباتي</button>
-                        <button type="button" className="ws-action" onClick={() => onNavigate('exams')}>🧠 امتحن الكورس</button>
-                      </div>
-                    </div>
-                  </>)}
-                </section>
-
+                {/* باتش 56: شيلنا لوحة «الواجبات والامتحانات» المكرّرة — الواجب والامتحان ليهم أقسام لوحدهم */}
                 <section className="cc-panel" id="cc-files">
-                  <b>📄 PDF وملفات الكورس</b>
+                  <button type="button" className={'cc-panel-head' + (openSection('files') ? ' is-open' : '')} aria-expanded={openSection('files')} onClick={() => toggleSection('files')}>
+                    <b>📄 PDF وملفات الكورس</b>
+                    <span>{data.courseResources.length + data.files.length ? `${data.courseResources.length + data.files.length} ملف` : 'لسه مفيش'}</span>
+                    <em aria-hidden="true">⌄</em>
+                  </button>
+                  {openSection('files') && <div className="cc-panel-body">
                   {data.courseResources.length === 0 && data.files.length === 0 ? <p className="cc-empty">مفيش ملفات على الكورس.</p> : (
                     <div className="cc-segments">
                       {fileSegments.map((segment) => (
@@ -724,10 +722,16 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       ))}
                     </div>
                   )}
+                  </div>}
                 </section>
 
                 <section className="cc-panel" id="cc-assignment">
-                  <b>📝 الواجب — جاوب وسلّم من هنا</b>
+                  <button type="button" className={'cc-panel-head' + (openSection('assignment') ? ' is-open' : '')} aria-expanded={openSection('assignment')} onClick={() => toggleSection('assignment')}>
+                    <b>📝 الواجب — جاوب وسلّم من هنا</b>
+                    <span>{data.courseAssignments.length ? `${data.courseAssignments.length} واجب` : 'من غير واجب'}</span>
+                    <em aria-hidden="true">⌄</em>
+                  </button>
+                  {openSection('assignment') && <div className="cc-panel-body">
                   {data.courseAssignments.length === 0 ? <p className="cc-empty">مفيش واجب على الكورس ده لسه.</p> : (
                     <div className="cc-work">
                       {data.courseAssignments.map((assignment) => {
@@ -860,10 +864,16 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       })}
                     </div>
                   )}
+                  </div>}
                 </section>
 
                 <section className="cc-panel" id="cc-exam">
-                  <b>🧠 الامتحان — امتحن من هنا على طول</b>
+                  <button type="button" className={'cc-panel-head' + (openSection('exam') ? ' is-open' : '')} aria-expanded={openSection('exam')} onClick={() => toggleSection('exam')}>
+                    <b>🧠 الامتحان — امتحن من هنا على طول</b>
+                    <span>{courseQuestions.length ? `${courseQuestions.length} سؤال` : 'لسه مفيش'}</span>
+                    <em aria-hidden="true">⌄</em>
+                  </button>
+                  {openSection('exam') && <div className="cc-panel-body">
                   <p className="cc-assignment-notice">
                     📣 <b>تنويه قبل الامتحان:</b> خُد نفسك — الأسئلة بتتصحح فورًا والنتيجة بتظهر على طول.
                     {data.courseAssignments.find((row) => row.duration_minutes)?.duration_minutes
@@ -924,6 +934,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       )}
                     </div>
                   )}
+                  </div>}
                 </section>
 
               </div>

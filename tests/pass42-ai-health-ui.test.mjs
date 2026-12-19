@@ -52,7 +52,8 @@ test('pass42: الخطوط بتتحمّل من HTML بدون @import بطيء', 
 
 test('pass42: زرار فتح القوائم بقى واضح وبعنوان، والقوائم السفلية منظّمة', () => {
   assert.match(app, /className=\{"mobile-menu"\+\(mobile\?" is-open":""\)\}/);
-  assert.match(app, /aria-label=\{uiLang==='ar'\?'فتح القوائم':'Open menus'\}/);
+  // باتش 56: الكلمة بقت «الأقسام» بدل «القوائم»
+  assert.match(app, /aria-label=\{uiLang==='ar'\?'فتح الأقسام':'Open sections'\}/);
   assert.match(app, /<span>الرئيسية<\/span>/);
   assert.match(app, /<span>كورساتي<\/span>/);
   assert.match(app, /<span>الأقسام<\/span>/);

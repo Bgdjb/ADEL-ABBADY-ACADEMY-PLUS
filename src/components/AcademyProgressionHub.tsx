@@ -89,7 +89,7 @@ export default function AcademyProgressionHub({ supabase, profile, onNavigate, o
         </div>
         <div className="prog-hero-copy">
           <span className="eyebrow">PROGRESSION 🚀</span>
-          <h1>بروجريشن</h1>
+          <h1>مساري وتقدّمي</h1>
           <p>كل اللي بيطوّر مستواك في مكان واحد — اختار اللي يناسبك دلوقتي.</p>
           <div className="prog-hero-chips">
             <span>🎯 مهارات</span><span>🃏 مراجعة</span><span>🎙️ نطق</span><span>🏆 تحديات</span>
@@ -99,7 +99,7 @@ export default function AcademyProgressionHub({ supabase, profile, onNavigate, o
 
       <AcademyWordOfDay compact />
 
-      <nav className="prog-tabs" aria-label="أدوات بروجريشن">
+      <nav className="prog-tabs" aria-label="أدوات التقدّم">
         {TOOLS.map((item) => {
           const Icon = item.icon;
           const active = item.id === tool;
