@@ -71,7 +71,7 @@ test('pass49: زر حذف الكورس موجود للمدرس والمدير', 
   assert.match(app, /async function deleteCourse/);
   assert.match(app, /حذف كورس/);
   assert.match(app, />🗑 حذف الكورس</);
-  assert.match(app, /from\('courses'\)\.delete\(\)/);
+  assert.match(app, /deleteCourseCompletely\(supabase,target\.id\)/);
   assert.match(styles, /\.text-btn\.danger/);
 });
 

@@ -88,7 +88,7 @@ test('pass44: القارئ بيفهم النص الحر وبيربط مفتاح 
 });
 
 test('pass44: حذف أي كورس متاح للمدرس بتأكيد', () => {
-  assert.match(manager, /\.from\('courses'\)\.delete\(\)\.eq\('id', course\.id\)/);
+  assert.match(manager, /deleteCourseCompletely\(supabase, course\.id\)/);
   assert.match(manager, /متأكد من حذف/);
   assert.match(manager, /أيوه احذف/);
 });

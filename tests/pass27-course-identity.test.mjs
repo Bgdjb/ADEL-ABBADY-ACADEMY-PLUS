@@ -46,7 +46,8 @@ test('pass27: youtube plays inside the platform with all its features and chapte
 test('pass27: the teacher can edit everything, delete and add to a course', () => {
   assert.ok(existsSync(new URL('../src/components/AcademyCourseManager.tsx', import.meta.url)));
   assert.match(manager, /from\('courses'\)\.update\(/);
-  assert.match(manager, /from\('courses'\)\.delete\(\)/);
+  // باتش ٥٣: الحذف بقى من دالة السيرفر المضمونة مش delete مباشر
+  assert.match(manager, /deleteCourseCompletely\(supabase, course\.id\)/);
   assert.match(manager, /تعديل كل حاجة/);
   assert.match(manager, /هوية جديدة/);
   assert.match(manager, /published: Boolean\(draft\.published\)/);

@@ -9,6 +9,7 @@ import { cycleIdentity } from '../lib/courseIdentity';
 import { parseExamQuestions } from './AcademyCourseWizard';
 import { formatArabicDate, friendlyFileName, fromLocalInput, parseMediaUrl, resourceKindOf, toLocalInput, windowStateFor } from '../lib/media';
 import { safeFileName } from '../lib/security';
+import { deleteCourseCompletely } from '../lib/courseAdmin';
 import AcademyQuestionIntake, { type ExtractedQuestion } from './AcademyQuestionIntake';
 
 /**
@@ -154,9 +155,11 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
   async function removeCourse() {
     if (!supabase) return;
     if (confirmDelete.trim() !== 'حذف') { onError('اكتب كلمة «حذف» عشان نتأكد.'); return; }
-    const { error } = await supabase.from('courses').delete().eq('id', courseId);
-    if (error) { onError('مش قادر أحذف الكورس: ' + error.message); return; }
-    onMessage('🗑️ الكورس اتحذف بكل محتواه.');
+    setBusy(true);
+    const result = await deleteCourseCompletely(supabase, courseId);
+    setBusy(false);
+    if (!result.ok) { onError('مش قادر أحذف الكورس: ' + (result.message || 'حصل خطأ.')); return; }
+    onMessage('🗑️ الكورس اتحذف بكل محتواه' + (result.filesRemoved ? ` (${result.filesRemoved} ملف)` : '') + '.');
     onDeleted();
   }
 
