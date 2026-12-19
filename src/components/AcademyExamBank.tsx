@@ -8,6 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { speak } from '../lib/speech';
 import { addCertificate } from '../lib/localCertificates';
 import { difficultyBand, difficultyLabel, difficultyMix, isJunkQuestion, rateDifficulty, spreadByDifficulty } from '../lib/examQuality';
+import { CURRICULUM, findLesson, gradeOf, lessonQuestions } from '../lib/curriculum';
 
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
@@ -143,6 +144,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
   const [lessonBusy, setLessonBusy] = useState(false);
   const [lessonNote, setLessonNote] = useState('');
   const [certNote, setCertNote] = useState('');
+  const [currGrade, setCurrGrade] = useState(() => gradeOf(gradeLevel)?.key || CURRICULUM[0].key);
 
   useEffect(() => {
     try {
@@ -234,6 +236,34 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
     setGradingError('');
     setSeed((Date.now() % 100000) + 1);
   }, [level]);
+
+  /** امتحان من منهج الوزارة — اختار الصف والدرس، والأسئلة تجهز أوفلاين. */
+  function startCurriculumLesson(gradeKey: string, lessonId: string) {
+    const { grade, lesson } = findLesson(gradeKey, lessonId);
+    if (!grade || !lesson) return;
+    const items: Item[] = lessonQuestions(lesson, grade.key).map((row) => ({
+      id: undefined,
+      q: row.q,
+      options: row.options,
+      a: row.a,
+      why: row.why,
+      skill: row.skill,
+      difficulty: row.difficulty,
+    }));
+    if (!items.length) { setLessonNote('الدرس ده لسه مفيش فيه تدريبات جاهزة.'); return; }
+    setCurrGrade(grade.key);
+    setLessonPool(items);
+    setLessonTitle(`${grade.short} · ${lesson.ar}`);
+    setLessonNote('');
+    setAnswers({});
+    setSubmitted(false);
+    setResult(null);
+    setGrades({});
+    setGradingError('');
+    setSeed((Date.now() % 100000) + 1);
+  }
+
+  const curriculumGrade = gradeOf(currGrade) || CURRICULUM[0];
 
   function levelMax() {
     const row = LEVELS.find((entry) => entry.id === level);
@@ -440,6 +470,38 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
           </div>
         )}
         {lessonNote && <p className="ex-note">⚠️ {lessonNote}</p>}
+      </section>
+
+      <section className="ex-curriculum" aria-label="منهج الوزارة">
+        <div className="ex-panel-head">
+          <b>📚 منهج الوزارة — من أولى إعدادي لثانية بكالوريا</b>
+          <small>اختار صفك والدرس اللي عايز تمتحن فيه، والأسئلة تجهز من المنهج نفسه (بتشتغل أوفلاين).</small>
+        </div>
+        <div className="ex-curr-grades">
+          {CURRICULUM.map((grade) => (
+            <button
+              type="button"
+              key={grade.key}
+              className={'ex-curr-grade' + (currGrade === grade.key ? ' active' : '')}
+              onClick={() => setCurrGrade(grade.key)}
+            >
+              <span>{grade.emoji}</span>{grade.short}
+            </button>
+          ))}
+        </div>
+        <div className="ex-curr-lessons">
+          {curriculumGrade.lessons.map((lesson) => (
+            <button
+              type="button"
+              key={lesson.id}
+              className="ex-curriculum-chip"
+              onClick={() => startCurriculumLesson(curriculumGrade.key, lesson.id)}
+            >
+              <b>{lesson.ar}</b>
+              <small dir="ltr">{lesson.en}</small>
+            </button>
+          ))}
+        </div>
       </section>
 
       <section className="ex-levels" aria-label="اختيار مستوى الصعوبة">

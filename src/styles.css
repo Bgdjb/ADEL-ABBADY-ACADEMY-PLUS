@@ -7332,3 +7332,38 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
   .ex-mix{font-size:10.5px;gap:6px}
   .ex-q .ex-diff{margin-inline-start:0}
 }
+
+/* ===== باتش 58: منهج الوزارة (٨ صفوف) في بنك الامتحانات واستوديو الشرح ===== */
+.ex-curriculum,
+.study-curriculum{border:1px solid #d9ece9;background:linear-gradient(180deg,#f6fdfb,#ffffff);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+.ex-panel-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;justify-content:space-between}
+.ex-panel-head b{font-size:13.5px;color:#0b4f4a}
+.ex-panel-head small{font-size:11px;color:#6b8f8b;font-weight:700}
+.ex-curr-grades,.study-curriculum-grades{display:flex;gap:6px;flex-wrap:wrap}
+.ex-curr-grade,.study-grade{display:inline-flex;align-items:center;gap:5px;border:1px solid #cfe6e3;background:#fff;color:#2f5d59;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;transition:.15s}
+.ex-curr-grade:hover,.study-grade:hover{border-color:#0f7d74;transform:translateY(-1px)}
+.ex-curr-grade.active,.study-grade.active{background:#0f7d74;border-color:#0f7d74;color:#fff;box-shadow:0 8px 18px -10px #0f7d74}
+.ex-curr-lessons,.study-curriculum-lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px;max-height:230px;overflow:auto;padding-inline-end:4px}
+.ex-curriculum-chip,.study-lesson{display:grid;gap:1px;text-align:start;border:1px solid #dbe9e7;background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;transition:.15s}
+.ex-curriculum-chip:hover,.study-lesson:hover{border-color:#0f7d74;background:#effaf8}
+.ex-curriculum-chip b,.study-lesson b{font-size:12px;color:#124e49}
+.ex-curriculum-chip small,.study-lesson small{font-size:10px;color:#7b9a97;font-weight:700}
+.ex-curriculum-chip:focus-visible,.study-lesson:focus-visible,.ex-curr-grade:focus-visible,.study-grade:focus-visible{outline:2px solid #d4a017;outline-offset:2px}
+.study-curriculum-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.study-curriculum-head b{font-size:13.5px;color:#0b4f4a}
+.study-curriculum-head small{font-size:11px;color:#6b8f8b;font-weight:700}
+.study-lesson.active{border-color:#0f7d74;background:#e8faf6;box-shadow:inset 0 0 0 1px #0f7d74}
+.app[data-theme="dark"] .ex-curriculum,
+.app[data-theme="dark"] .study-curriculum{background:linear-gradient(180deg,#0b1b23,#0d2029);border-color:#1d4d4a}
+.app[data-theme="dark"] .ex-panel-head b,
+.app[data-theme="dark"] .study-curriculum-head b{color:#9fe0d8}
+.app[data-theme="dark"] .ex-curr-grade,
+.app[data-theme="dark"] .study-grade{background:#10242c;border-color:#1d4d4a;color:#a7c6c2}
+.app[data-theme="dark"] .ex-curriculum-chip,
+.app[data-theme="dark"] .study-lesson{background:#10242c;border-color:#1d4d4a}
+.app[data-theme="dark"] .ex-curriculum-chip b,
+.app[data-theme="dark"] .study-lesson b{color:#c8ece7}
+@media (max-width:640px){
+  .ex-curr-lessons,.study-curriculum-lessons{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));max-height:200px}
+  .ex-curr-grade,.study-grade{font-size:11px;padding:5px 10px}
+}
