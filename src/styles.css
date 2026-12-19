@@ -7546,3 +7546,23 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
   .wg-options{grid-template-columns:1fr}
   .wg-grid{grid-template-columns:1fr 1fr}
 }
+
+/* ===== باتش 61: تنظيم ملفاتي (فلترة وترتيب) ===== */
+.resource-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.resource-filter{display:inline-flex;align-items:center;gap:6px;border:1px solid #d9e7ef;background:#fff;color:#3d5673;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:800;cursor:pointer}
+.resource-filter em{font-style:normal;background:#0f7d741a;color:#0b6b63;border-radius:999px;padding:0 6px;font-size:10px}
+.resource-filter.active{background:#0f7d74;border-color:#0f7d74;color:#fff}
+.resource-filter.active em{background:#ffffff33;color:#fff}
+.resource-sort{border:1px solid #d9e7ef;border-radius:10px;padding:6px 9px;font-size:11.5px;font-family:inherit;font-weight:700;color:#3d5673;background:#fff}
+.resource-count{margin-inline-start:auto;font-size:11px;font-weight:800;color:#6b8f8b;background:#f1f7f6;border-radius:999px;padding:4px 10px}
+.resource-file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+.resource-file-card{border:1px solid #e6f1ef;background:#fff;border-radius:14px;padding:11px;display:grid;gap:8px;transition:.15s}
+.resource-file-card:hover{border-color:#0f7d74;box-shadow:0 16px 30px -26px #0b2a3a;transform:translateY(-2px)}
+.resource-file-type{justify-self:start;background:#0f7d741a;color:#0b6b63;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:900;letter-spacing:.3px}
+.resource-file-card b{font-size:12.5px;color:#123c47}
+.resource-file-card small{font-size:10.5px;color:#7b9a97;font-weight:700}
+.resource-file-card .ws-action{justify-self:start;font-size:11px}
+.app[data-theme="dark"] .resource-file-card{background:#0d2029;border-color:#1d4d4a}
+.app[data-theme="dark"] .resource-file-card b{color:#e6fbf7}
+.app[data-theme="dark"] .resource-filter,.app[data-theme="dark"] .resource-sort{background:#10242c;border-color:#1d4d4a;color:#a7c6c2}
+@media (max-width:640px){.resource-count{margin-inline-start:0}.resource-file-grid{grid-template-columns:1fr}}
