@@ -15,7 +15,7 @@ export default function CourseCoverArt({
   showTitle = true,
   spec,
 }: {
-  course: { id?: string; title?: string; subject?: string | null; grade_level?: string | null; cover_spec?: unknown };
+  course: { id?: string; title?: string; subject?: string | null; grade_level?: string | null; school_year?: string | null; academic_term?: string | null; description?: string | null; cover_spec?: unknown };
   className?: string;
   showTitle?: boolean;
   spec?: ComicSpec | null;
@@ -25,7 +25,7 @@ export default function CourseCoverArt({
     const fromCourse = course.cover_spec ? normalizeSpec(course.cover_spec, base) : null;
     if (spec) return normalizeSpec({ ...fromCourse, ...spec }, base);
     return fromCourse || base;
-  }, [course.id, course.title, course.subject, course.grade_level, course.cover_spec, spec]);
+  }, [course.id, course.title, course.subject, course.grade_level, course.school_year, course.academic_term, course.description, course.cover_spec, spec]);
 
   const palette = paletteFor(resolved.palette);
   const title = String(course.title || 'كورس الأكاديمية');

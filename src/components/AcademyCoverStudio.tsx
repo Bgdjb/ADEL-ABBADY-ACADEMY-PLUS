@@ -14,7 +14,7 @@ type Props = {
   onError?: (message: string) => void;
 };
 
-type CourseRow = { id: string; title: string; description?: string | null; subject?: string | null; grade_level?: string | null; cover_spec?: unknown };
+type CourseRow = { id: string; title: string; description?: string | null; subject?: string | null; grade_level?: string | null; school_year?: string | null; academic_term?: string | null; cover_spec?: unknown };
 
 /** 🎨 استوديو الأغلفة — المستر يولّد غلاف كوميكس بالذكاء الاصطناعي لكل كورس ويحفظه. */
 export default function AcademyCoverStudio({ supabase, onMessage, onError }: Props) {
@@ -33,7 +33,7 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
     (async () => {
       const { data } = await supabase
         .from('courses')
-        .select('id,title,description,subject,grade_level,cover_spec')
+        .select('id,title,description,subject,grade_level,school_year,academic_term,cover_spec')
         .order('created_at', { ascending: false })
         .limit(200);
       if (!alive) return;
@@ -57,10 +57,43 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
     setNote('');
   }, [course?.id]);
 
+  /** بيطلب غلاف واحد بالذكاء الاصطناعي ويحفظه على الكورس. */
+  const designCoverFor = useCallback(async (target: CourseRow): Promise<boolean> => {
+    if (!supabase) return false;
+    try {
+      const response = await supabase.functions.invoke('academy-cover', {
+        body: {
+          title: target.title,
+          subject: target.subject || 'English',
+          grade: target.grade_level || '',
+          description: target.description || '',
+          topics: target.title,
+        },
+      });
+      let payload: any = response.data || null;
+      const context: any = (response.error as any)?.context;
+      if (!payload && context && typeof context.clone === 'function') {
+        try {
+          payload = await context.clone().json();
+        } catch {
+          payload = null;
+        }
+      }
+      if (!payload?.spec) return false;
+      const generated = normalizeSpec(payload.spec, comicSpecFor(target));
+      const { error } = await supabase.from('courses').update({ cover_spec: generated, cover_style: generated.layout }).eq('id', target.id);
+      if (error) return false;
+      setCourses((current) => current.map((row) => (row.id === target.id ? { ...row, cover_spec: generated } : row)));
+      return true;
+    } catch {
+      return false;
+    }
+  }, [supabase]);
+
   /** تلقائي: أي كورس لسه من غير غلاف بيتولّد له غلاف كوميكس بالذكاء الاصطناعي لوحده. */
   useEffect(() => {
     if (!supabase || autoRan.current) return;
-    const queue = coursesMissingCover(courses, 3);
+    const queue = coursesMissingCover(courses, 6);
     if (!queue.length) return;
     autoRan.current = true;
     let cancelled = false;
@@ -71,28 +104,7 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
         if (cancelled) break;
         const target = queue[index];
         setAuto({ running: true, note: `بصمّم غلاف "${target.title}" (${index + 1}/${queue.length})…` });
-        try {
-          const response = await supabase.functions.invoke('academy-cover', {
-            body: { title: target.title, subject: target.subject || 'English', grade: target.grade_level || '', description: target.description || '' },
-          });
-          let payload: any = response.data || null;
-          const context: any = (response.error as any)?.context;
-          if (!payload && context && typeof context.clone === 'function') {
-            try {
-              payload = await context.clone().json();
-            } catch {
-              payload = null;
-            }
-          }
-          if (!payload?.spec) continue;
-          const generated = normalizeSpec(payload.spec, comicSpecFor(target));
-          const { error } = await supabase.from('courses').update({ cover_spec: generated, cover_style: generated.layout }).eq('id', target.id);
-          if (error) continue;
-          saved += 1;
-          setCourses((current) => current.map((row) => (row.id === target.id ? { ...row, cover_spec: generated } : row)));
-        } catch {
-          /* نكمل الباقي */
-        }
+        if (await designCoverFor(target)) saved += 1;
       }
       if (!cancelled) {
         setAuto({ running: false, note: saved ? `✅ اتولّد ${saved} غلاف بالذكاء الاصطناعي تلقائيًا.` : 'مقدرتش أولّد أغلفة جديدة دلوقتي — جرّب بعد شوية.' });
@@ -102,11 +114,30 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
     return () => {
       cancelled = true;
     };
-  }, [supabase, courses, onMessage]);
+  }, [supabase, courses, onMessage, designCoverFor]);
 
   const patch = useCallback((next: Partial<ComicSpec>) => {
     setSpec((current) => (current ? { ...current, ...next } : current));
   }, []);
+
+  /** ولّد أغلفة لكل الكورسات اللي لسه من غير غلاف — كل واحد مختلف حسب محتواه وسنته. */
+  async function designAllMissing() {
+    if (!supabase) return;
+    const missing = courses.filter((row) => !row.cover_spec);
+    if (!missing.length) {
+      setAuto({ running: false, note: 'كل الكورسات عندها أغلفة — تمام كده ✅' });
+      return;
+    }
+    setAuto({ running: true, note: `بصمّم أغلفة ${missing.length} كورس…` });
+    let saved = 0;
+    for (let index = 0; index < missing.length; index += 1) {
+      const target = missing[index];
+      setAuto({ running: true, note: `بصمّم غلاف «${target.title}» (${index + 1}/${missing.length})…` });
+      if (await designCoverFor(target)) saved += 1;
+    }
+    setAuto({ running: false, note: saved ? `✅ اتولّد ${saved} غلاف مختلف بالذكاء الاصطناعي.` : 'مقدرتش أولّد أغلفة جديدة دلوقتي — جرّب بعد شوية.' });
+    if (saved) onMessage?.(`اتولّد ${saved} غلاف مختلف بالذكاء الاصطناعي 🎨`);
+  }
 
   function shuffle() {
     const layouts = COMIC_LAYOUTS.map((item) => item.id);
@@ -207,6 +238,9 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
           {busy ? <Loader2 size={16} className="img2text-spin" /> : <Sparkles size={16} />} غلاف بالذكاء الاصطناعي
         </button>
         <button type="button" disabled={!course} onClick={shuffle}><Shuffle size={15} /> شكل تاني</button>
+        <button type="button" disabled={auto.running} onClick={() => void designAllMissing()}>
+          {auto.running ? <Loader2 size={15} className="img2text-spin" /> : <Sparkles size={15} />} ولّد لكل الكورسات
+        </button>
         <button type="button" disabled={!course || saving} onClick={() => void saveCover()}>
           {saving ? <Loader2 size={15} className="img2text-spin" /> : <Save size={15} />} احفظ الغلاف
         </button>
