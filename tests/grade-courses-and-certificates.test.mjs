@@ -67,5 +67,7 @@ test('filler sections are gone and real learning shortcuts come first', () => {
   const order = [...shortcuts[1].matchAll(/tab:'([a-z-]+)'/g)].map((m) => m[1]);
   assert.deepEqual(order.slice(0, 5), ['courses', 'my-assignments', 'exam-bank', 'course-contents', 'my-account']);
   assert.ok(order.includes('funny'), 'the games stay available, just later');
-  assert.match(app, /ids:\['courses','course-contents','my-assignments','assignments','exams','exam-bank','mistake-exam'\]/);
+  // باتش 60: الامتحانات اتفرزت لمجموعة «امتحن واتدرّب» بدل ما تتكدّس في كورساتي
+  assert.match(app, /ids:\['courses','course-contents','my-assignments','assignments','exams'\]/);
+  assert.match(app, /ids:\['exam-bank','mistake-exam'/);
 });

@@ -7436,3 +7436,113 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
   .ls-body{grid-template-columns:1fr}
   .ls-card{border:0;box-shadow:none}
 }
+
+/* ===== باتش 60: تذكيراتي + مركز مذاكرة أوضح + ألعاب القاموس الكامل ===== */
+.top-reminders{position:relative}
+.top-reminders-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #d9e7ef;background:#fff;color:#3d5673;border-radius:12px;padding:8px 11px;font-weight:800;font-size:12px;cursor:pointer;position:relative}
+.top-reminders-btn:hover{border-color:#0f7d74;color:#0b6b63}
+.top-reminders-btn.has-overdue{border-color:#f0b4ac;background:#fff6f5;color:#b42318}
+.top-reminders-badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;display:grid;place-items:center;border-radius:999px;background:#d4a017;color:#231a00;font-size:10.5px;font-weight:900;padding:0 4px;box-shadow:0 2px 8px -2px #00000055}
+.reminders-panel{position:absolute;top:calc(100% + 10px);inset-inline-end:0;width:min(360px,92vw);background:#fff;border:1px solid #e2eeec;border-radius:18px;box-shadow:0 24px 50px -28px #0b2a3a;z-index:80;padding:13px;display:grid;gap:10px}
+.reminders-panel header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.reminders-panel header b{display:block;font-size:13.5px;color:#0b2a3a}
+.reminders-panel header small{font-size:10.5px;color:#6b8f8b;font-weight:700}
+.reminders-close{border:0;background:#f1f7f6;border-radius:9px;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;color:#4b6b69}
+.reminders-form{display:grid;gap:7px}
+.reminders-form input[type="text"],.reminders-form>input{border:1px solid #d9e7ef;border-radius:11px;padding:9px 11px;font-size:12.5px;font-family:inherit;width:100%}
+.reminders-form-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.reminders-form-row select,.reminders-date{border:1px solid #d9e7ef;border-radius:10px;padding:7px 9px;font-size:11.5px;font-family:inherit;background:#fff;color:#3d5673;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.reminders-date input{border:0;font:inherit;background:transparent;color:inherit;width:112px}
+.reminders-form-row .primary{display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto}
+.reminders-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:290px;overflow:auto}
+.reminders-list li{display:flex;gap:8px;align-items:center;border:1px solid #e8f1ef;border-radius:12px;padding:8px 9px;background:#fbfefd}
+.reminders-list li.late{border-color:#f3c9c2;background:#fff7f6}
+.reminders-list li.done{opacity:.6}
+.reminders-list li.done b{text-decoration:line-through}
+.reminders-list b{display:block;font-size:12px;color:#123c47;line-height:1.5}
+.reminders-list small{font-size:10px;color:#7b9a97;font-weight:700;display:flex;gap:5px;align-items:center}
+.reminders-tag{background:#0f7d741a;color:#0b6b63;border-radius:999px;padding:1px 7px;font-size:9.5px}
+.reminders-check,.reminders-del{border:1px solid #d9e7ef;background:#fff;border-radius:9px;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;color:#0f7d74;flex:none}
+.reminders-check:hover{background:#e8faf6}
+.reminders-del{color:#b42318}
+.reminders-del:hover{background:#fdecea}
+.reminders-empty{display:grid;place-items:center;gap:3px;padding:18px 8px;text-align:center}
+.reminders-empty span{font-size:24px}
+.reminders-empty b{font-size:12.5px;color:#123c47}
+.reminders-empty small{font-size:10.5px;color:#7b9a97}
+
+.hub-today{border:1px solid #d9ece9;background:linear-gradient(180deg,#f4fcfa,#fff);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+.hub-today-head{display:flex;gap:10px;align-items:center}
+.hub-today-head span{font-size:22px}
+.hub-today-head b{display:block;font-size:14px;color:#0b4f4a}
+.hub-today-head small{font-size:11.5px;color:#6b8f8b;font-weight:700}
+.hub-today ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.hub-today li{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid #e8f1ef;border-radius:13px;padding:9px 11px}
+.hub-today-num{width:22px;height:22px;display:grid;place-items:center;border-radius:999px;background:#0f7d74;color:#fff;font-size:11px;font-weight:900;flex:none}
+.hub-today li b{display:block;font-size:12.5px;color:#123c47}
+.hub-today li small{font-size:10.5px;color:#7b9a97;font-weight:700}
+.hub-today-done{border:1px solid #0f7d7455;background:#eefbf8;color:#0b6b63;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;flex:none}
+.hub-today-empty{margin:0;font-size:12px;color:#5b7a78;line-height:1.8}
+.hub-today-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px dashed #d9ece9;padding-top:9px}
+.hub-today-foot span{font-size:11.5px;font-weight:800;color:#0b4f4a}
+.hub-today-foot small{font-size:10.5px;color:#7b9a97}
+
+.word-games{border:1px solid #dbe9e7;background:linear-gradient(180deg,#f7fdfc,#fff);border-radius:20px;padding:16px;display:grid;gap:12px;margin-bottom:16px}
+.wg-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.wg-head h3{margin:4px 0;font-size:17px;color:#0b2a3a}
+.wg-head p{margin:0;font-size:12px;color:#5b7a78;line-height:1.8}
+.wg-stats{display:flex;gap:6px;flex-wrap:wrap}
+.wg-stats span{background:#fff;border:1px solid #dbe9e7;border-radius:11px;padding:5px 10px;font-size:10.5px;font-weight:800;color:#5b7a78}
+.wg-stats b{color:#0f7d74;font-size:12.5px;margin-inline-end:3px}
+.wg-controls{display:grid;gap:8px}
+.wg-sources,.wg-levels{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wg-source,.wg-level{display:inline-flex;align-items:center;gap:5px;border:1px solid #cfe6e3;background:#fff;color:#2f5d59;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+.wg-source em{font-style:normal;background:#0f7d741a;color:#0b6b63;border-radius:999px;padding:0 7px;font-size:10px}
+.wg-source.active,.wg-level.active{background:#0f7d74;border-color:#0f7d74;color:#fff}
+.wg-source.active em{background:#ffffff33;color:#fff}
+.wg-levels small{font-size:10.5px;color:#7b9a97;font-weight:700;margin-inline-start:4px}
+.wg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px}
+.wg-grid button{display:grid;gap:3px;justify-items:start;border:1px solid #dbe9e7;background:#fff;border-radius:15px;padding:13px;cursor:pointer;text-align:start;transition:.15s}
+.wg-grid button:hover{border-color:#0f7d74;transform:translateY(-2px);box-shadow:0 14px 28px -22px #0b2a3a}
+.wg-grid button svg{color:#0f7d74}
+.wg-grid b{font-size:13px;color:#123c47}
+.wg-grid small{font-size:10.5px;color:#7b9a97;font-weight:700}
+.wg-result{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#0f7d74;color:#fff;border-radius:14px;padding:11px 14px}
+.wg-result b{font-size:18px}
+.wg-result span{font-size:12px;opacity:.92}
+.wg-result button{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px}
+.wg-play{display:grid;gap:10px}
+.wg-play header{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:800;color:#5b7a78}
+.wg-play header b{color:#0f7d74}
+.wg-play header button{margin-inline-start:auto;border:1px solid #dbe9e7;background:#fff;border-radius:9px;width:28px;height:28px;cursor:pointer;color:#4b6b69}
+.wg-prompt{margin:0;font-size:16px;font-weight:800;color:#0b2a3a;line-height:1.7}
+.wg-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wg-option{display:flex;align-items:center;gap:8px;border:1px solid #dbe9e7;background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;color:#123c47;cursor:pointer;text-align:start}
+.wg-option span{width:20px;height:20px;border-radius:999px;background:#f1f7f6;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#3d5673;flex:none}
+.wg-option:hover{border-color:#0f7d74}
+.wg-option.right{border-color:#0f7d74;background:#e8faf6;color:#0b6b63}
+.wg-option.wrong{border-color:#e7a79e;background:#fdecea;color:#b42318}
+.wg-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wg-foot button{display:inline-flex;align-items:center;gap:5px;border:1px solid #dbe9e7;background:#fff;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800;color:#3d5673;cursor:pointer}
+.wg-hint{font-size:11px;color:#6b8f8b;font-weight:700}
+.app[data-theme="dark"] .reminders-panel,
+.app[data-theme="dark"] .reminders-form-row select,
+.app[data-theme="dark"] .reminders-date{background:#0d2029;border-color:#1d4d4a;color:#a7c6c2}
+.app[data-theme="dark"] .reminders-list li{background:#10242c;border-color:#1d4d4a}
+.app[data-theme="dark"] .reminders-list b{color:#e6fbf7}
+.app[data-theme="dark"] .hub-today,
+.app[data-theme="dark"] .word-games{background:linear-gradient(180deg,#0b1b23,#0d2029);border-color:#1d4d4a}
+.app[data-theme="dark"] .hub-today li,
+.app[data-theme="dark"] .wg-grid button,
+.app[data-theme="dark"] .wg-option,
+.app[data-theme="dark"] .wg-source,
+.app[data-theme="dark"] .wg-level{background:#10242c;border-color:#1d4d4a;color:#c8ece7}
+.app[data-theme="dark"] .hub-today li b,
+.app[data-theme="dark"] .wg-grid b,
+.app[data-theme="dark"] .wg-prompt,
+.app[data-theme="dark"] .wg-head h3{color:#e6fbf7}
+@media (max-width:700px){
+  .reminders-panel{position:fixed;inset-inline:8px;top:64px;width:auto}
+  .wg-options{grid-template-columns:1fr}
+  .wg-grid{grid-template-columns:1fr 1fr}
+}

@@ -3,6 +3,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import {ArrowLeft,BookOpen,Brain,CheckCircle2,Cloud,CloudOff,ExternalLink,Gamepad2,RefreshCw,RotateCcw,Sparkles,Star,Trophy,Volume2,WifiOff,X,Zap} from 'lucide-react';
 import {dictionaryWords,themeLabelEmoji,type DictWord} from '../data/academyDictionary';
 import {speak} from '../lib/speech';
+import AcademyWordGames from './AcademyWordGames';
 
 type Props={profile?:{id:string}|null;supabase?:SupabaseClient|null;onNavigate?:(tab:string)=>void};
 type Word={en:string;ar:string;group:string;status?:string;reviews?:number;[key:string]:unknown};
@@ -143,6 +144,8 @@ const bankWords=useMemo(()=>payload.bank.map(en=>dictionaryWords.find(w=>w.en===
     <div><b>IRON MAN</b><small>حارس منطقة الألعاب</small><span>اختار لعبة وابدأ التحدّي!</span></div>
    </div>
   </header>
+
+  <AcademyWordGames/>
 
   <div className="funny-scorebar">
    <div><Trophy size={16}/><b>{payload.stats.xp}</b><small>نقاط</small></div>
