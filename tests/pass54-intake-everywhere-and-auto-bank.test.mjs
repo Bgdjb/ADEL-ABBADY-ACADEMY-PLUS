@@ -135,7 +135,7 @@ test('٦) مكتبات الحفظ بترفض الأسئلة الناقصة وب�
 });
 
 test('٦) نسخة السيرفس وركر اتحدثت لباتش 54', () => {
-  assert.ok(sw.includes('adel-academy-shell-v91'));
+  assert.ok(sw.includes('adel-academy-shell-v92'));
 });
 
 test('٦) الستايل الجديد مضاف', async () => {

@@ -31,7 +31,9 @@ test('pass39: كورس كل سنة لوحده على مستوى قاعدة ال�
 test('pass39: امتحانات متدرجة الصعوبة وعدد أسئلة أكتر', () => {
   assert.match(contents, /\.sort\(\(a, b\) => \(Number\(a\.difficulty\) \|\| 2\) - \(Number\(b\.difficulty\) \|\| 2\)\)/);
   assert.match(contents, /DIFF_LABEL/);
-  assert.match(examBank, /const ladder = \(list: Item\[\]\)/);
+  // باتش 57: الترتيب بقى على صعوبة محسوبة لكل سؤال (مدى + توزيع متدرّج)
+  assert.match(examBank, /const band = difficultyBand\(level\);/);
+  assert.match(examBank, /spreadByDifficulty\(/);
   assert.match(examBank, /EXAM_SIZES\.map/);
   assert.match(practice, /const countOptions=\[5,10,15,20,25,30\]/);
   assert.match(styles, /\.cc-diff\.d3\{/);
@@ -52,5 +54,5 @@ test('pass39: من صورة إلى نص (OCR) — إجابات وأسئلة بم
   assert.match(studio, /importFromImage/);
   assert.match(studio, /difficulty: Math\.min\(3, Math\.max\(1, Number\(question\.difficulty\) \|\| 2\)\)/);
   assert.match(styles, /\.img2text\{/);
-  assert.match(sw, /adel-academy-shell-v91/);
+  assert.match(sw, /adel-academy-shell-v92/);
 });

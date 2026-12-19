@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { generateQuestionDrafts, type GeneratedDraft } from './questionGenerator';
+import { isJunkQuestion, rateDifficulty } from './examQuality';
 
 /** مخزون أساسي بالإنجليزي لو الكورسات لسه فاضية — البنك ما يفضلش فاضي أبدًا. */
 export const AUTO_CORPUS = [
@@ -51,22 +52,18 @@ function cleanDraft(draft: GeneratedDraft): { prompt: string; options: string[];
   const answer = String(draft.answer || '').trim();
   if (!prompt || options.length < 2) return null;
   if (!options.includes(answer)) return null;
+  // سؤال جوفاء (كلام إداري/تسويقي) مالوش لازمة في بنك الامتحانات
+  if (isJunkQuestion(prompt, options)) return null;
   return { prompt, options, answer, explanation: String(draft.explanation || '').trim() };
 }
 
 async function contentCorpus(supabase: SupabaseClient): Promise<string> {
   const chunks: string[] = [];
-  const [lessons, courses] = await Promise.all([
-    supabase.from('lessons').select('title,content').eq('published', true).limit(60),
-    supabase.from('courses').select('title,description').limit(40),
-  ]);
+  // بناخد شرح الدروس بس — أوصاف الكورسات فيها كلام تسويقي/تشيك ليست جودة،
+  // وده اللي كان بيطلّع أسئلة زي «الامتحان بيغطي نفس اللي اتشرح، ودرجة النجاح ٦٠٪».
+  const lessons = await supabase.from('lessons').select('title,content').eq('published', true).limit(60);
   for (const row of (lessons.data || []) as any[]) {
-    if (row?.title) chunks.push(String(row.title));
     if (row?.content) chunks.push(String(row.content).slice(0, 1200));
-  }
-  for (const row of (courses.data || []) as any[]) {
-    if (row?.title) chunks.push(String(row.title));
-    if (row?.description) chunks.push(String(row.description).slice(0, 600));
   }
   return chunks.join('\n');
 }
@@ -110,7 +107,8 @@ export async function autoFillExamBank(
     answer_index: Math.max(0, row.options.indexOf(row.answer)),
     explanation: row.explanation || '',
     skill: 'قواعد',
-    difficulty: 2,
+    // صعوبة محسوبة من السؤال نفسه (١ سهل → ٥ صعب جدًا)
+    difficulty: rateDifficulty({ prompt: row.prompt, options: row.options, why: row.explanation }),
     published: true,
     created_by: opts.userId || null,
   }));
@@ -132,4 +130,21 @@ export function localAutoQuestions(grade?: string, count = 10) {
     .map(cleanDraft)
     .filter((row): row is NonNullable<ReturnType<typeof cleanDraft>> => Boolean(row))
     .slice(0, count);
+}
+
+/**
+ * تنظيف البنك من الأسئلة الجوفاء القديمة (زي سؤالين «درجة النجاح ٦٠٪»).
+ * بيرجّع عدد الأسئلة اللي اتشالت. آمن: بيشتغل بس على اللي بيملك حذفه.
+ */
+export async function purgeJunkExamQuestions(supabase: SupabaseClient | null): Promise<number> {
+  if (!supabase) return 0;
+  const { data, error } = await supabase.from('academy_exam_bank').select('id,prompt,options').limit(500);
+  if (error || !Array.isArray(data)) return 0;
+  const junk = data
+    .filter((row: any) => isJunkQuestion(String(row?.prompt || ''), Array.isArray(row?.options) ? row.options.map(String) : []))
+    .map((row: any) => String(row.id))
+    .filter(Boolean);
+  if (!junk.length) return 0;
+  const removed = await supabase.from('academy_exam_bank').delete().in('id', junk);
+  return removed.error ? 0 : junk.length;
 }

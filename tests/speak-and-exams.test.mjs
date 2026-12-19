@@ -26,7 +26,9 @@ test('the speaking lab scores keyword coverage instead of faking accuracy', () =
 test('the exam bank grades a graded exam, keeps attempts and offers a certificate', () => {
   assert.match(app, /\{tab==='exam-bank'&&<AcademyExamBank studentName=\{profile\?\.full_name\} supabase=\{supabase\} gradeLevel=\{profile\?\.grade_level\}\/>\}/);
   assert.match(examBank, /const EXAM_SIZES = \[10, 20, 30\]/);
-  assert.match(examBank, /const ladder = \(list: Item\[\]\)/);
+  // باتش 57: بدل السلم الثابت — مدى صعوبة حقيقي لكل مستوى
+  assert.match(examBank, /difficultyBand\(level\)/);
+  assert.match(examBank, /spreadByDifficulty\(/);
   assert.match(examBank, /const PASS = 60/);
   assert.match(examBank, /localStorage\.setItem\(ATTEMPTS_KEY/);
   assert.match(examBank, /window\.print\(\)/);
