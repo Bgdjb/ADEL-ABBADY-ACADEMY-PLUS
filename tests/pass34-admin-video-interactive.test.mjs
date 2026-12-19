@@ -12,7 +12,7 @@ const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 test('pass34: حذف الكورس من جوّه صفحة الكورس بتأكيد', () => {
   assert.match(editor, /async function removeCourse\(/);
-  assert.match(editor, /from\('courses'\)\.delete\(\)\.eq\('id', courseId\)/);
+  assert.match(editor, /deleteCourseCompletely\(supabase, courseId\)/);
   assert.match(editor, /confirmDelete\.trim\(\) !== 'حذف'/);
   assert.match(editor, /className="cce-danger"/);
   assert.match(styles, /\.cce-danger\{/);
@@ -43,5 +43,5 @@ test('pass34: حاجات تفاعلية — تعليم الفصول + ملاحظ
   assert.match(contents, /adel-course-notes-v1/);
   assert.match(contents, /addCourseNote/);
   assert.match(styles, /\.cc-notes\{/);
-  assert.match(sw, /adel-academy-shell-v87/);
+  assert.match(sw, /adel-academy-shell-v88/);
 });

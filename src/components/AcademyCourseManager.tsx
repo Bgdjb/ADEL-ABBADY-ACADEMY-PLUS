@@ -4,6 +4,7 @@ import { Check, Pencil, Plus, RefreshCw, Rocket, Save, Trash2, Wand2, X } from '
 import CourseCoverArt from './CourseCoverArt';
 import { craftRichDescription, smartCourseDefaults } from '../lib/smartCourse';
 import { cycleIdentity, identityForCourse } from '../lib/courseIdentity';
+import { deleteCourseCompletely } from '../lib/courseAdmin';
 
 type Course = {
   id: string;
@@ -125,14 +126,14 @@ export default function AcademyCourseManager({ supabase, profileId, role, onMess
   async function remove(course: Course) {
     if (!supabase || busy) return;
     setBusy(true);
-    const { error } = await supabase.from('courses').delete().eq('id', course.id);
+    const result = await deleteCourseCompletely(supabase, course.id);
     setBusy(false);
-    if (error) {
-      onError('مش قادر أحذف الكورس دلوقتي: ' + error.message);
+    if (!result.ok) {
+      onError('مش قادر أحذف الكورس دلوقتي: ' + (result.message || 'حصل خطأ.'));
       return;
     }
     setConfirmDelete('');
-    onMessage('🗑️ الكورس اتحذف.');
+    onMessage('🗑️ الكورس اتحذف بكل محتواه من قاعدة البيانات.');
     await load();
   }
 
