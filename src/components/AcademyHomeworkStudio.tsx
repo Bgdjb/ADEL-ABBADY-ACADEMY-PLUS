@@ -10,6 +10,7 @@ import {
   type HomeworkSource, type HwQuestion, type HwType,
 } from '../lib/homeworkStudio';
 import AcademyQuestionIntake, { type ExtractedQuestion } from './AcademyQuestionIntake';
+import AcademyVideoQuiz from './AcademyVideoQuiz';
 import { fromLocalInput } from '../lib/media';
 
 type Props = {
@@ -266,6 +267,14 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
           onError={onError}
           confirmLabel="✅ أأكد التفريغ وأنشر الواجب للطلاب"
           hint="صوّر ورقة الواجب أو ارفع PDF — هنطلع الأسئلة والإجابات، تعدّلها، وبعد التأكيد الطالب يحلّها اختيار من متعدد."
+          onConfirm={saveExtracted}
+        />
+        <AcademyVideoQuiz
+          supabase={supabase}
+          onMessage={onMessage}
+          onError={onError}
+          confirmLabel="✅ أأكد أسئلة الفيديو وأنشر الواجب للطلاب"
+          hint="الذكاء الاصطناعي بيقرا الفيديو ويطلّع منه أسئلة الواجب — راجعها قبل النشر."
           onConfirm={saveExtracted}
         />
         <div className="hw-intake-times">

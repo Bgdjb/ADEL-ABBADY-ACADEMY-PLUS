@@ -7199,3 +7199,50 @@ button,input,select,textarea{font-family:inherit}
 .hw-intake-times input{padding:8px 10px;border-radius:10px;border:1.5px solid #dbe6f3;background:#fff;font-family:inherit;font-size:12px;min-height:40px}
 [data-theme="dark"] .hw-intake-times,.dark .hw-intake-times{background:#12233a;border-color:#26455f}
 [data-theme="dark"] .hw-intake-times input,.dark .hw-intake-times input{background:#0f1f31;border-color:#2a4763;color:#dbe8f5}
+
+/* ==== باتش 54: واجهة المستر نظيفة + استوديو الواجبات + أسئلة الفيديو ==== */
+.staff-home{display:grid;gap:12px;padding:14px;border-radius:20px;border:1px solid #dbe8f6;background:linear-gradient(160deg,#ffffff,#f2f8ff);box-shadow:0 12px 26px rgba(15,52,90,.06);margin-bottom:14px}
+.staff-home-stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.staff-home-stats button{flex:1;min-width:96px;display:grid;gap:2px;justify-items:center;padding:10px;border-radius:14px;border:1px solid #dbe8f6;background:#fff;cursor:pointer;font-family:inherit}
+.staff-home-stats b{font-size:20px;color:#0f4c81;line-height:1.1}
+.staff-home-stats span{font-size:11px;font-weight:800;color:#5d7593}
+.staff-home-stats small{font-size:11px;font-weight:900;color:#9a6b00;background:#fff5d6;border-radius:999px;padding:4px 10px}
+.staff-home-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px}
+.staff-home-actions button{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;border:1px solid #e2ecf7;background:#fff;cursor:pointer;font-family:inherit;font-weight:800;font-size:12px;color:#173a5c;transition:transform .15s ease,box-shadow .15s ease}
+.staff-home-actions button:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(15,52,90,.1)}
+.staff-home-actions span{font-size:17px}
+.english-man-hero.is-slim .english-man-kicker,.english-man-hero.is-slim .english-man-overline{opacity:.75}
+
+.assignment-studio{display:grid;gap:12px;padding:16px;border-radius:22px;border:1px solid #dbe8f6;background:#fff;box-shadow:0 14px 30px rgba(15,52,90,.07);margin-bottom:16px}
+.as-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.as-head h3{margin:2px 0;font-size:19px;color:#123a5f}
+.as-head p{margin:0;font-size:12px;color:#5d7593}
+.as-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#eaf4ff;color:#0f4c81}
+.as-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.as-fields label{display:grid;gap:5px;font-size:11px;font-weight:800;color:#4c6685}
+.as-fields input,.as-fields select{padding:10px;border-radius:11px;border:1.5px solid #dbe6f3;background:#fbfdff;font-family:inherit;font-size:12px;min-height:42px}
+.as-target{display:flex;gap:8px;flex-wrap:wrap}
+.as-target button{padding:9px 14px;border-radius:999px;border:1.5px solid #dbe6f3;background:#fff;font-family:inherit;font-weight:800;font-size:12px;color:#4c6685;cursor:pointer}
+.as-target button.active{border-color:#0f4c81;background:#0f4c81;color:#fff}
+.as-busy{margin:0;font-size:12px;font-weight:800;color:#0f4c81}
+
+.video-quiz{display:grid;gap:10px;padding:13px;border-radius:18px;border:1px dashed #b9d4ee;background:linear-gradient(150deg,#f6fbff,#fff);}
+.video-quiz-head{display:grid;gap:3px}
+.video-quiz-head b{display:flex;align-items:center;gap:6px;font-size:13px;color:#123a5f}
+.video-quiz-head small{font-size:11px;color:#5d7593;line-height:1.5}
+.video-quiz-row{display:grid;grid-template-columns:minmax(180px,2fr) minmax(96px,1fr) auto;gap:8px;align-items:end}
+.video-quiz-row label{display:grid;gap:4px;font-size:11px;font-weight:800;color:#4c6685}
+.video-quiz-row input,.video-quiz-row select{padding:9px 10px;border-radius:11px;border:1.5px solid #dbe6f3;background:#fff;font-family:inherit;font-size:12px;min-height:42px}
+.video-quiz-row button.primary{min-height:42px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.video-quiz-title{margin:0;font-size:12px;color:#4c6685}
+.es-auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px;border-radius:15px;background:#eef7ff;border:1px solid #cfe4f8}
+.es-auto small{font-size:11px;color:#4c6685;font-weight:700}
+@media(max-width:640px){.video-quiz-row{grid-template-columns:1fr}.staff-home-actions{grid-template-columns:repeat(2,1fr)}}
+[data-theme="dark"] .staff-home,[data-theme="dark"] .assignment-studio,.dark .staff-home,.dark .assignment-studio{background:#102133;border-color:#25445f}
+[data-theme="dark"] .staff-home-stats button,[data-theme="dark"] .staff-home-actions button,.dark .staff-home-stats button,.dark .staff-home-actions button{background:#152b41;border-color:#2a4763;color:#dbe8f5}
+[data-theme="dark"] .staff-home-stats b,.dark .staff-home-stats b{color:#8fc4f0}
+[data-theme="dark"] .video-quiz,.dark .video-quiz{background:#12233a;border-color:#2a4763}
+[data-theme="dark"] .video-quiz-row input,[data-theme="dark"] .video-quiz-row select,.dark .video-quiz-row input,.dark .video-quiz-row select{background:#0f1f31;border-color:#2a4763;color:#dbe8f5}
+[data-theme="dark"] .as-fields input,[data-theme="dark"] .as-fields select,.dark .as-fields input,.dark .as-fields select{background:#0f1f31;border-color:#2a4763;color:#dbe8f5}
+[data-theme="dark"] .as-target button,.dark .as-target button{background:#152b41;border-color:#2a4763;color:#dbe8f5}
+[data-theme="dark"] .as-target button.active,.dark .as-target button.active{background:#2d7ab8;border-color:#2d7ab8;color:#fff}

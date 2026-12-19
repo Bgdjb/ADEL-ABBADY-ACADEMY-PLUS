@@ -3,11 +3,13 @@
  * في «بنك الامتحانات» عند كل الطلبة (من غير ما يشوفوا الإجابة قبل التسليم).
  * لو الاتصال بالسحابة مش متاح، الأسئلة بتتحفظ على الجهاز وبتشتغل برضه.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import AcademyImageText from './AcademyImageText';
 import type { OcrQuestion } from './AcademyImageText';
 import AcademyQuestionIntake, { type ExtractedQuestion } from './AcademyQuestionIntake';
+import AcademyVideoQuiz from './AcademyVideoQuiz';
+import { autoFillExamBank } from '../lib/examBankAuto';
 
 type Row = {
   id: string;
@@ -37,6 +39,22 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
   const [saving, setSaving] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
+  const autoFilled = useRef(false);
+
+  // أول ما المستر يفتح الاستوديو: لو البنك فاضي، بنملاه لوحده مرة واحدة.
+  useEffect(() => {
+    if (autoFilled.current || loading || !supabase) return;
+    autoFilled.current = true;
+    if (rows.filter((row) => row.published).length >= 6) return;
+    void (async () => {
+      const result = await autoFillExamBank(supabase, { userId, target: 20 });
+      if (result.inserted) {
+        onMessage?.(result.note);
+        await load();
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, supabase]);
 
   async function load() {
     setLoading(true);
@@ -90,6 +108,20 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
       form.answerIndex >= 0 &&
       form.answerIndex <= 3
     );
+  }
+
+  /** باتش 54: «بنك الامتحانات يولّد أسئلة لوحده» — من غير أي إدخال من المستر. */
+  async function generateAlone(manual = true) {
+    if (!supabase) { if (manual) onError?.('مفيش اتصال بالسيرفر دلوقتي.'); return; }
+    if (manual) setSaving(true);
+    const result = await autoFillExamBank(supabase, { userId, target: 20 });
+    if (manual) setSaving(false);
+    if (result.inserted) {
+      onMessage?.(result.note);
+      await load();
+    } else if (manual) {
+      onMessage?.(result.note);
+    }
   }
 
   /** باتش 52: تفريغ صورة/PDF → مراجعة → تأكيد → أسئلة اختيار من متعدد جاهزة */
@@ -257,12 +289,28 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
         </div>
       </header>
 
+      <div className="es-auto">
+        <button type="button" className="primary" onClick={() => { void generateAlone(true); }} disabled={saving}>
+          {saving ? '⏳ بنولّد…' : '🤖 ولّد أسئلة لوحده'}
+        </button>
+        <small>مش محتاج تكتب حاجة — بنقرا محتوى الكورسات ونولّد أسئلة اختيار من متعدد في البنك.</small>
+      </div>
+
       <AcademyQuestionIntake
         supabase={supabase}
         onMessage={onMessage}
         onError={onError}
         confirmLabel="✅ أأكد التفريغ وانشره في بنك الامتحانات"
         hint="ارفع صورة أو PDF ورقة الامتحان — هنطلع الأسئلة والإجابات، راجعها وعدّلها، وبعد التأكيد الطالب يمتحن اختيار من متعدد."
+        onConfirm={saveExtracted}
+      />
+
+      <AcademyVideoQuiz
+        supabase={supabase}
+        onMessage={onMessage}
+        onError={onError}
+        confirmLabel="✅ أأكد أسئلة الفيديو وانشرها في بنك الامتحانات"
+        hint="الفيديو بيتحوّل لأسئلة امتحان اختيار من متعدد — راجعها قبل النشر."
         onConfirm={saveExtracted}
       />
 
