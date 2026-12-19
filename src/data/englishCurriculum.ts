@@ -10,6 +10,7 @@ import { FIRST_PREP, SECOND_PREP, THIRD_PREP } from './curriculum/prep';
 import { FIRST_SECONDARY, SECOND_SECONDARY, THIRD_SECONDARY } from './curriculum/secondary';
 import { FIRST_BACCALAUREATE, SECOND_BACCALAUREATE } from './curriculum/baccalaureate';
 import { TERM_TWO } from './curriculum/term2';
+import { TERM_TWO_EXTRA } from './curriculum/term2b';
 import type { CurriculumGrade, CurriculumLesson } from './curriculum/types';
 
 export type { CurriculumGrade, CurriculumLesson, CurriculumDrill } from './curriculum/types';
@@ -30,7 +31,7 @@ export const CURRICULUM: CurriculumGrade[] = BASE_GRADES.map((grade) => ({
   ...grade,
   lessons: [
     ...grade.lessons.map((lesson) => ({ ...lesson, term: 1 as const })),
-    ...(TERM_TWO[grade.key] || []).map((lesson) => ({ ...lesson, term: 2 as const })),
+    ...[...(TERM_TWO[grade.key] || []), ...(TERM_TWO_EXTRA[grade.key] || [])].map((lesson) => ({ ...lesson, term: 2 as const })),
   ],
 }));
 

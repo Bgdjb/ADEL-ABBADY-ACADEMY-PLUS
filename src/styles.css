@@ -7566,3 +7566,9 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .app[data-theme="dark"] .resource-file-card b{color:#e6fbf7}
 .app[data-theme="dark"] .resource-filter,.app[data-theme="dark"] .resource-sort{background:#10242c;border-color:#1d4d4a;color:#a7c6c2}
 @media (max-width:640px){.resource-count{margin-inline-start:0}.resource-file-grid{grid-template-columns:1fr}}
+
+/* ===== باتش 62: امتحان الترم كامل ===== */
+.ex-term-exam{display:inline-flex;align-items:center;gap:7px;justify-self:start;border:0;border-radius:13px;padding:10px 16px;font-family:inherit;font-size:12.5px;font-weight:900;color:#231a00;background:linear-gradient(120deg,#ffd166,#f0b429);cursor:pointer;box-shadow:0 12px 24px -18px #a06a00}
+.ex-term-exam:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.ex-term-exam:focus-visible{outline:2px solid #0f7d74;outline-offset:2px}
+.app[data-theme="dark"] .ex-term-exam{background:linear-gradient(120deg,#f0b429,#d4a017);color:#1b1300}

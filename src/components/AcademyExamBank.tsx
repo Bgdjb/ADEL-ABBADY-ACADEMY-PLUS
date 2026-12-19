@@ -264,6 +264,31 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
     setSeed((Date.now() % 100000) + 1);
   }
 
+  /** امتحان الترم كامل: كل دروس الصف في الترم المختار مخلوطة. */
+  function startTermExam() {
+    const lessons = lessonsByTerm(curriculumGrade.key, currTerm);
+    if (!lessons.length) { setLessonNote('مفيش دروس في الترم ده لسه.'); return; }
+    const seen = new Set<string>();
+    const items: Item[] = [];
+    lessons.forEach((lesson) => {
+      lessonQuestions(lesson, curriculumGrade.key).forEach((row) => {
+        if (seen.has(row.q)) return;
+        seen.add(row.q);
+        items.push({ id: undefined, q: row.q, options: row.options, a: row.a, why: row.why, skill: row.skill, difficulty: row.difficulty });
+      });
+    });
+    if (!items.length) { setLessonNote('مفيش أسئلة جاهزة على الترم ده.'); return; }
+    setLessonPool(items);
+    setLessonTitle(`${curriculumGrade.short} · امتحان ${currTerm === 1 ? 'الترم الأول' : currTerm === 2 ? 'الترم الثاني' : 'السنة كاملة'}`);
+    setLessonNote('');
+    setAnswers({});
+    setSubmitted(false);
+    setResult(null);
+    setGrades({});
+    setGradingError('');
+    setSeed((Date.now() % 100000) + 1);
+  }
+
   const curriculumGrade = gradeOf(currGrade) || CURRICULUM[0];
   const curriculumLessons = lessonsByTerm(curriculumGrade.key, currTerm);
 
@@ -504,6 +529,9 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
             </button>
           ))}
         </div>
+        <button type="button" className="ex-term-exam" onClick={startTermExam}>
+          🎯 امتحان {currTerm === 1 ? 'الترم الأول' : currTerm === 2 ? 'الترم الثاني' : 'السنة'} كامل — كل الدروس مخلوطة
+        </button>
         <div className="ex-curr-lessons">
           {curriculumLessons.map((lesson) => (
             <button
