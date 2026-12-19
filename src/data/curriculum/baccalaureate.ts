@@ -1,0 +1,313 @@
+/**
+ * منهج الجرامر — نظام البكالوريا (أولى / ثانية بكالوريا)
+ * مستوى أعلى: تحليل اللغة، التراكيب المتقدمة، وكتابة أكاديمية.
+ */
+import type { CurriculumGrade } from './types';
+
+export const FIRST_BACCALAUREATE: CurriculumGrade = {
+  key: 'first_baccalaureate',
+  label: 'الصف الأول الثانوي — بكالوريا',
+  short: 'أولى بكالوريا',
+  stage: 'baccalaureate',
+  emoji: '7️⃣',
+  lessons: [
+    {
+      id: 'tense-aspect-system',
+      en: 'Tense & Aspect System',
+      ar: 'منظومة الأزمنة والجهة',
+      rule: 'كل زمن = وقت (ماضي/حاضر/مستقبل) + جهة (بسيط/مستمر/تام/تام مستمر). اختيار الجهة بيحدد المعنى الدقيق.',
+      form: ['Simple: حقيقة أو عادة', 'Continuous: مستمر/مؤقت', 'Perfect: سابق لنقطة', 'Perfect continuous: مدة مستمرة'],
+      examples: [
+        { en: 'I write emails every day.', ar: 'بكتب إيميلات كل يوم.' },
+        { en: 'I am writing an email now.', ar: 'بكتب إيميل دلوقتي.' },
+        { en: 'I have written three emails today.', ar: 'كتبت ٣ إيميلات النهارده.' },
+      ],
+      mistakes: ['استخدام المستمر مع أفعال الحالة (know, believe)'],
+      keys: ['tense aspect', 'simple continuous perfect', 'state verbs', 'time reference'],
+      drill: [
+        { q: 'I ___ this book for a week.', options: ['read', 'am reading', 'have been reading', 'reads'], a: 2, why: 'مدة مستمرة لحد دلوقتي → تام مستمر.' },
+        { q: 'I ___ what you mean.', options: ['am understanding', 'understand', 'have understanding', 'understanding'], a: 1, why: 'understand فعل حالة مش بيتصرف في المستمر.' },
+      ],
+    },
+    {
+      id: 'complex-noun-phrases',
+      en: 'Complex Noun Phrases & Reduced Clauses',
+      ar: 'التراكيب الاسمية المختصرة',
+      rule: 'بنختصر جمل الوصل: who + فعل → v-ing، والمبني للمجهول → p.p. (The man standing there = who is standing).',
+      form: ['who is + v-ing → v-ing', 'which was + p.p → p.p', 'The book written by Ali …'],
+      examples: [
+        { en: 'The man standing there is my teacher.', ar: 'الراجل الواقف هناك مدرسي.' },
+        { en: 'The letter written yesterday was long.', ar: 'الخطاب اللي اتكتب امبارح كان طويل.' },
+        { en: 'Students studying hard succeed.', ar: 'الطلاب اللي بيذاكروا بجد بينجحوا.' },
+      ],
+      mistakes: ['استخدام v-ing للمجهول (the letter writing ✗)'],
+      keys: ['reduced relative clause', 'participle phrase', 'noun phrase', 'modifiers'],
+      drill: [
+        { q: 'The man ___ there is my teacher.', options: ['stand', 'standing', 'stood', 'stands'], a: 1, why: 'اختصار who is standing → standing.' },
+        { q: 'The letter ___ yesterday was long.', options: ['writing', 'written', 'wrote', 'writes'], a: 1, why: 'مجهول مختصر → p.p.' },
+      ],
+    },
+    {
+      id: 'unreal-past-as-if',
+      en: 'Unreal Past: as if / it’s time',
+      ar: 'الماضي غير الحقيقي',
+      rule: 'as if / as though + ماضي للتشبيه غير الحقيقي، it’s time + ماضي بسيط للنقد، would rather + ماضي.',
+      form: ['He talks as if he knew everything.', "It's time we left.", 'I would rather you came early.'],
+      examples: [
+        { en: 'He talks as if he were the manager.', ar: 'بيتكلم كأنه المدير.' },
+        { en: "It's time we started studying.", ar: 'وقت ما نبدأ نذاكر.' },
+        { en: 'I would rather you told me the truth.', ar: 'أفضل إنك تقولي الحقيقة.' },
+      ],
+      mistakes: ['استخدام المضارع بعد as if في موقف غير حقيقي'],
+      keys: ['unreal past', 'as if as though', "it's time", 'would rather'],
+      drill: [
+        { q: 'He behaves as if he ___ the boss.', options: ['is', 'were', 'be', 'has been'], a: 1, why: 'as if + ماضي للتشبيه غير الحقيقي.' },
+        { q: "It's time we ___.", options: ['leave', 'left', 'will leave', 'leaving'], a: 1, why: 'It’s time + ماضي بسيط.' },
+      ],
+    },
+    {
+      id: 'passive-reporting-hedging',
+      en: 'Passive Reporting & Hedging',
+      ar: 'النقل بالمجهول والتحفّظ',
+      rule: 'في الكتابة الأكاديمية بنستخدم It is claimed / suggested / assumed بدل الكلام المباشر، وmay / tend to للتحفّظ.',
+      form: ['It is argued that …', 'It has been suggested that …', 'This may indicate that …'],
+      examples: [
+        { en: 'It is argued that technology improves learning.', ar: 'بيُقال إن التكنولوجيا بتحسّن التعلّم.' },
+        { en: 'The results may indicate a real change.', ar: 'النتايج ممكن تشير لتغيير حقيقي.' },
+        { en: 'It has been suggested that students need more practice.', ar: 'اتقترح إن الطلاب محتاجين تدريب أكتر.' },
+      ],
+      mistakes: ['استخدام I think في الكتابة الأكاديمية الرسمية'],
+      keys: ['hedging', 'academic passive', 'it is argued', 'tentative language'],
+      drill: [
+        { q: 'It ___ been suggested that students need practice.', options: ['is', 'has', 'have', 'was been'], a: 1, why: 'It has been suggested that… صيغة ثابتة.' },
+        { q: 'The results ___ indicate a real change.', options: ['may', 'must', 'will', 'shall'], a: 0, why: 'التحفّظ → may.' },
+      ],
+    },
+    {
+      id: 'modality-certainty',
+      en: 'Modality & Degrees of Certainty',
+      ar: 'درجات اليقين',
+      rule: 'من الأكيد للأقل: must → will → should → may / might / could → can’t. كل درجة بتحمل نسبة يقين مختلفة.',
+      form: ['must (شبه أكيد)', 'should (متوقّع)', 'may / might / could (محتمل)', "can't (مستحيل)"],
+      examples: [
+        { en: 'He must be at work now.', ar: 'أكيد هو في الشغل دلوقتي.' },
+        { en: 'She might join us later.', ar: 'ممكن تنضم لينا بعدين.' },
+        { en: 'That can’t be the answer.', ar: 'ده مستحيل يكون الإجابة.' },
+      ],
+      mistakes: ['استخدام must للاحتمال الضعيف'],
+      keys: ['modality', 'certainty', 'possibility', 'probability'],
+      drill: [
+        { q: 'She ___ join us later; she is not sure.', options: ['must', 'might', "can't", 'will'], a: 1, why: 'عدم التأكد → might.' },
+        { q: 'That ___ be the answer; it is impossible.', options: ["can't", 'must', 'may', 'should'], a: 0, why: 'المستحيل → can’t.' },
+      ],
+    },
+    {
+      id: 'cohesion-discourse',
+      en: 'Cohesion & Discourse Markers',
+      ar: 'التماسك وعلامات الخطاب',
+      rule: 'الربط بين الجمل بيخلي النص متماسك: addition (Moreover), contrast (However), cause (Therefore), sequence (Firstly).',
+      form: ['Moreover / In addition', 'However / Nevertheless', 'Therefore / Consequently', 'Firstly / Finally'],
+      examples: [
+        { en: 'Moreover, the plan saves time.', ar: 'كمان، الخطة بتوفّر وقت.' },
+        { en: 'However, the cost is high.', ar: 'بس التكلفة عالية.' },
+        { en: 'Therefore, we recommend a trial.', ar: 'وعليه، إحنا نوصي بتجربة.' },
+      ],
+      mistakes: ['تكرار نفس الرابط في كل جملة'],
+      keys: ['cohesion', 'discourse markers', 'linking words', 'paragraph flow'],
+      drill: [
+        { q: 'The plan is cheap. ___, it saves time.', options: ['However', 'Moreover', 'Although', 'Unless'], a: 1, why: 'إضافة معلومة → Moreover.' },
+        { q: 'The cost is high. ___, it is worth it.', options: ['Therefore', 'However', 'Moreover', 'Because'], a: 1, why: 'تناقض → However.' },
+      ],
+    },
+    {
+      id: 'nominalisation',
+      en: 'Nominalisation & Academic Register',
+      ar: 'الاسمية والأسلوب الأكاديمي',
+      rule: 'تحويل الأفعال والصفات لأسماء بيخلّي الأسلوب أكاديمي: improve → improvement، decide → decision.',
+      form: ['verb → noun (improve → improvement)', 'adjective → noun (strong → strength)', 'nominalisation + من + passive'],
+      examples: [
+        { en: 'The improvement of results was clear.', ar: 'تحسّن النتايج كان واضح.' },
+        { en: 'His decision surprised everyone.', ar: 'قراره فاجأ الكل.' },
+        { en: 'The strength of the argument is clear.', ar: 'قوة الحجة واضحة.' },
+      ],
+      mistakes: ['الإفراط في الاسمية لحد ما الجملة تبقى صعبة'],
+      keys: ['nominalisation', 'academic writing', 'register', 'word formation'],
+      drill: [
+        { q: 'The ___ of results was clear.', options: ['improve', 'improvement', 'improving', 'improved'], a: 1, why: 'المطلوب اسم → improvement.' },
+        { q: 'His ___ surprised everyone.', options: ['decide', 'decision', 'deciding', 'decisive'], a: 1, why: 'المطلوب اسم → decision.' },
+      ],
+    },
+    {
+      id: 'emphasis-advanced',
+      en: 'Inversion, Cleft & Emphasis (Advanced)',
+      ar: 'القلب والتركيز المتقدم',
+      rule: 'أدوات التركيز: It is … that، What … is، والقلب بعد الظروف السلبية، وSo + adj + be + فاعل.',
+      form: ['It is not money that matters.', 'What matters is effort.', 'So difficult was the exam that …'],
+      examples: [
+        { en: 'It is not money that matters, but effort.', ar: 'مش الفلوس هي المهمة، لكن المجهود.' },
+        { en: 'So difficult was the exam that many failed.', ar: 'الامتحان كان صعب لدرجة إن كتير سقطوا.' },
+        { en: 'What matters is consistency.', ar: 'المهم هو الاستمرارية.' },
+      ],
+      mistakes: ['نسيان قلب الفعل المساعد بعد So + adj'],
+      keys: ['emphasis', 'cleft', 'inversion', 'fronting for effect'],
+      drill: [
+        { q: '___ matters is consistency.', options: ['It', 'What', 'That', 'Which'], a: 1, why: 'التركيز بـ What … is.' },
+        { q: 'So difficult ___ the exam that many failed.', options: ['was', 'it was', 'the exam was', 'were'], a: 0, why: 'بعد So + صفة بنقلب: was + الفاعل.' },
+      ],
+    },
+  ],
+};
+
+export const SECOND_BACCALAUREATE: CurriculumGrade = {
+  key: 'second_baccalaureate',
+  label: 'الصف الثاني الثانوي — بكالوريا',
+  short: 'ثانية بكالوريا',
+  stage: 'baccalaureate',
+  emoji: '8️⃣',
+  lessons: [
+    {
+      id: 'mixed-conditionals',
+      en: 'Mixed Conditionals & Hypothetical Past',
+      ar: 'الشرط المختلط والماضي الافتراضي',
+      rule: 'المختلط بيخلط زمنين: ماضي مؤثر في حاضر، أو حاضر مؤثر في ماضي. لازم نختار الأزمنة على حسب المعنى.',
+      form: ['If + had + p.p , would + infinitive (past → present)', 'If + past simple , would have + p.p (present → past)', 'Had I known … (inversion)'],
+      examples: [
+        { en: 'If I had studied medicine, I would be a doctor now.', ar: 'لو كنت درست طب كنت دكتور دلوقتي.' },
+        { en: 'If she were more organised, she would have finished.', ar: 'لو كانت منظمة أكتر كانت خلّصت.' },
+        { en: 'Had I known, I would have helped.', ar: 'لو كنت عرفت كنت ساعدت.' },
+      ],
+      mistakes: ['خلط would have مع would be في نفس الموقف'],
+      keys: ['mixed conditionals', 'hypothetical past', 'had I known', 'unreal meaning'],
+      drill: [
+        { q: 'If I had studied medicine, I ___ a doctor now.', options: ['would be', 'would have been', 'will be', 'am'], a: 0, why: 'نتيجة في الحاضر → would + فعل.' },
+        { q: '___ I known, I would have helped.', options: ['If', 'Had', 'Have', 'Should'], a: 1, why: 'القلب في الشرط: Had I known.' },
+      ],
+    },
+    {
+      id: 'subjunctive-formal',
+      en: 'Subjunctive & Formal Structures',
+      ar: 'صيغة الوجوب الرسمية',
+      rule: 'بعد أفعال الطلب الرسمية (insist, suggest, demand, recommend) بنستخدم الفعل الأساسي بدون s، وIt is essential that + فعل أساسي.',
+      form: ['insist that he be present', 'It is essential that every student attend', 'recommend that she not leave'],
+      examples: [
+        { en: 'The doctor insisted that he stay in bed.', ar: 'الدكتور أصر إنه يفضل في السرير.' },
+        { en: 'It is essential that every student attend the exam.', ar: 'من الضروري إن كل طالب يحضر الامتحان.' },
+        { en: 'They recommended that she not travel alone.', ar: 'أوصوا إنها ماتسافرش لوحدها.' },
+      ],
+      mistakes: ['إضافة s بعد insist that (insisted that he stays ✗)'],
+      keys: ['subjunctive', 'formal structures', 'insist suggest demand', 'mandative'],
+      drill: [
+        { q: 'The doctor insisted that he ___ in bed.', options: ['stays', 'stay', 'stayed', 'staying'], a: 1, why: 'بعد insist that → الفعل الأساسي بدون s.' },
+        { q: 'It is essential that every student ___ the exam.', options: ['attends', 'attend', 'attended', 'attending'], a: 1, why: 'الصيغة الرسمية: essential that + فعل أساسي.' },
+      ],
+    },
+    {
+      id: 'fronting-formal',
+      en: 'Fronting & Formal Inversion',
+      ar: 'التقديم والقلب الرسمي',
+      rule: 'تقديم الظرف أو المفعول لأول الجملة بيدي تركيز رسمي، وبيحتاج قلب الفعل المساعد.',
+      form: ['Never have I …', 'Only by working hard can you succeed.', 'Down came the rain.'],
+      examples: [
+        { en: 'Only by working hard can you succeed.', ar: 'بس بالعمل الجاد تقدر تنجح.' },
+        { en: 'Never has the academy seen such talent.', ar: 'الأكاديمية عمري ما شافت موهبة زي دي.' },
+        { en: 'Down came the rain.', ar: 'نزل المطر بقوة.' },
+      ],
+      mistakes: ['نسيان القلب بعد Only by'],
+      keys: ['fronting', 'formal inversion', 'only by', 'emphasis writing'],
+      drill: [
+        { q: 'Only by working hard ___ succeed.', options: ['you can', 'can you', 'you will', 'do you'], a: 1, why: 'بعد Only by بنقلب: can + you.' },
+        { q: 'Never ___ such talent.', options: ['the academy has seen', 'has the academy seen', 'the academy saw', 'did the academy saw'], a: 1, why: 'بعد Never بنقلب الفعل المساعد.' },
+      ],
+    },
+    {
+      id: 'participle-clauses',
+      en: 'Participle Clauses',
+      ar: 'جمل الاسم الفاعل والمفعول',
+      rule: 'بنختصر الجمل بـ v-ing (لما الفاعل واحد ونشِط) أو p.p (لما يكون مجهول).',
+      form: ['Walking home, I met Ali.', 'Written in 1900, the book is famous.', 'Having finished, she left.'],
+      examples: [
+        { en: 'Walking home, I met an old friend.', ar: 'وأنا ماشي البيت، قابلت صاحبي القديم.' },
+        { en: 'Having finished the work, she left.', ar: 'بعد ما خلّصت الشغل، مشيت.' },
+        { en: 'Written in 1900, the novel is still popular.', ar: 'الرواية اللي اتكتبت في ١٩٠٠ لسه مشهورة.' },
+      ],
+      mistakes: ['اختلاف الفاعل بين الجملتين'],
+      keys: ['participle clauses', 'having + p.p', 'reduced clauses', 'same subject rule'],
+      drill: [
+        { q: '___ the work, she left.', options: ['Finish', 'Having finished', 'Finished', 'To finish'], a: 1, why: 'بعد ما خلّصت → Having + p.p.' },
+        { q: '___ in 1900, the novel is still popular.', options: ['Writing', 'Written', 'Wrote', 'Writes'], a: 1, why: 'مجهول → p.p.' },
+      ],
+    },
+    {
+      id: 'ellipsis-substitution',
+      en: 'Ellipsis & Substitution',
+      ar: 'الحذف والاستبدال',
+      rule: 'بنحذف المتكرر أو بنستبدله (do so / one / ones / so) عشان نتجنّب التكرار ونخلّي الأسلوب أنضف.',
+      form: ['I asked him to help and he did (so).', 'I prefer the blue one.', 'She said so.'],
+      examples: [
+        { en: 'I asked him to help and he did.', ar: 'طلبت منه يساعد وفعلًا ساعد.' },
+        { en: 'I like the blue one better.', ar: 'عاجبني الأزرق أكتر.' },
+        { en: 'She said so, but nobody believed her.', ar: 'قالت كده، بس محدش صدّقها.' },
+      ],
+      mistakes: ['تكرار الاسم بدل one في جملة واضحة'],
+      keys: ['ellipsis', 'substitution', 'do so', 'one ones', 'avoid repetition'],
+      drill: [
+        { q: 'I prefer the blue ___.', options: ['it', 'one', 'so', 'them'], a: 1, why: 'بدل تكرار اسم مفرد → one.' },
+        { q: 'He asked me to wait and I ___.', options: ['did', 'did so it', 'so', 'was'], a: 0, why: 'الاختصار بالفعل المساعد → did.' },
+      ],
+    },
+    {
+      id: 'reported-distancing',
+      en: 'Advanced Reported Speech & Distancing',
+      ar: 'النقل المتقدم والتحفّظ',
+      rule: 'في الأسلوب الرسمي بنستخدم apparently / reportedly / according to للتحفّظ على المعلومة، ونقل الأفعال بـ claim / deny / admit.',
+      form: ['He is said to have …', 'She denied taking the money.', 'According to the report, …'],
+      examples: [
+        { en: 'He is said to have left the country.', ar: 'بيتقال إنه ساب البلد.' },
+        { en: 'She denied taking the money.', ar: 'نفت إنها خدت الفلوس.' },
+        { en: 'According to the report, sales increased.', ar: 'حسب التقرير، المبيعات زادت.' },
+      ],
+      mistakes: ['استخدام say بدل deny للنفي'],
+      keys: ['distancing', 'reportedly', 'deny admit claim', 'according to'],
+      drill: [
+        { q: 'She denied ___ the money.', options: ['take', 'taking', 'to take', 'took'], a: 1, why: 'deny + v-ing.' },
+        { q: 'He is said ___ left the country.', options: ['to have', 'to', 'having', 'have'], a: 0, why: 'is said to have + p.p.' },
+      ],
+    },
+    {
+      id: 'word-formation-collocation',
+      en: 'Word Formation & Collocation',
+      ar: 'تكوين الكلمات والتلازم اللفظي',
+      rule: 'الكلمة بتتغيّر حسب موقعها (success / successful / successfully)، والتلازم الصح (make a decision, heavy rain) مش ترجمة حرفية.',
+      form: ['noun / verb / adjective / adverb من نفس الجذر', 'collocations: make a decision, take part', 'prefixes: un-, dis-, re-, over-'],
+      examples: [
+        { en: 'She is a successful engineer.', ar: 'هي مهندسة ناجحة.' },
+        { en: 'He made a decision quickly.', ar: 'خد قرار بسرعة.' },
+        { en: 'We must reduce the risk.', ar: 'لازم نقلّل الخطر.' },
+      ],
+      mistakes: ['قول do a decision', 'استخدام الصفة مكان الظرف'],
+      keys: ['word formation', 'collocations', 'prefixes suffixes', 'accuracy'],
+      drill: [
+        { q: 'He ___ a decision quickly.', options: ['did', 'made', 'took up', 'got'], a: 1, why: 'التلازم الصح make a decision.' },
+        { q: 'She is a ___ engineer.', options: ['success', 'successful', 'successfully', 'succeed'], a: 1, why: 'قبل الاسم بنستخدم صفة → successful.' },
+      ],
+    },
+    {
+      id: 'exam-transformations-bac',
+      en: 'Baccalaureate Transformations',
+      ar: 'تحويلات البكالوريا',
+      rule: 'أسئلة التحويل بتمتحن نفس المعنى بصيغة تانية: مجهول، نقل، شرط، قلب، تراكيب رسمية.',
+      form: ['Active ⇄ Passive', 'Direct ⇄ Reported', 'If ⇄ Had inversion', 'Although ⇄ Despite + noun'],
+      examples: [
+        { en: 'Although it rained, we went out. → Despite the rain, we went out.', ar: 'رغم المطر خرجنا.' },
+        { en: 'If he had known, he would have come. → Had he known, he would have come.', ar: 'قلب الشرط الثالث.' },
+        { en: 'It is believed that he is innocent. → He is believed to be innocent.', ar: 'تحويل المبني للمجهول غير الشخصي.' },
+      ],
+      mistakes: ['نسيان تغيير تكوين الجملة بعد Although → Despite'],
+      keys: ['transformations', 'although despite', 'inversion', 'exam accuracy'],
+      drill: [
+        { q: 'Although it rained, we went out. → Despite ___, we went out.', options: ['it rained', 'the rain', 'raining it', 'rain'], a: 1, why: 'Despite + اسم → the rain.' },
+        { q: 'It is believed that he is innocent. → He ___ innocent.', options: ['believes', 'is believed to be', 'is believing', 'believed to'], a: 1, why: 'التحويل الصح: is believed to be.' },
+      ],
+    },
+  ],
+};

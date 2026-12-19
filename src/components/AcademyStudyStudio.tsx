@@ -14,6 +14,7 @@ import {
   type StudyQuestion,
   type StudyScope,
 } from '../lib/studyStudio';
+import { CURRICULUM, findLesson, gradeOf, lessonText } from '../lib/curriculum';
 
 type Props = {
   supabase: SupabaseClient | null;
@@ -42,6 +43,25 @@ export default function AcademyStudyStudio({ supabase, grade = '', onMessage, on
   const [busy, setBusy] = useState(false);
   const [aiNote, setAiNote] = useState('');
   const [showAnswers, setShowAnswers] = useState(false);
+  const [currGrade, setCurrGrade] = useState(() => gradeOf(grade)?.key || CURRICULUM[0].key);
+  const [currLesson, setCurrLesson] = useState('');
+
+  /** بيحمّل الدرس من منهج الوزارة جوه الاستوديو — من غير نسخ ولزق. */
+  function loadLesson(gradeKey: string, lessonId: string) {
+    const { grade: lessonGrade, lesson } = findLesson(gradeKey, lessonId);
+    if (!lessonGrade || !lesson) return;
+    setCurrGrade(lessonGrade.key);
+    setCurrLesson(lesson.id);
+    setTopic(`${lesson.ar} — ${lesson.en}`);
+    setText(lessonText(lesson));
+    setExplanation(null);
+    setQuestions([]);
+    setShowAnswers(false);
+    setAiNote('');
+    onMessage?.(`تم تحميل درس «${lesson.ar}» من منهج ${lessonGrade.short}.`);
+  }
+
+  const studyLessons = gradeOf(currGrade)?.lessons || [];
 
   const art = useMemo(() => {
     const points = explanation ? explanation.sections[0]?.points.slice(0, 3) || [] : [];
@@ -160,6 +180,41 @@ export default function AcademyStudyStudio({ supabase, grade = '', onMessage, on
           <ListChecks size={16} /> توليد الأسئلة
         </button>
       </div>
+
+      <section className="study-curriculum" aria-label="اختار الدرس من المنهج">
+        <div className="study-curriculum-head">
+          <b>📚 من منهج الوزارة</b>
+          <small>اختار صفك، وبعدين الدرس — القاعدة والأمثلة والأخطاء هتتحمّل جوه الاستوديو على طول.</small>
+        </div>
+        <div className="study-curriculum-grades">
+          {CURRICULUM.map((row) => (
+            <button
+              type="button"
+              key={row.key}
+              className={'study-grade' + (currGrade === row.key ? ' active' : '')}
+              onClick={() => {
+                setCurrGrade(row.key);
+                setCurrLesson('');
+              }}
+            >
+              <span>{row.emoji}</span>{row.short}
+            </button>
+          ))}
+        </div>
+        <div className="study-curriculum-lessons">
+          {studyLessons.map((row) => (
+            <button
+              type="button"
+              key={row.id}
+              className={'study-lesson' + (currLesson === row.id ? ' active' : '')}
+              onClick={() => loadLesson(currGrade, row.id)}
+            >
+              <b>{row.ar}</b>
+              <small dir="ltr">{row.en}</small>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="study-input">
         <label>
