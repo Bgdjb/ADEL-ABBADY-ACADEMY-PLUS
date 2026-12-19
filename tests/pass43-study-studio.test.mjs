@@ -88,7 +88,8 @@ test('pass43: زوّد شرح من العبادي بوت معرجّع سبب و�
 test('pass43: الصفحة موصولة في القائمة والتطبيق وليها ستايل', () => {
   assert.match(app, /\['study-studio','استوديو الشرح والأسئلة',BookOpen\]/);
   assert.match(app, /tab==='study-studio'&&<AcademyStudyStudio/);
-  assert.match(app, /ids:\['study-studio','practice','skills'/);
+  // باتش 60: study-studio بقى في مجموعة «امتحن واتدرّب» مع practice
+  assert.match(app, /ids:\['exam-bank','mistake-exam','practice','study-studio'/);
   assert.match(app, /ids:\['course-manager','courses','study-studio'/);
   assert.match(styles, /\.study-studio\{display:grid/);
   assert.match(styles, /\.study-levels button\.active/);

@@ -25,7 +25,8 @@ test('pass24: the student menu collapses into one Progression hub', () => {
 test('pass24: the student menu is short enough for a child to hold', () => {
   const studentBlock = app.slice(app.indexOf("role==='student'?\n["), app.indexOf("role==='parent'?\n["));
   const groups = studentBlock.match(/\{title:/g) || [];
-  assert.ok(groups.length <= 5, `student menu has ${groups.length} groups`);
+  // باتش 60: المجموعات اتوضّحت (حسابي · كورساتي · امتحن واتدرّب · تقدّمي · اللغة · العبادي · مساعدة)
+  assert.ok(groups.length <= 7, `student menu has ${groups.length} groups`);
   assert.match(studentBlock, /\{title:'كورساتي'/);
   assert.match(studentBlock, /\{title:'حسابي'/);
 });
@@ -69,7 +70,7 @@ test('pass24: a stale release cannot leave a section stuck', () => {
   assert.match(main, /vite:preloadError/);
   assert.match(main, /adel-chunk-recovery/);
   assert.match(lazyAcademy, /window\.location\.reload\(\)/);
-  assert.match(sw, /adel-academy-shell-v94/);
+  assert.match(sw, /adel-academy-shell-v95/);
   assert.ok(!sw.includes('adel-academy-shell-v58'));
 });
 

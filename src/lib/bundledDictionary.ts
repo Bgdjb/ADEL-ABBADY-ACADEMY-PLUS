@@ -78,3 +78,22 @@ export function warmBundledLetter(letter:string):void{
   const key=letter.trim().charAt(0).toLowerCase();
   if(key)void loadBucket(key>='a'&&key<='z'?key:'other');
 }
+
+/** بيحمّل كلمات من القاموس المدمج (٨٧ ألف+) لألعاب العبادي فاني. */
+export async function loadBundledWords(letters: string[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 's', 't'], perLetter = 140): Promise<DictWord[]> {
+  const list = (letters.length ? letters : ['a']).slice(0, 26);
+  const rows: DictWord[] = [];
+  for (const letter of list) {
+    const key = String(letter || '').trim().charAt(0).toLowerCase();
+    const entries = await loadBucket(key >= 'a' && key <= 'z' ? key : 'other');
+    let taken = 0;
+    for (const entry of entries) {
+      if (taken >= perLetter) break;
+      if (!entry || !entry[0] || !entry[1]) continue;
+      rows.push(toWord(entry));
+      taken += 1;
+    }
+    if (rows.length >= perLetter * list.length) break;
+  }
+  return rows;
+}
