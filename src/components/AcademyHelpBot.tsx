@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFloatingDrag } from '../lib/floatingDrag';
 import type { FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AlertTriangle, ArrowLeft, Bot, CheckCircle2, HelpCircle, LifeBuoy, Search, Send, X } from 'lucide-react';
@@ -32,6 +33,9 @@ const statusLabels: Record<string, string> = { open: 'مفتوح', in_progress: 
 
 export default function AcademyHelpBot({ role, onNavigate, supabase, userId }: Props) {
   const [open, setOpen] = useState(false);
+  // باتش 56: المساعد العائم بيتسحب ويتحفظ مكانه — زي زرار البحث.
+  const fab = useFloatingDrag('adel-fab-assistant');
+  const panelBelow = Boolean(fab.position && fab.position.y < 240);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<(typeof faq)[number] | null>(null);
   const [category, setCategory] = useState<SupportCategory>('technical');
@@ -273,7 +277,7 @@ export default function AcademyHelpBot({ role, onNavigate, supabase, userId }: P
 
   if (role === 'guest' || !userId) return null;
 
-  return <div className="academy-helpbot">
+  return <div className={'academy-helpbot' + (fab.dragging ? ' is-dragging' : '') + (panelBelow ? ' panel-below' : '')} style={fab.style}>
     {open && <section className="helpbot-panel" aria-label="مساعد ودعم الأكاديمية">
       <header>
         <div className="helpbot-avatar"><Bot size={20} /></div>
@@ -322,6 +326,16 @@ export default function AcademyHelpBot({ role, onNavigate, supabase, userId }: P
       </div>)}</div>}
       <footer>الإجابات الشائعة والبلاغات تعمل بدون خدمة خارجية. الرد التوليدي الاختياري يحتاج إعداد GEMINI_API_KEY في أسرار Supabase، ولا يتم إرسال مفتاح أو كلمة مرور داخل المحادثة.</footer>
     </section>}
-    <button type="button" className="helpbot-launcher" onClick={() => setOpen((value) => !value)} aria-label={open ? 'إغلاق مساعد الأكاديمية' : 'افتح مساعد ودعم الأكاديمية'}>{open ? <X size={23} /> : <><Bot size={23} /><span>الدعم والمساعدة</span></>}</button>
+    <button
+      type="button"
+      className="helpbot-launcher"
+      style={{ touchAction: 'none' }}
+      onPointerDown={fab.onPointerDown}
+      onClick={() => { if (fab.wasDragged()) return; setOpen((value) => !value); }}
+      title="اسحبني في أي مكان — أو اضغط للدعم والمساعدة"
+      aria-label={open ? 'إغلاق مساعد الأكاديمية' : 'افتح مساعد ودعم الأكاديمية'}
+    >
+      {open ? <X size={23} /> : <><Bot size={23} /><span>الدعم والمساعدة</span><em className="fab-grip" aria-hidden="true">⠿</em></>}
+    </button>
   </div>;
 }

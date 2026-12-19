@@ -86,7 +86,8 @@ test('pass51: CSP وsecurity.txt موجودين', async () => {
 test('pass51: البحث السريع (Ctrl+K) موصول وبيدعم الكيبورد', () => {
   assert.match(app, /AcademyCommandPalette/);
   assert.match(app, /event\.key\.toLowerCase\(\)==='k'/);
-  assert.match(app, /className="cmd-fab"/);
+  // باتش 56: الزرار العائم بقى بيتسحب، فالكلام بقى على الكلاس نفسه
+  assert.match(app, /'cmd-fab'/);
   assert.match(palette, /ArrowDown/);
   assert.match(palette, /ArrowUp/);
   assert.match(palette, /Escape/);

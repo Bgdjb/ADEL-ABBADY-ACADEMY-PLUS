@@ -7268,3 +7268,47 @@ button,input,select,textarea{font-family:inherit}
   .cc-sticky-continue span{font-size:11px;font-weight:800}
   .cc-sticky-continue .cc-continue{padding:9px 14px;font-size:12px}
 }
+
+/* ==== باتش 56: أقسام الكورس بتتطوى وبتفتح بالضغط ==== */
+.cc-panel{overflow:hidden}
+.cc-panel-head{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:none;border-radius:14px;background:linear-gradient(120deg,#f3f9ff,#eaf4ff);font-family:inherit;font-size:14px;font-weight:900;color:#123a5f;cursor:pointer;text-align:right;transition:background .2s ease,box-shadow .2s ease}
+.cc-panel-head:hover{background:linear-gradient(120deg,#e8f3ff,#dceeff);box-shadow:0 8px 18px rgba(15,52,90,.08)}
+.cc-panel-head b{flex:1;display:flex;align-items:center;gap:8px}
+.cc-panel-head span{font-size:11px;font-weight:800;color:#5b7695;background:#fff;border:1px solid #dbe8f6;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.cc-panel-head em{font-style:normal;font-size:16px;color:#0f4c81;transition:transform .22s ease;line-height:1}
+.cc-panel-head.is-open em{transform:rotate(180deg)}
+.cc-panel-body{margin-top:10px;animation:cc-panel-in .22s ease both}
+@keyframes cc-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* شريط حالة الالتحاق المختصر */
+.cc-status-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:8px 0 12px;border-radius:15px;border:1px dashed #cfe3f6;background:#f6fbff}
+.cc-status-state{font-size:12px;font-weight:800;color:#2b557a}
+.cc-status-actions{display:flex;gap:7px;flex-wrap:wrap}
+.cc-status-actions button{font-size:11.5px}
+[data-theme="dark"] .cc-panel-head,.dark .cc-panel-head{background:#152b41;color:#dceaf7;border:1px solid #26455f}
+[data-theme="dark"] .cc-panel-head span,.dark .cc-panel-head span{background:#0f1f31;border-color:#2a4763;color:#9fc2df}
+[data-theme="dark"] .cc-status-strip,.dark .cc-status-strip{background:#12233a;border-color:#26455f}
+[data-theme="dark"] .cc-status-state,.dark .cc-status-state{color:#bcd8ee}
+@media(max-width:600px){.cc-panel-head{font-size:13px;padding:11px}.cc-panel-head span{font-size:10px}}
+
+/* ==== باتش 56: زراير عائمة بتتحرك + أيقونة القائمة الجانبية ==== */
+.cmd-fab{touch-action:none;user-select:none}
+.cmd-fab .fab-grip{font-style:normal;font-size:11px;opacity:.7;margin-inline-start:2px;letter-spacing:-1px}
+.cmd-fab.is-dragging,.academy-helpbot.is-dragging .helpbot-launcher{cursor:grabbing;transform:scale(1.04);box-shadow:0 22px 40px -18px rgba(4,18,28,.95)}
+.academy-helpbot .helpbot-launcher .fab-grip{font-style:normal;font-size:11px;opacity:.75;margin-inline-start:2px;letter-spacing:-1px}
+.academy-helpbot .helpbot-launcher{touch-action:none;user-select:none;cursor:grab}
+.academy-helpbot .helpbot-launcher:active{cursor:grabbing}
+.academy-helpbot.panel-below .helpbot-panel{top:66px;bottom:auto}
+@media(max-width:560px){.academy-helpbot.panel-below .helpbot-panel{top:60px;bottom:auto}}
+
+/* أيقونة فتح/قفل القائمة على جنب — مظبوطة على يمين الشاشة (RTL) */
+.side-edge-toggle{position:fixed;right:0;left:auto;top:50%;transform:translateY(-50%);width:38px;height:64px;padding:0;display:none;place-items:center;border:1px solid rgba(255,255,255,.3);border-right:0;border-radius:14px 0 0 14px;background:linear-gradient(135deg,#0d9b91,#155b7a);color:#fff;box-shadow:0 10px 26px rgba(7,24,42,.35);z-index:880;cursor:pointer;transition:width .18s ease,background .18s ease}
+.side-edge-toggle.visible{display:grid}
+.side-edge-toggle:hover{width:44px;background:linear-gradient(135deg,#12b3a7,#1a6b8d)}
+.side-edge-toggle:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+@media(max-width:700px){
+  .side-edge-toggle{display:grid;top:auto;bottom:calc(88px + env(safe-area-inset-bottom));transform:none;width:34px;height:54px;border-radius:12px 0 0 12px}
+  .sidebar.open ~ .side-edge-toggle{display:none}
+}
+html[dir="rtl"] .side-edge-toggle{border-left:0;border-right:1px solid rgba(255,255,255,.3);border-radius:14px 0 0 14px}
+html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 14px 14px 0}

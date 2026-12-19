@@ -10,7 +10,8 @@ const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8
 
 test('pass25: the progression hub is one menu entry with the tools specialised inside', () => {
   assert.ok(existsSync(new URL('../src/components/AcademyProgressionHub.tsx', import.meta.url)));
-  assert.match(app, /\['progression','بروجريشن',Rocket\]/);
+  // باتش 56: الاسم بقى عربي واضح بدل «بروجريشن»
+  assert.match(app, /\['progression','مساري وتقدّمي',Rocket\]/);
   assert.match(app, /tab==='progression'&&<AcademyProgressionHub/);
   const tools = ["'practice'", "'skills'", "'flashcards'", "'spelling-bee'", "'phrasebook'", "'sentences'", "'speak-lab'", "'challenge-center'", "'vocabulary-lab'", "'brand-profile'"];
   for (const tool of tools) assert.ok(hub.includes(tool), `hub tool ${tool} missing`);

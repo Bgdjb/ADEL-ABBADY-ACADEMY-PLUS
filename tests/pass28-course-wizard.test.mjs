@@ -40,7 +40,7 @@ test('pass28: a student can finally sit a course exam', () => {
 
 test('pass28: the course page tells the student to enrol and what is required', () => {
   assert.match(contents, /onEnroll/);
-  assert.match(contents, /إنت لسه مش ملتحق بالكورس/);
+  assert.match(contents, /إنت لسه مش ملتحق/);
   assert.match(contents, /cc-required/);
   assert.match(app, /onEnroll=\{enroll\}/);
 });
