@@ -117,6 +117,8 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const [watching, setWatching] = useState<string>('');
   const [chapterDraft, setChapterDraft] = useState<{ lessonId: string; text: string } | null>(null);
   const [enrolled, setEnrolled] = useState<boolean | null>(null);
+  // كل ما نقل لكورس تاني: نرجع لأول درس بدل ما نفضل على درس الكورس القديم.
+  useEffect(() => { setWatching(''); }, [courseId]);
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [examAnswers, setExamAnswers] = useState<Record<string, string>>({});
   const [examResult, setExamResult] = useState<{ percent?: number; percentage?: number; score?: number; max_score?: number } | null>(null);
@@ -365,6 +367,18 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     [courseId, playableVideos.length, progressVersion],
   );
 
+  /** الدرس اللي بعده — عشان زرار «كمّل من حيث وقفت» يفتح على طول. */
+  const nextLesson = useMemo(
+    () => playableVideos.find((lesson) => !isLessonWatched(courseId, lesson.id)) || playableVideos[playableVideos.length - 1] || null,
+    [playableVideos, progressVersion, courseId],
+  );
+
+  function continueLearning() {
+    if (nextLesson) setWatching(nextLesson.id);
+    const target = typeof document !== 'undefined' ? document.getElementById('cc-video') : null;
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   const gradeCourses = studentGrade ? courses.filter((item) => !item.grade_level || item.grade_level === studentGrade) : courses;
 
   // كل كورس منفصل: بنحسب حالة القفل لكل كورس حسب اللي قبله في الترتيب
@@ -482,6 +496,29 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                   <ul className="cc-ideas">
                     {identity.ideas.map((idea) => <li key={idea}>💡 {idea}</li>)}
                   </ul>
+                  {playableVideos.length > 0 && (
+                    <div className="cc-hero-progress">
+                      <div className="cc-hero-bar" role="progressbar" aria-valuenow={watchedPercent} aria-valuemin={0} aria-valuemax={100}>
+                        <i style={{ width: `${watchedPercent}%` }} />
+                      </div>
+                      <small>شاهدت {watchedCount(courseId)} من {playableVideos.length} فيديو · {watchedPercent}%</small>
+                    </div>
+                  )}
+                  <div className="cc-hero-actions">
+                    <button type="button" className="cc-continue" onClick={continueLearning}>
+                      {watchedPercent > 0 ? '▶️ كمّل من حيث وقفت' : '🚀 ابدأ الدرس الأول'}
+                    </button>
+                    {data.courseAssignments.length > 0 && (
+                      <button type="button" className="cc-jump" onClick={() => document.getElementById('cc-assignment')?.scrollIntoView({ behavior: 'smooth' })}>
+                        📝 الواجب
+                      </button>
+                    )}
+                    {courseQuestions.length > 0 && (
+                      <button type="button" className="cc-jump" onClick={() => document.getElementById('cc-exam')?.scrollIntoView({ behavior: 'smooth' })}>
+                        🧠 الامتحان
+                      </button>
+                    )}
+                  </div>
                 </div>
               </section>
 
@@ -504,10 +541,10 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
               {studentId && enrolled === false && (
                 <section className="cc-enroll-bar">
                   <div>
-                    <b>🎟️ الخطوة ١ — اشترك في الكورس</b>
-                    <p>الاشتراك بيفتحلك الواجب والامتحان والشهادة. لو الكورس مجاني بيتفعّل فورًا.</p>
+                    <b>🎟️ الاشتراك بيفتح الواجب والامتحان والشهادة</b>
+                    <p>{Number(course.sale_price_egp ?? course.price_egp ?? 0) > 0 ? `الكورس بسعر ${Number(course.sale_price_egp ?? course.price_egp ?? 0).toLocaleString('ar-EG')} جنيه — كلّم المستر للتفعيل.` : 'الكورس مجاني — دوسة واحدة وتدخل على المحتوى.'}</p>
                   </div>
-                  <button type="button" className="primary" onClick={() => onEnroll?.(course.id)}>اشترك في الكورس 🚀</button>
+                  <button type="button" className="primary" onClick={() => onEnroll?.(course.id)}>{Number(course.sale_price_egp ?? course.price_egp ?? 0) > 0 ? 'اطلب تفعيل الاشتراك 💬' : 'اشترك وابدأ دلوقتي 🚀'}</button>
                 </section>
               )}
 
@@ -518,6 +555,13 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                 <a href="#cc-exam" className="cc-launch"><span>🧠</span><b>الامتحان</b><small>{courseQuestions.length ? `${courseQuestions.length} سؤال` : 'لسه مفيش'}</small></a>
                 <a href="#cc-next" className="cc-launch"><span>🚀</span><b>اللي بعده</b><small>{nextCourse ? 'كورس جديد' : 'آخر كورس'}</small></a>
               </nav>
+
+              {studentId && playableVideos.length > 0 && (
+                <div className="cc-sticky-continue">
+                  <span>{watchedPercent}% خلصت · {playableVideos.length - watchedCount(courseId)} درس فاضل</span>
+                  <button type="button" className="cc-continue" onClick={continueLearning}>{watchedPercent > 0 ? '▶️ كمّل الدرس' : '🚀 ابدأ دلوقتي'}</button>
+                </div>
+              )}
 
               <section className="cc-summary">
                 <div><b>تفاصيل سريعة</b><small>{course.description || 'كورس إنجليزي من أكاديمية العادل'}</small></div>
