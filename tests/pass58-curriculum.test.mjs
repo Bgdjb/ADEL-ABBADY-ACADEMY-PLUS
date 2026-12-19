@@ -15,6 +15,7 @@ const prep = await read('src/data/curriculum/prep.ts');
 const secondary = await read('src/data/curriculum/secondary.ts');
 const bac = await read('src/data/curriculum/baccalaureate.ts');
 const term2 = await read('src/data/curriculum/term2.ts');
+const term2b = await read('src/data/curriculum/term2b.ts');
 const index = await read('src/data/englishCurriculum.ts');
 const engine = await read('src/lib/curriculum.ts');
 const bank = await read('src/components/AcademyExamBank.tsx');
@@ -51,7 +52,9 @@ test('٢) كل درس فيه القاعدة والصيغة والأمثلة وا
   const termOne = (prep + secondary + bac).split("      id: '").length - 1;
   const termTwo = term2.split("      id: '").length - 1;
   assert.equal(termOne, 64, `دروس الترم الأول لازم ٦٤ — الموجود ${termOne}`);
-  assert.equal(termTwo, 32, `دروس الترم الثاني لازم ٣٢ — الموجود ${termTwo}`);
+  // باتش 62: الترم الثاني بقى ٨ دروس لكل صف (٣٢ أساسية + ٣٢ دفعة تانية)
+  const termTwoExtra = term2b.split("      id: '").length - 1;
+  assert.equal(termTwo + termTwoExtra, 64, `دروس الترم الثاني لازم ٦٤ — الموجود ${termTwo + termTwoExtra}`);
 });
 
 test('٣) محرّك المنهج بيحوّل الدرس لشرح وأسئلة وملخص وبرومبت', () => {
@@ -85,7 +88,7 @@ test('٦) الستايل والكاش', () => {
   assert.ok(styles.includes('.ex-curr-lesson') || styles.includes('.ex-curriculum-chip'));
   assert.ok(styles.includes('.study-curriculum-lessons'));
   assert.ok(styles.includes('.app[data-theme="dark"] .ex-curriculum'));
-  assert.ok(sw.includes('adel-academy-shell-v96'));
+  assert.ok(sw.includes('adel-academy-shell-v97'));
 });
 
 let failed = 0;

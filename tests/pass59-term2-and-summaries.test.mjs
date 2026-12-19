@@ -11,6 +11,7 @@ const root = path.resolve(here, '..');
 const read = (relative) => readFile(path.join(root, relative), 'utf8');
 
 const term2 = await read('src/data/curriculum/term2.ts');
+const term2b = await read('src/data/curriculum/term2b.ts');
 const index = await read('src/data/englishCurriculum.ts');
 const engine = await read('src/lib/curriculum.ts');
 const card = await read('src/lib/lessonSummaryCard.ts');
@@ -24,7 +25,8 @@ const sw = await read('public/sw.js');
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 
-test('١) الترم الثاني موجود لكل الصفوف الثمانية', () => {
+test('١) الترم الثاني موجود لكل الصفوف الثمانية (٨ دروس لكل صف)', () => {
+  assert.ok(index.includes('TERM_TWO_EXTRA'), 'الدفعة التانية مدموجة');
   for (const key of [
     'first_prep',
     'second_prep',
@@ -38,7 +40,7 @@ test('١) الترم الثاني موجود لكل الصفوف الثماني�
     assert.ok(term2.includes(`  ${key}: [`), `دروس الترم الثاني ناقصة للصف ${key}`);
   }
   const lessons = term2.split("      id: '").length - 1;
-  assert.equal(lessons, 32, `٤ دروس × ٨ صفوف = ٣٢ — الموجود ${lessons}`);
+  assert.equal(lessons, 32, `دفعة ترم تاني أولى: ٤ دروس × ٨ صفوف = ٣٢ — الموجود ${lessons}`);
   assert.ok(index.includes('term: 1 as const') && index.includes('term: 2 as const'), 'الدروس موسومة بالترم');
 });
 
@@ -84,7 +86,7 @@ test('٦) الستايل والكاش', () => {
   assert.ok(styles.includes('.ls-card'));
   assert.ok(styles.includes('.ex-curr-terms'));
   assert.ok(styles.includes('@media print'));
-  assert.ok(sw.includes('adel-academy-shell-v96'));
+  assert.ok(sw.includes('adel-academy-shell-v97'));
 });
 
 let failed = 0;
