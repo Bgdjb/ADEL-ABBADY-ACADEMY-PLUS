@@ -137,14 +137,17 @@ export default function AcademyCourseManager({ supabase, profileId, role, onMess
     await load();
   }
 
+  /** فتح/قفل الكورس بإيد المستر أو المدير — مفيش قفل أو فتح تلقائي. */
   async function togglePublish(course: Course) {
     if (!supabase) return;
-    const { error } = await supabase.from('courses').update({ published: !course.published }).eq('id', course.id);
+    const next = !course.published;
+    const { error } = await supabase.from('courses').update({ published: next }).eq('id', course.id);
     if (error) {
       onError(error.message);
       return;
     }
-    setCourses((current) => current.map((row) => (row.id === course.id ? { ...row, published: !course.published } : row)));
+    setCourses((current) => current.map((row) => (row.id === course.id ? { ...row, published: next } : row)));
+    onMessage(next ? '🔓 الكورس اتفتح للطلاب — بإيدك إنت.' : '🔒 الكورس اتقفل — الطلاب مش هيشوفوه لحد ما تفتحه.');
   }
 
   return (
@@ -195,7 +198,7 @@ export default function AcademyCourseManager({ supabase, profileId, role, onMess
                     <button type="button" onClick={() => onOpenCourse?.(course.id)}><Pencil size={14} /> فيديوهات وملفات الكورس</button>
                     <button type="button" onClick={() => startEdit(course)}><Pencil size={14} /> تعديل كل حاجة</button>
                     <button type="button" onClick={() => { cycleIdentity(course.id); onMessage('🎨 هوية وغلاف جديد للكورس.'); }}><Wand2 size={14} /> هوية جديدة</button>
-                    <button type="button" onClick={() => { void togglePublish(course); }}><Rocket size={14} /> {course.published ? 'إخفاء' : 'نشر'}</button>
+                    <button type="button" title={course.published ? 'اقفل الكورس في وش الطلاب' : 'افتح الكورس للطلاب'} onClick={() => { void togglePublish(course); }}><Rocket size={14} /> {course.published ? '🔒 اقفل الكورس' : '🔓 افتح الكورس'}</button>
                     <button type="button" className="danger" onClick={() => setConfirmDelete(course.id)}><Trash2 size={14} /> حذف</button>
                   </div>
                   {confirmDelete === course.id && (

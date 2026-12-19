@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CheckCircle2, FileText, ImagePlus, Loader2, Plus, Trash2, Wand2 } from 'lucide-react';
 import { isImageLike, isPdfLike } from '../lib/media';
@@ -28,6 +28,12 @@ type Props = {
   confirmLabel?: string;
   hint?: string;
   compact?: boolean;
+  /** أسئلة جاهزة (من فيديو/مصدر تاني) تتحط في المراجعة على طول. */
+  seed?: ExtractedQuestion[];
+  /** بيتغير لما نوصل بأسئلة جديدة — مش بنستخدم seed لوحده عشان الريفريش ما يمسحش تعديلات المستر. */
+  seedKey?: number | string;
+  /** نخفي زرار رفع الصور/PDF لما الأسئلة جايه من الفيديو. */
+  showUpload?: boolean;
 };
 
 function dataUrlOf(file: File): Promise<string> {
@@ -51,6 +57,9 @@ export default function AcademyQuestionIntake({
   confirmLabel = '✅ أأكد التفريغ وأنشره للطلاب',
   hint = 'ارفع صورة الورقة أو PDF الأسئلة — هنقراها ونحوّلها اختيار من متعدد، وتقدر تعدّل قبل النشر.',
   compact = false,
+  seed,
+  seedKey,
+  showUpload = true,
 }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,6 +67,19 @@ export default function AcademyQuestionIntake({
   const [drafts, setDrafts] = useState<ExtractedQuestion[]>([]);
   const [files, setFiles] = useState<string[]>([]);
   const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (!seed?.length) return;
+    setDrafts(seed.map((row) => ({
+      prompt: String(row.prompt || ''),
+      options: (row.options || []).map((option) => String(option || '')),
+      answer: String(row.answer || ''),
+      explanation: String(row.explanation || ''),
+    })));
+    setNote(`جاهز ${seed.length} سؤال — راجعهم وعدّل اللي تحبه، والنشر بعد التأكيد بس.`);
+    // seedKey بس هو اللي بيشغّل التحديث — عشان ما نمسحش تعديلات المستر مع كل رندر.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seedKey]);
 
   function patch(index: number, patchValue: Partial<ExtractedQuestion>) {
     setDrafts((current) => current.map((row, position) => (position === index ? { ...row, ...patchValue } : row)));
@@ -159,11 +181,11 @@ export default function AcademyQuestionIntake({
   return (
     <section className={'intake' + (compact ? ' compact' : '')} dir="rtl">
       <div className="intake-head">
-        <b><Wand2 size={17} /> تفريغ الأسئلة من صورة أو PDF</b>
+        <b><Wand2 size={17} /> {showUpload ? 'تفريغ الأسئلة من صورة أو PDF' : 'مراجعة الأسئلة قبل النشر'}</b>
         <small>{hint}</small>
       </div>
 
-      <div className="intake-upload">
+      {showUpload && <div className="intake-upload">
         <label className="intake-pick">
           <ImagePlus size={18} />
           اختار صور أو PDF من التليفون
@@ -176,7 +198,7 @@ export default function AcademyQuestionIntake({
           />
         </label>
         {busy && <span className="intake-busy"><Loader2 size={16} className="spin" /> بنقرا الملف… ثانية واحدة</span>}
-      </div>
+      </div>}
 
       {files.length > 0 && (
         <div className="intake-files">

@@ -11,6 +11,7 @@ import { formatArabicDate, friendlyFileName, fromLocalInput, parseMediaUrl, reso
 import { safeFileName } from '../lib/security';
 import { deleteCourseCompletely } from '../lib/courseAdmin';
 import AcademyQuestionIntake, { type ExtractedQuestion } from './AcademyQuestionIntake';
+import AcademyVideoQuiz from './AcademyVideoQuiz';
 
 /**
  * تعديل الكورس من جوّه الكورس ✏️
@@ -724,6 +725,15 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
                 <label>نموذج الإجابة (اختياري)<input value={examKey} onChange={(event) => setExamKey(event.target.value)} placeholder="B C A D" /></label>
                 <button type="button" className="ws-action" disabled={busy} onClick={() => { void addQuestions(); }}><Plus size={14} /> أضف الأسئلة</button>
               </details>
+
+              <AcademyVideoQuiz
+                supabase={supabase}
+                onMessage={onMessage}
+                onError={onError}
+                confirmLabel="✅ أأكد أسئلة الفيديو وأنشرها في امتحان الكورس"
+                hint="ذكاء اصطناعي يقرا الفيديو ويطلّع منه أسئلة الامتحان — راجعها قبل النشر."
+                onConfirm={(rows) => saveExtracted('exam', rows)}
+              />
 
               <div className="cce-window-edit">
                 <b className="cce-row"><CalendarClock size={14} /> ميعاد الامتحان (اختياري — يتعدّل في أي وقت)</b>
