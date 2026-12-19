@@ -9,11 +9,13 @@
 import { FIRST_PREP, SECOND_PREP, THIRD_PREP } from './curriculum/prep';
 import { FIRST_SECONDARY, SECOND_SECONDARY, THIRD_SECONDARY } from './curriculum/secondary';
 import { FIRST_BACCALAUREATE, SECOND_BACCALAUREATE } from './curriculum/baccalaureate';
+import { TERM_TWO } from './curriculum/term2';
 import type { CurriculumGrade, CurriculumLesson } from './curriculum/types';
 
 export type { CurriculumGrade, CurriculumLesson, CurriculumDrill } from './curriculum/types';
 
-export const CURRICULUM: CurriculumGrade[] = [
+/** الترم الأول + الترم الثاني مدموجين في نفس الصف. */
+const BASE_GRADES: CurriculumGrade[] = [
   FIRST_PREP,
   SECOND_PREP,
   THIRD_PREP,
@@ -23,6 +25,27 @@ export const CURRICULUM: CurriculumGrade[] = [
   FIRST_BACCALAUREATE,
   SECOND_BACCALAUREATE,
 ];
+
+export const CURRICULUM: CurriculumGrade[] = BASE_GRADES.map((grade) => ({
+  ...grade,
+  lessons: [
+    ...grade.lessons.map((lesson) => ({ ...lesson, term: 1 as const })),
+    ...(TERM_TWO[grade.key] || []).map((lesson) => ({ ...lesson, term: 2 as const })),
+  ],
+}));
+
+export const TERMS = [
+  { id: 0, label: 'الترمين', short: 'الكل' },
+  { id: 1, label: 'الترم الأول', short: 'ترم ١' },
+  { id: 2, label: 'الترم الثاني', short: 'ترم ٢' },
+] as const;
+
+export function lessonsByTerm(value: string | null | undefined, term?: number | null): CurriculumLesson[] {
+  const grade = gradeOf(value);
+  if (!grade) return [];
+  if (!term) return grade.lessons;
+  return grade.lessons.filter((lesson) => (lesson.term || 1) === term);
+}
 
 export const CURRICULUM_BY_KEY: Record<string, CurriculumGrade> = CURRICULUM.reduce(
   (map, grade) => {
@@ -85,6 +108,10 @@ export function searchCurriculum(query: string, limit = 12): LessonHit[] {
     .filter((row): row is { hit: LessonHit; score: number } => Boolean(row))
     .sort((a, b) => b.score - a.score);
   return scored.slice(0, limit).map((row) => row.hit);
+}
+
+export function termOf(value: string | null | undefined): number {
+  return Number(value) === 2 ? 2 : 1;
 }
 
 export function curriculumStats() {

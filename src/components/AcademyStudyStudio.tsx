@@ -14,7 +14,7 @@ import {
   type StudyQuestion,
   type StudyScope,
 } from '../lib/studyStudio';
-import { CURRICULUM, findLesson, gradeOf, lessonText } from '../lib/curriculum';
+import { CURRICULUM, findLesson, gradeOf, lessonText, lessonsByTerm } from '../lib/curriculum';
 
 type Props = {
   supabase: SupabaseClient | null;
@@ -45,6 +45,7 @@ export default function AcademyStudyStudio({ supabase, grade = '', onMessage, on
   const [showAnswers, setShowAnswers] = useState(false);
   const [currGrade, setCurrGrade] = useState(() => gradeOf(grade)?.key || CURRICULUM[0].key);
   const [currLesson, setCurrLesson] = useState('');
+  const [currTerm, setCurrTerm] = useState(0);
 
   /** بيحمّل الدرس من منهج الوزارة جوه الاستوديو — من غير نسخ ولزق. */
   function loadLesson(gradeKey: string, lessonId: string) {
@@ -61,7 +62,7 @@ export default function AcademyStudyStudio({ supabase, grade = '', onMessage, on
     onMessage?.(`تم تحميل درس «${lesson.ar}» من منهج ${lessonGrade.short}.`);
   }
 
-  const studyLessons = gradeOf(currGrade)?.lessons || [];
+  const studyLessons = lessonsByTerm(currGrade, currTerm);
 
   const art = useMemo(() => {
     const points = explanation ? explanation.sections[0]?.points.slice(0, 3) || [] : [];
@@ -201,6 +202,18 @@ export default function AcademyStudyStudio({ supabase, grade = '', onMessage, on
             </button>
           ))}
         </div>
+        <div className="study-curriculum-terms">
+          {[{ id: 0, label: 'الترمين' }, { id: 1, label: 'الترم الأول' }, { id: 2, label: 'الترم الثاني' }].map((term) => (
+            <button
+              type="button"
+              key={term.id}
+              className={'study-term' + (currTerm === term.id ? ' active' : '')}
+              onClick={() => setCurrTerm(term.id)}
+            >
+              {term.label}
+            </button>
+          ))}
+        </div>
         <div className="study-curriculum-lessons">
           {studyLessons.map((row) => (
             <button
@@ -211,6 +224,7 @@ export default function AcademyStudyStudio({ supabase, grade = '', onMessage, on
             >
               <b>{row.ar}</b>
               <small dir="ltr">{row.en}</small>
+              <em className="study-term-badge">{(row.term || 1) === 2 ? 'ترم ٢' : 'ترم ١'}</em>
             </button>
           ))}
         </div>

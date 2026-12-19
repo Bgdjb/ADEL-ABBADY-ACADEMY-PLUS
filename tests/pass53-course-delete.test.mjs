@@ -85,5 +85,5 @@ test('pass53: رسائل الأخطاء بالعربي ومفهومة للمست
 
 test('pass53: نسخة الكاش اتحدّثت', async () => {
   const sw = await read('public/sw.js');
-  assert.match(sw, /adel-academy-shell-v93/);
+  assert.match(sw, /adel-academy-shell-v94/);
 });
