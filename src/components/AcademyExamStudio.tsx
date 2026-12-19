@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import AcademyImageText from './AcademyImageText';
 import type { OcrQuestion } from './AcademyImageText';
+import AcademyQuestionIntake, { type ExtractedQuestion } from './AcademyQuestionIntake';
 
 type Row = {
   id: string;
@@ -89,6 +90,26 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
       form.answerIndex >= 0 &&
       form.answerIndex <= 3
     );
+  }
+
+  /** باتش 52: تفريغ صورة/PDF → مراجعة → تأكيد → أسئلة اختيار من متعدد جاهزة */
+  async function saveExtracted(rows: ExtractedQuestion[]): Promise<boolean> {
+    if (!supabase) { onError?.('مفيش اتصال بالسيرفر دلوقتي.'); return false; }
+    const payload = rows.map((row) => ({
+      prompt: row.prompt,
+      options: row.options,
+      answer_index: Math.max(0, row.options.indexOf(row.answer)),
+      explanation: row.explanation || '',
+      skill: form.skill || 'قواعد',
+      difficulty: Math.min(3, Math.max(1, Number(form.difficulty) || 2)),
+      published: true,
+      created_by: userId || null,
+    }));
+    const { error } = await supabase.from('academy_exam_bank').insert(payload);
+    if (error) { onError?.('الأسئلة: ' + error.message); return false; }
+    onMessage?.(`✅ اتأكد التفريغ واتنشر ${payload.length} سؤال اختيار من متعدد.`);
+    await load();
+    return true;
   }
 
   async function saveQuestion(question: { prompt: string; options: string[]; answerIndex: number; explanation: string; skill: string; difficulty?: number }) {
@@ -235,6 +256,15 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
           <small>سؤال منشور</small>
         </div>
       </header>
+
+      <AcademyQuestionIntake
+        supabase={supabase}
+        onMessage={onMessage}
+        onError={onError}
+        confirmLabel="✅ أأكد التفريغ وانشره في بنك الامتحانات"
+        hint="ارفع صورة أو PDF ورقة الامتحان — هنطلع الأسئلة والإجابات، راجعها وعدّلها، وبعد التأكيد الطالب يمتحن اختيار من متعدد."
+        onConfirm={saveExtracted}
+      />
 
       <section className="es-form">
         <label className="es-field">

@@ -12,16 +12,19 @@ test('pass29: the teacher edits videos inside the course itself', () => {
   assert.ok(existsSync(new URL('../src/components/AcademyCourseEditor.tsx', import.meta.url)));
   assert.match(contents, /<AcademyCourseEditor/);
   assert.match(contents, /canEdit && \(/);
-  assert.match(editor, /ضيف فيديوهات/);
+  assert.match(editor, /الصق رابط الفيديو/);
   assert.match(editor, /from\('lessons'\)\.delete\(\)/);
   assert.match(editor, /updateLesson\(lesson, \{ media_path/);
   assert.match(editor, /published: !lesson\.published/);
 });
 
-test('pass29: files, assignment with answer key and exam questions are editable too', () => {
+test('pass29/52: PDF files, timed MCQ assignments and exam questions are editable too', () => {
   assert.match(editor, /from\('course_resources'\)\.delete\(\)/);
   assert.match(editor, /from\('assignments'\)\.delete\(\)/);
-  assert.match(editor, /from\('assignment_answer_keys'\)\.insert/);
+  assert.match(editor, /AcademyQuestionIntake/);
+  assert.match(editor, /mode: assignmentMode/);
+  assert.match(editor, /opens_at: fromLocalInput\(assignmentOpens\)/);
+  assert.match(editor, /closes_at: fromLocalInput\(assignmentCloses\)/);
   assert.match(editor, /from\('question_bank'\)\.delete\(\)/);
   assert.match(editor, /parseExamQuestions\(examText, examKey\)/);
 });

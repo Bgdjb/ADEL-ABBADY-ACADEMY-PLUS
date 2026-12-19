@@ -48,5 +48,5 @@ test('pass33: صفحة البداية للزائر فيها كورسات حقي�
   assert.match(app, /className="public-course-card"/);
   assert.match(app, /setMode\('login'\);setAuthOpen\(true\);setGuestMode\(false\);setError\(''\)/);
   assert.match(styles, /\.public-courses-grid\{/);
-  assert.match(sw, /adel-academy-shell-v86/);
+  assert.match(sw, /adel-academy-shell-v87/);
 });

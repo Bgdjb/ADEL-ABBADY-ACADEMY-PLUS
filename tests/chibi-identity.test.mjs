@@ -70,6 +70,8 @@ test('menu shows the rotating hero roster and course creation continues into con
   for (const hero of ['hero-team.webp', 'ironman-hero.webp', 'batman-hero.webp', 'deadpool-hero.webp']) {
     assert.ok(app.includes(hero), 'menu hero artwork missing: ' + hero);
   }
-  assert.match(app, /setTab\('studio'\);setMessage\('✅ الكورس اتنشر والوصف والملفات اتكتبوا تلقائيًا\./);
+  // باتش ٥٢: إنشاء الكورس بقى يدوي — بيتحفظ مسودة والنموذج بيفضل مفتوح
+  assert.match(app, /setCreatedCourse\(\{id:/);
+  assert.match(app, /className="modal course-created"/);
   assert.match(app, /course-create-next/);
 });

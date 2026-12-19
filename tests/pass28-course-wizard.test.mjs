@@ -13,7 +13,7 @@ test('pass28: one workshop creates the whole course in the order the owner asked
   assert.ok(existsSync(new URL('../src/components/AcademyCourseWizard.tsx', import.meta.url)));
   assert.match(app, /\['course-wizard','إنشاء كورس 🧪'/);
   assert.match(app, /tab==='course-wizard'/);
-  const steps = ['١ — اسم الكورس', '٢ — روابط الفيديوهات', '٣ — الـPDF والمرفقات', '٤ — الواجب + نموذج الإجابة', '٥ — الامتحان + نموذج الإجابة'];
+  const steps = ['١ — اسم الكورس', '٢ — روابط الفيديوهات', '٣ — ملفات PDF', '٤ — الواجب', '٥ — الامتحان + نموذج الإجابة'];
   for (const step of steps) assert.ok(wizard.includes(step), `wizard step missing: ${step}`);
 });
 

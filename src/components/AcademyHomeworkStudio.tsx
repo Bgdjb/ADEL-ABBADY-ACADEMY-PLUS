@@ -9,6 +9,8 @@ import {
   HW_DIFFICULTY, HW_SOURCES, HW_TYPES,
   type HomeworkSource, type HwQuestion, type HwType,
 } from '../lib/homeworkStudio';
+import AcademyQuestionIntake, { type ExtractedQuestion } from './AcademyQuestionIntake';
+import { fromLocalInput } from '../lib/media';
 
 type Props = {
   supabase: SupabaseClient | null;
@@ -28,6 +30,9 @@ const DEFAULT_TYPES: HwType[] = ['mcq', 'spelling', 'translate_ar_en', 'fill'];
 export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, onError }: Props) {
   const [courses, setCourses] = useState<CourseRow[]>([]);
   const [courseId, setCourseId] = useState('');
+  const [intakeTitle, setIntakeTitle] = useState('');
+  const [intakeOpens, setIntakeOpens] = useState('');
+  const [intakeCloses, setIntakeCloses] = useState('');
   const [source, setSource] = useState<HomeworkSource>('words');
   const [grade, setGrade] = useState('third_secondary');
   const [topic, setTopic] = useState('');
@@ -144,6 +149,53 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
     }
   }
 
+  /** باتش 52: واجب من صورة/PDF — نأكد التفريغ وننشره اختيار من متعدد للطلاب */
+  async function saveExtracted(rows: ExtractedQuestion[]): Promise<boolean> {
+    if (!supabase || !profileId || !courseId) { onError?.('اختار الكورس الأول.'); return false; }
+    setBusy(true);
+    try {
+      const { data, error } = await supabase
+        .from('assignments')
+        .insert({
+          course_id: courseId,
+          title: intakeTitle.trim() || 'واجب الكورس',
+          instructions: 'جاوب الأسئلة — التصحيح فوري على المنصة.',
+          max_score: 100,
+          published: true,
+          mode: 'mcq',
+          opens_at: fromLocalInput(intakeOpens),
+          closes_at: fromLocalInput(intakeCloses),
+          created_by: profileId,
+        })
+        .select('id')
+        .single();
+      if (error || !data?.id) throw new Error(error?.message || 'تعذر حفظ الواجب.');
+      const payload = rows.map((row) => ({
+        course_id: courseId,
+        assignment_id: String(data.id),
+        skill: 'english',
+        question_type: 'mcq',
+        prompt: row.prompt,
+        options: row.options,
+        answer_key: { answer: row.answer },
+        explanation: row.explanation || null,
+        difficulty: 2,
+        source: 'ocr',
+        created_by: profileId,
+      }));
+      const inserted = await supabase.from('question_bank').insert(payload);
+      if (inserted.error) throw new Error(inserted.error.message);
+      onMessage?.(`✅ الواجب اتنشر للطلاب بـ ${payload.length} سؤال اختيار من متعدد.`);
+      setNote('✅ الواجب اتنشر — الطالب يختار الإجابة والتصحيح فوري.');
+      return true;
+    } catch (error) {
+      onError?.(error instanceof Error ? error.message : 'تعذر حفظ الواجب.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveToBank() {
     if (!supabase || !profileId || !courseId) {
       onError?.('اختار الكورس الأول.');
@@ -207,6 +259,26 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
         <label>عنوان الواجب
           <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="واجب إضافي — Unit 3" />
         </label>
+
+        <AcademyQuestionIntake
+          supabase={supabase}
+          onMessage={onMessage}
+          onError={onError}
+          confirmLabel="✅ أأكد التفريغ وأنشر الواجب للطلاب"
+          hint="صوّر ورقة الواجب أو ارفع PDF — هنطلع الأسئلة والإجابات، تعدّلها، وبعد التأكيد الطالب يحلّها اختيار من متعدد."
+          onConfirm={saveExtracted}
+        />
+        <div className="hw-intake-times">
+          <label>عنوان الواجب اللي هينشر
+            <input value={intakeTitle} onChange={(event) => setIntakeTitle(event.target.value)} placeholder="واجب الوحدة الأولى" />
+          </label>
+          <label>يفتح (اختياري)
+            <input type="datetime-local" value={intakeOpens} onChange={(event) => setIntakeOpens(event.target.value)} />
+          </label>
+          <label>يقفل (اختياري)
+            <input type="datetime-local" value={intakeCloses} onChange={(event) => setIntakeCloses(event.target.value)} />
+          </label>
+        </div>
 
         <div className="hw-sources">
           {HW_SOURCES.map((item) => (

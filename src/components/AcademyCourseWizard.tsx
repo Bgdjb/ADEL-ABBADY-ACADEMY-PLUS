@@ -14,6 +14,9 @@ import {
   DIFFICULTY_STEPS, fromOcrQuestions, parseExamText,
   toMultipleChoice, toQuestionRows, type IntakeQuestion,
 } from '../lib/examIntake';
+import AcademyQuestionIntake, { type ExtractedQuestion } from './AcademyQuestionIntake';
+import { fromLocalInput, parseMediaUrl, resourceKindOf } from '../lib/media';
+import { safeFileName } from '../lib/security';
 
 /**
  * معمل إنشاء الكورس 🧪 — كل حاجة في صفحة واحدة:
@@ -98,7 +101,13 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
   const [identityNote, setIdentityNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
-  const [done, setDone] = useState<null | { courseId: string; lessons: number; files: number; questions: number; assignment: boolean }>(null);
+  const [done, setDone] = useState<null | { courseId: string; lessons: number; files: number; questions: number; assignment: boolean; published: boolean }>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [assignmentMode, setAssignmentMode] = useState<'mcq' | 'text'>('mcq');
+  const [assignmentOpens, setAssignmentOpens] = useState('');
+  const [assignmentCloses, setAssignmentCloses] = useState('');
+  const [assignmentQuestions, setAssignmentQuestions] = useState<ExtractedQuestion[]>([]);
+  const [publishing, setPublishing] = useState(false);
 
   const auto = useMemo(() => smartCourseDefaults(title), [title]);
   const effectiveYear = year || auto.schoolYear;
@@ -142,7 +151,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           subject: auto.subject,
           academic_term: 'full_year',
           price_egp: 0,
-          published: true,
+          published: false,
           created_by: profileId,
         })
         .select('id')
@@ -218,6 +227,23 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
 
       setProgress('بنرفع الملفات والمرفقات…');
       let filesCount = 0;
+      for (const file of uploadedFiles) {
+        if (file.size > 50 * 1024 * 1024) { onError(`«${file.name}» أكبر من ٥٠ ميجا — اتخطيناه.`); continue; }
+        const kind = resourceKindOf(file.name, file.type);
+        if (!['pdf', 'image'].includes(kind)) continue;
+        const path = `${profileId}/${courseId}/${Date.now()}-${safeFileName(file.name)}`;
+        const upload = await supabase.storage.from('academy-assets').upload(path, file, { contentType: file.type || 'application/pdf', upsert: false });
+        if (upload.error) { onError(`«${file.name}»: ${upload.error.message}`); continue; }
+        const { error: fileRowError } = await supabase.from('course_resources').insert({
+          course_id: courseId,
+          title: file.name.replace(/\.[a-z0-9]+$/i, ''),
+          resource_type: kind,
+          storage_path: path,
+          created_by: profileId,
+        });
+        if (fileRowError) throw new Error('الملف: ' + fileRowError.message);
+        filesCount += 1;
+      }
       for (const link of fileList) {
         const isPdf = /\.pdf(\?|$)/i.test(link);
         const nameFromUrl = (() => {
@@ -240,7 +266,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
       }
 
       let assignmentDone = false;
-      if (assignmentText.trim() || assignmentKey.trim()) {
+      if (assignmentText.trim() || assignmentKey.trim() || assignmentQuestions.length) {
         setProgress('بنضيف الواجب ونموذج إجابته…');
         const { data: assignment, error: assignmentError } = await supabase
           .from('assignments')
@@ -250,6 +276,9 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
             instructions: assignmentText.trim() || 'جاوب على الواجب وارفع إجابتك.',
             max_score: 100,
             published: true,
+            mode: assignmentMode,
+            opens_at: fromLocalInput(assignmentOpens),
+            closes_at: fromLocalInput(assignmentCloses),
             created_by: profileId,
           })
           .select('id')
@@ -265,6 +294,23 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           });
           if (keyError) onMessage('⚠️ الواجب اتضاف لكن نموذج الإجابة محتاج مراجعة: ' + keyError.message);
         }
+        if (assignmentQuestions.length) {
+          const quizRows = assignmentQuestions.map((row) => ({
+            course_id: courseId,
+            assignment_id: assignment.id,
+            skill: auto.subject || 'english',
+            question_type: 'mcq',
+            prompt: row.prompt,
+            options: row.options,
+            answer_key: { answer: row.answer },
+            explanation: row.explanation || null,
+            difficulty,
+            source: 'ocr',
+            created_by: profileId,
+          }));
+          const { error: quizError } = await supabase.from('question_bank').insert(quizRows);
+          if (quizError) throw new Error('أسئلة الواجب: ' + quizError.message);
+        }
         assignmentDone = true;
       }
 
@@ -278,8 +324,8 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
       }
 
       setProgress('');
-      setDone({ courseId, lessons: lessonsCount, files: filesCount, questions: questionsCount, assignment: assignmentDone });
-      onMessage('🎉 الكورس اتنشأ كامل واتنشر — والفيديوهات والملفات والواجب والامتحان جاهزين.');
+      setDone({ courseId, lessons: lessonsCount, files: filesCount, questions: questionsCount, assignment: assignmentDone, published: false });
+      onMessage('🎉 الكورس جاهز — محفوظ كمسودة. انشره بنفسك لما تكون مستعد، أو افتحه لطالب واحد من الاستوديو.');
     } catch (error) {
       onError(error instanceof Error ? error.message : 'حصلت مشكلة وأنا بعمل الكورس.');
     } finally {
@@ -381,14 +427,24 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
     }
   }
 
+  async function publishDone() {
+    if (!supabase || !done || publishing) return;
+    setPublishing(true);
+    const { error } = await supabase.from('courses').update({ published: true }).eq('id', done.courseId);
+    setPublishing(false);
+    if (error) { onError('مش قادر أنشر الكورس: ' + error.message); return; }
+    setDone({ ...done, published: true });
+    onMessage('🚀 الكورس اتنشر يدويًا — الطلاب هيشوفوه دلوقتي.');
+  }
+
   if (done) {
     return (
       <div className="course-wizard" dir="rtl">
         <header className="cw-hero">
           <div>
             <span className="eyebrow">COURSE READY</span>
-            <h2>الكورس جاهز ومنشور ✅</h2>
-            <p>كل حاجة اتظبطت تلقائي — والطالب يقدر يدخل الكورس من دلوقتي.</p>
+            <h2>{done.published ? 'الكورس جاهز ومنشور ✅' : 'الكورس جاهز — محفوظ كمسودة 💾'}</h2>
+            <p>{done.published ? 'الكورس ظاهر للطلاب دلوقتي.' : 'مفيش حاجة اتنشرت لوحدها. انشره للكل، أو افتحه لطالب واحد بس من الاستوديو.'}</p>
           </div>
           <div className="cw-hero-art">🎉</div>
         </header>
@@ -399,6 +455,11 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           <span>🧠 {done.questions} سؤال امتحان</span>
         </div>
         <div className="cw-actions">
+          {!done.published && (
+            <button type="button" className="primary" disabled={publishing} onClick={() => { void publishDone(); }}>
+              <Rocket size={16} /> {publishing ? 'بننشر…' : '🚀 انشر الكورس للطلاب'}
+            </button>
+          )}
           <button type="button" className="primary" onClick={() => onNavigate('course-manager')}>🛠️ عدّل الكورس</button>
           <button type="button" className="ws-action" onClick={() => onNavigate('courses')}>📚 روح للكورسات</button>
           <button type="button" className="ws-action" onClick={() => { setDone(null); setStep(1); setTitle(''); setVideos(''); setFilesText(''); setAssignmentText(''); setAssignmentKey(''); setExamText(''); setExamKey(''); }}>➕ كورس جديد تاني</button>
@@ -470,9 +531,21 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
 
       {step === 2 && (
         <section className="cw-card">
-          <h3><Video size={16} /> ٢ — روابط الفيديوهات (يوتيوب)</h3>
-          <p className="cw-hint">لزق كل رابط في سطر. أي فيديو يوتيوب هيفتح جوه المنصة بكل خصائصه، وهيتقسم فصول تلقائي.</p>
-          <textarea rows={6} value={videos} onChange={(event) => setVideos(event.target.value)} placeholder={'https://www.youtube.com/watch?v=...\nhttps://youtu.be/...'} />
+          <h3><Video size={16} /> ٢ — روابط الفيديوهات</h3>
+          <p className="cw-hint">أي رابط فيديو: يوتيوب · Google Drive · فيميو · MP4 مباشر — سطر لكل رابط، والفيديو بيظهر جوه المنصة على طول.</p>
+          <textarea rows={6} value={videos} onChange={(event) => setVideos(event.target.value)} placeholder={'https://www.youtube.com/watch?v=...\nhttps://drive.google.com/file/d/.../view\nhttps://example.com/lesson.mp4'} />
+          {videoList.length > 0 && (() => {
+            const info = parseMediaUrl(videoList[0]);
+            return (
+              <div className={'cw-video-check ' + (info.kind === 'invalid' ? 'bad' : 'ok')}>
+                {info.poster ? <img src={info.poster} alt="غلاف الفيديو" loading="lazy" /> : <Video size={20} />}
+                <div>
+                  <b>{info.kind === 'invalid' ? 'الرابط مش مظبوط' : `هيتشغّل كـ${info.label}`}</b>
+                  <small>{info.kind === 'invalid' ? 'اكتب الرابط كامل يبدأ بـ https://' : info.hint}</small>
+                </div>
+              </div>
+            );
+          })()}
           {!!videoList.length && (
             <div className="cw-locks">
               <b><Lock size={14} /> اقفل المحاضرات اللي تحبها (اختياري)</b>
@@ -500,10 +573,31 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
 
       {step === 3 && (
         <section className="cw-card">
-          <h3><FileText size={16} /> ٣ — الـPDF والمرفقات <span className="cw-optional">اختياري</span></h3>
-          <p className="cw-hint">لزق روابط الملفات (PDF أو أي مرفق) — سطر لكل ملف. تقدر تتخطى الخطوة دي وتضيف الملفات بعدين من «استوديو المحتوى».</p>
+          <h3><FileText size={16} /> ٣ — ملفات PDF <span className="cw-optional">اختياري</span></h3>
+          <p className="cw-hint">اختار ملفات PDF أو صور من التليفون — تقدر تختار أكتر من ملف مرة واحدة. الخطوة دي اختيارية تمامًا.</p>
           <span className="cw-skip">مش إجباري — الكورس بيتحفظ عادي من غير أي مرفق.</span>
-          <textarea rows={5} value={filesText} onChange={(event) => setFilesText(event.target.value)} placeholder={'https://.../unit1.pdf\nhttps://.../worksheet.pdf'} />
+          <label className="cw-upload">
+            <Upload size={15} /> اختار ملفات PDF من التليفون
+            <input type="file" accept="application/pdf,image/*" multiple hidden onChange={(event) => {
+              const picked = Array.from(event.target.files || []);
+              setUploadedFiles((current) => [...current, ...picked]);
+              event.target.value = '';
+            }} />
+          </label>
+          {uploadedFiles.length > 0 && (
+            <ul className="cw-uploaded">
+              {uploadedFiles.map((file, index) => (
+                <li key={`${file.name}-${index}`}>
+                  <span>{file.name}</span>
+                  <button type="button" onClick={() => setUploadedFiles((current) => current.filter((_, at) => at !== index))}><Trash2 size={13} /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <details className="cw-links">
+            <summary>أو الصق رابط ملف (اختياري)</summary>
+            <textarea rows={4} value={filesText} onChange={(event) => setFilesText(event.target.value)} placeholder={'https://.../unit1.pdf'} />
+          </details>
           <div className="cw-row">
             <button type="button" className="ws-action" onClick={() => setStep(2)}>→ رجوع</button>
             <button type="button" className="primary" onClick={() => setStep(4)}>التالي: الواجب ←</button>
@@ -513,7 +607,29 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
 
       {step === 4 && (
         <section className="cw-card">
-          <h3><ListChecks size={16} /> ٤ — الواجب + نموذج الإجابة <span className="cw-optional">اختياري</span></h3>
+          <h3><ListChecks size={16} /> ٤ — الواجب <span className="cw-optional">اختياري</span></h3>
+          <div className="cw-row">
+            <label>شكل الواجب للطالب
+              <select value={assignmentMode} onChange={(event) => setAssignmentMode(event.target.value === 'text' ? 'text' : 'mcq')}>
+                <option value="mcq">اختيار من متعدد (الطالب يختار)</option>
+                <option value="text">إجابة مكتوبة / صورة</option>
+              </select>
+            </label>
+            <label>يفتح (اختياري)<input type="datetime-local" value={assignmentOpens} onChange={(event) => setAssignmentOpens(event.target.value)} /></label>
+            <label>يقفل (اختياري)<input type="datetime-local" value={assignmentCloses} onChange={(event) => setAssignmentCloses(event.target.value)} /></label>
+          </div>
+          <small className="cw-hint">سيب المواعيد فاضية لو الواجب مفتوح على طول — وتقدر تعدّل الميعاد في أي وقت بعدين من جوه الكورس.</small>
+          {assignmentMode === 'mcq' && (
+            <AcademyQuestionIntake
+              supabase={supabase}
+              compact
+              onMessage={onMessage}
+              onError={onError}
+              confirmLabel={assignmentQuestions.length ? '✅ اتأكد — احفظ التعديل' : '✅ أأكد تفريغ أسئلة الواجب'}
+              hint="ارفع صورة أو PDF واجب الورقة — هنطلع الأسئلة والإجابات، تراجعها وتأكدها."
+              onConfirm={(rows) => { setAssignmentQuestions(rows); onMessage(`✅ ${rows.length} سؤال واجب اتأكدوا — هيتحفظوا مع الكورس.`); return true; }}
+            />
+          )}
           <label>عنوان الواجب<input value={assignmentTitle} onChange={(event) => setAssignmentTitle(event.target.value)} /></label>
           <label>نص الواجب / التعليمات
             <textarea rows={4} value={assignmentText} onChange={(event) => setAssignmentText(event.target.value)} placeholder="اكتب المطلوب من الطالب…" />
@@ -533,8 +649,8 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           <h3><ListChecks size={16} /> ٥ — الامتحان + نموذج الإجابة <span className="cw-optional">اختياري</span></h3>
           <div className="cw-intake">
             <label className="cw-upload">
-              <Upload size={15} /> ارفع صورة/صور الامتحان (بنستخرج الأسئلة تلقائي)
-              <input type="file" accept="image/*" multiple hidden onChange={(event) => { void readExamImage(event.target.files); event.target.value = ''; }} />
+              <Upload size={15} /> ارفع صورة أو PDF الامتحان (بنستخرج الأسئلة تلقائي)
+              <input type="file" accept="image/*,application/pdf" multiple hidden onChange={(event) => { void readExamImage(event.target.files); event.target.value = ''; }} />
             </label>
             {ocrBusy && <small className="cw-ocr-busy"><ImageIcon size={13} /> بنقرأ الصور… استنى شوية.</small>}
             <span className="cw-hint">أو الصق الأسئلة نصًا: سطر لكل اختيار، أو صيغة سريعة <code>السؤال | A | B | C | D | B</code>.</span>
@@ -596,14 +712,14 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
               <li>📚 الكورس: {title || '—'}</li>
               <li>🎬 فيديوهات: {videoList.length}</li>
               <li>📄 ملفات: {fileList.length}</li>
-              <li>📝 واجب: {assignmentText.trim() || assignmentKey.trim() ? assignmentTitle : 'بدون'}</li>
+              <li>📝 واجب: {assignmentText.trim() || assignmentKey.trim() || assignmentQuestions.length ? `${assignmentTitle} (${assignmentMode === 'mcq' ? 'اختيار من متعدد' : 'مكتوب'})` : 'بدون'}</li>
               <li>🧠 أسئلة: {finalQuestions.length}</li>
             </ul>
           </div>
           <div className="cw-row">
             <button type="button" className="ws-action" onClick={() => setStep(4)}>→ رجوع</button>
             <button type="button" className="primary" onClick={() => { void createCourse(); }} disabled={!canCreate}>
-              <Rocket size={16} /> {busy ? (progress || 'جارٍ الإنشاء…') : '🚀 أنشئ الكورس كله وانشره'}
+              <Rocket size={16} /> {busy ? (progress || 'جارٍ الإنشاء…') : '💾 أنشئ الكورس (مسودة — النشر بإيدك)'}
             </button>
           </div>
         </section>
@@ -616,7 +732,7 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
           <li>عنوان كل درس + مدته + وصفه + ملخص.</li>
           <li>تقسيم الفيديو لفصول + ملف ترجمة + ملف جودة.</li>
           <li>تصحيح امتحان الكورس تلقائي على السيرفر (٦٠٪ نجاح).</li>
-          <li>نشر الكورس والدروس فورًا للطلاب.</li>
+          <li>الكورس بيتحفظ مسودة — النشر والفتح والمواعيد كلها بإيدك إنت.</li>
         </ul>
         <button type="button" className="ws-action" onClick={() => onNavigate('course-manager')}>
           <Plus size={14} /> عندي كورسات — روح للإدارة

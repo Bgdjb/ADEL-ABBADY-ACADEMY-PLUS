@@ -1,4 +1,4 @@
-// academy-ocr — استخراج نص/أسئلة من صورة باستخدام Gemini Vision.
+// academy-ocr — استخراج نص/أسئلة من صورة أو PDF باستخدام Gemini Vision.
 // المفتاح يظل في Supabase Secrets باسم GEMINI_API_KEY ولا يظهر في أي مكان آخر.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -16,6 +16,7 @@ function json(body: unknown, status = 200) {
 }
 
 const MAX_BASE64 = 7_500_000; // ≈ 5.6MB صورة
+const MAX_PDF_BASE64 = 14_000_000; // ≈ 10MB ملف PDF
 
 type Question = {
   prompt: string;
@@ -71,9 +72,10 @@ Deno.serve(async (req) => {
     if (authError || !user) return json({ error: "Authentication required." }, 401);
 
     const body = await req.json().catch(() => null);
-    if (!body || typeof body.image !== "string") return json({ error: "الصورة مطلوبة." }, 400);
+    const supplied = body && (typeof body.file === "string" ? body.file : typeof body.image === "string" ? body.image : "");
+    if (!supplied) return json({ error: "ارفع صورة أو ملف PDF الأول." }, 400);
 
-    let base64 = String(body.image);
+    let base64 = String(supplied);
     let mimeType = "image/jpeg";
     const dataUrl = base64.match(/^data:([^;]+);base64,(.*)$/s);
     if (dataUrl) {
@@ -81,8 +83,12 @@ Deno.serve(async (req) => {
       base64 = dataUrl[2];
     }
     base64 = base64.replace(/\s+/g, "");
-    if (base64.length < 100) return json({ error: "الصورة فاضية أو صغيرة جدًا." }, 400);
-    if (base64.length > MAX_BASE64) return json({ error: "الصورة كبيرة — أقصى حجم ٥ ميجا. صغّرها وجرّب تاني." }, 413);
+    const isPdf = /pdf/i.test(mimeType);
+    const limit = isPdf ? MAX_PDF_BASE64 : MAX_BASE64;
+    if (base64.length < 100) return json({ error: "الملف فاضي أو صغير جدًا." }, 400);
+    if (base64.length > limit) {
+      return json({ error: isPdf ? "ملف الـPDF كبير — أقصى حجم ١٠ ميجا. قسّمه لملفين وجرّب." : "الصورة كبيرة — أقصى حجم ٥ ميجا. صغّرها وجرّب تاني." }, 413);
+    }
 
     const apiKey = Deno.env.get("GEMINI_API_KEY");
     if (!apiKey) {
@@ -91,11 +97,11 @@ Deno.serve(async (req) => {
 
     const mode = String(body.mode ?? "text");
     const prompt = mode === "questions"
-      ? `أنت مساعد لمنصة تعليم إنجليزي عربية. اقرأ الصورة (صفحة كتاب/امتحان/ورقة أسئلة) واستخرج كل الأسئلة الموجودة فيها مع الإجابات.
+      ? `أنت مساعد لمنصة تعليم إنجليزي عربية. اقرأ الملف المرفق (صورة أو PDF لصفحة كتاب/امتحان/ورقة أسئلة) واستخرج كل الأسئلة الموجودة فيها مع الإجابات. لو الملف PDF فيه أكتر من صفحة اقرا كل الصفحات.
 أرجع JSON فقط — مصفوفة بهذا الشكل بدون أي كلام إضافي:
 [{"prompt":"نص السؤال بالإنجليزي كما هو","options":["A","B","C","D"],"answer":"نص الاختيار الصحيح حرفيًا","explanation":"شرح مختصر بالعربية"}]
-قواعد: لو السؤال مش اختيار من متعدد خلي options مصفوفة فاضية وanswer الإجابة الصحيحة. حافظ على النص الإنجليزي الأصلي بدون ترجمة. لو فيه إجابات مكتوبة بخط اليد استخدمها. لو الصورة مش واضحة أرجع [].`
-      : `استخرج كل النص المكتوب في الصورة حرفيًا كما هو (عربي وإنجليزي)، وحافظ على ترتيب الأسطر والقوائم والترقيم. لا تشرح ولا تضيف أي تعليق، أرجع النص فقط.`;
+قواعد: لو السؤال مش اختيار من متعدد خلي options مصفوفة فاضية وanswer الإجابة الصحيحة. حوّل الأسئلة الصح/خطأ لاختيارين (True/False). حافظ على النص الإنجليزي الأصلي بدون ترجمة. لو فيه إجابات مكتوبة بخط اليد استخدمها. لو الصورة مش واضحة أرجع [].`
+      : `استخرج كل النص المكتوب في الملف حرفيًا كما هو (عربي وإنجليزي)، وحافظ على ترتيب الأسطر والقوائم والترقيم. لا تشرح ولا تضيف أي تعليق، أرجع النص فقط.`;
 
     const model = Deno.env.get("GEMINI_OCR_MODEL") || Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
     const response = await fetch(
@@ -119,7 +125,7 @@ Deno.serve(async (req) => {
 
     if (!response.ok) {
       console.error("OCR provider failed", response.status);
-      return json({ error: "تعذر قراءة الصورة حاليًا — جرّب صورة أوضح أو بعدين.", providerStatus: response.status }, 502);
+      return json({ error: "تعذر قراءة الملف حاليًا — جرّب صورة أوضح أو بعدين.", providerStatus: response.status }, 502);
     }
 
     const payload = await response.json();
@@ -128,12 +134,12 @@ Deno.serve(async (req) => {
       .join("")
       .trim();
 
-    if (!raw) return json({ error: "مفيش نص واضح في الصورة — جرّب تصوير أقرب وبإضاءة أحسن." }, 422);
+    if (!raw) return json({ error: "مفيش نص واضح في الملف — جرّب تصوير أقرب وبإضاءة أحسن أو PDF أوضح." }, 422);
 
     if (mode === "questions") {
       const questions = parseQuestions(raw);
       if (!questions.length) {
-        return json({ error: "مقدرتش أطلع أسئلة منظمة من الصورة. جرّب صورة أوضح أو استخدم استخراج النص العادي.", raw: raw.slice(0, 1500) }, 422);
+        return json({ error: "مقدرتش أطلع أسئلة منظمة من الملف. جرّب صورة أوضح أو استخدم استخراج النص العادي.", raw: raw.slice(0, 1500) }, 422);
       }
       return json({ questions, mode });
     }
@@ -141,6 +147,6 @@ Deno.serve(async (req) => {
     return json({ text: raw, mode });
   } catch (error) {
     console.error("academy-ocr error", error);
-    return json({ error: "حصل خطأ غير متوقع أثناء قراءة الصورة." }, 500);
+    return json({ error: "حصل خطأ غير متوقع أثناء قراءة الملف." }, 500);
   }
 });
