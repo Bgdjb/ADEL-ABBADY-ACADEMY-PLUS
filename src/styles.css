@@ -7038,3 +7038,164 @@ button,input,select,textarea{font-family:inherit}
 .ws-card,.cc-panel,.ex-item,.me-item{transition:box-shadow .2s ease,border-color .2s ease}
 .ws-card:hover,.cc-panel:hover{box-shadow:0 18px 30px -28px rgba(11,49,64,.7)}
 @media(max-width:700px){.content{padding-inline:12px}.topbar{padding-inline:10px}}
+
+/* ═══════════════════════════════════════════════════════════════
+   باتش ٥٢ — نشر يدوي · أي رابط فيديو · PDF من التليفون · تفريغ الأسئلة
+   ═══════════════════════════════════════════════════════════════ */
+
+/* — مشغل أي رابط فيديو (Drive / فيميو / فيسبوك / Docs) — */
+.media-embed{display:grid;gap:8px;border-radius:16px;border:1px solid #dbe6f3;background:#0b1220;overflow:hidden}
+.media-embed-frame{position:relative;width:100%;padding-top:56.25%;background:#000}
+.media-embed-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.media-embed-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;background:#fff;font-size:11px;color:#4b6285}
+.media-embed-kind{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:#0f8b83}
+.media-embed-bar small{flex:1;min-width:150px;color:#6b7f99}
+.media-embed-bar a{font-weight:800;color:#0f8b83;text-decoration:none;white-space:nowrap}
+.media-embed-fallback{display:grid;justify-items:center;gap:8px;padding:22px 16px;border-radius:16px;border:1.5px dashed #c8dbee;background:#f7fbff;text-align:center;color:#31506f;font-size:12px}
+.media-embed-fallback b{font-size:13px;color:#0c3f57}
+.media-embed-fallback p{margin:0;color:#5c748f;max-width:520px;line-height:1.7}
+.media-embed-fallback a.primary{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+
+/* — تفريغ الأسئلة من صورة/PDF — */
+.intake{display:grid;gap:10px;padding:12px;border-radius:16px;border:1.5px solid #d6e6f6;background:linear-gradient(150deg,#f2fbff,#fbf7ff)}
+.intake.compact{padding:10px;border-radius:13px;background:#fbfdff}
+.intake-head{display:grid;gap:3px}
+.intake-head b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#0d4a63}
+.intake-head small{font-size:11px;color:#627c96;line-height:1.6}
+.intake-upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.intake-pick{position:relative;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;border:1.5px solid #0f8b83;background:#fff;color:#0b6a63;font-size:12px;font-weight:800;cursor:pointer;min-height:44px}
+.intake-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.intake-pick:hover{background:#0f8b8312}
+.intake-busy{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#4b6285}
+.intake-files{display:flex;gap:6px;flex-wrap:wrap}
+.intake-files span{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:#e8f5f4;color:#0b6a63;font-size:10.5px;font-weight:700}
+.intake-note{margin:0;padding:8px 11px;border-radius:10px;background:#fff6e6;color:#8a5b00;font-size:11.5px}
+.intake-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.intake-summary b{font-size:12px;color:#123c58}
+.intake-list{list-style:none;margin:0;padding:0;display:grid;gap:9px;counter-reset:intake}
+.intake-card{display:grid;gap:7px;padding:10px;border-radius:13px;border:1px solid #e2ecf7;background:#fff}
+.intake-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.intake-card-head b{font-size:11.5px;color:#0d4a63}
+.intake-remove{border:0;background:#fdeaea;color:#b42318;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;cursor:pointer}
+.intake-card label{display:grid;gap:4px;font-size:10.5px;font-weight:800;color:#4c6685}
+.intake-card textarea,.intake-card input,.intake-card select{padding:8px 10px;border-radius:10px;border:1.5px solid #dbe6f3;background:#fff;font-size:12px;color:#0b1e3a;font-family:inherit;resize:vertical}
+.intake-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
+.intake-options label.is-answer input{border-color:#0f8b83;background:#f0fbf9}
+.intake-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px}
+.intake-actions{display:flex;gap:8px;flex-wrap:wrap}
+.intake-actions .primary{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.spin{animation:adel-spin 1s linear infinite}
+@keyframes adel-spin{to{transform:rotate(360deg)}}
+
+/* — محرر الكورس: حالة النشر + معاينة الفيديو + رفع الملفات + الواجبات — */
+.cce-state{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:13px;border:1.5px dashed #e2b93b;background:#fffbe9}
+.cce-state.live{border-color:#0f8b83;background:#effaf8}
+.cce-state b{font-size:12px;color:#0d4a63}
+.cce-state small{flex:1;min-width:120px;font-size:10.5px;color:#6b7f99}
+.cce-state .ws-action,.cce-state button{min-height:36px}
+.cce-preview{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1.5px solid #dbe6f3;background:#fff}
+.cce-preview.ok{border-color:#9fd8d0;background:#f2fbfa}
+.cce-preview.bad{border-color:#f2b8b8;background:#fdf1f1}
+.cce-preview img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+.cce-preview-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#eef6ff;color:#2c6fb0;flex:none}
+.cce-preview b{font-size:11.5px;color:#0d4a63}
+.cce-preview small{display:block;font-size:10.5px;color:#627c96;line-height:1.6}
+.cce-pill{font-size:9.5px;padding:2px 8px;border-radius:99px;background:#eef4fb;color:#4b6285;font-style:normal;font-weight:800;white-space:nowrap}
+.cce-pill.youtube{background:#fdeaea;color:#b42318}
+.cce-pill.drive,.cce-pill.docs{background:#e9f6ec;color:#1d7a3a}
+.cce-pill.vimeo,.cce-pill.facebook{background:#eef0ff;color:#3b3f9b}
+.cce-pill.file,.cce-pill.storage{background:#e8f5f4;color:#0b6a63}
+.cce-pill.before{background:#fff4d6;color:#8a5b00}
+.cce-pill.closed{background:#fdeaea;color:#b42318}
+.cce-pill.open,.cce-pill.always{background:#e7f8ef;color:#1d7a3a}
+.cce-upload{display:grid;gap:5px}
+.cce-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:13px;border:1.8px dashed #0f8b8380;background:#f5fdfc;color:#0b6a63;font-size:12.5px;font-weight:800;cursor:pointer;min-height:52px;text-align:center}
+.cce-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cce-pick:hover{background:#e9f8f6}
+.cce-upload small{font-size:10.5px;color:#6b7f99;text-align:center}
+.cce-note{display:flex;align-items:flex-start;gap:6px;margin:0;padding:8px 11px;border-radius:10px;background:#eef7ff;color:#2b5578;font-size:11px;line-height:1.7}
+.cce-work{gap:10px}
+.cce-list li.cce-work-item{display:grid;gap:8px;padding:11px;background:#fff;border:1px solid #e2ecf7;border-radius:14px;align-items:stretch}
+.cce-work-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cce-work-head b{flex:1;min-width:120px;font-size:12.5px;color:#0d3b52}
+.cce-work-times{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:#5c748f}
+.cce-work-times span{flex:1;min-width:140px}
+.cce-work-actions{display:flex;gap:6px;flex-wrap:wrap}
+.cce-work-actions .ws-action,.cce-work-actions .mini{min-height:36px}
+.cce-window-edit{background:#f7fbff;border-radius:11px;padding:8px}
+.cce-window-edit label{font-size:10.5px}
+.cce-grant{display:grid;gap:7px;padding:11px;border-radius:14px;border:1px solid #d6e6f6;background:#f6fbff}
+.cce-grant b{display:flex;align-items:center;gap:6px;font-size:12px;color:#0d4a63}
+.cce-grant small{font-size:11px;color:#5c748f;line-height:1.7}
+.cce-grant select{flex:1;min-width:170px;padding:9px 11px;border-radius:11px;border:1.5px solid #dbe6f3;background:#fff;font-family:inherit;font-size:12px;min-height:42px}
+.cce-granted{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.cce-granted li{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid #e2ecf7;font-size:11.5px}
+.cce-granted li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cce-exam-head{display:grid;gap:2px;font-size:12px;color:#0d4a63}
+.cce-exam-head small{font-size:10.5px;color:#6b7f99}
+
+/* — واجهة الطالب: مواعيد الواجب + نتيجة الاختيار من متعدد — */
+.cc-window-times{margin:0;font-size:11px;padding:6px 10px;border-radius:9px;background:#f2f6fc;color:#3c5a86}
+.cc-window-times.before{background:#fff4d6;color:#8a5b00}
+.cc-window-times.closed{background:#fdeaea;color:#b42318}
+.cc-window-times.open{background:#e7f8ef;color:#1d7a3a}
+.cc-quiz-result{margin:0;padding:9px 12px;border-radius:11px;font-size:12px;font-weight:700}
+.cc-quiz-result.pass{background:#e7f8ef;color:#146c33}
+.cc-quiz-result.fail{background:#fff4d6;color:#8a5b00}
+.cc-quiz .cc-exam-q{border-color:#e2ecf7}
+
+/* — مودال «الكورس اتحفظ» — */
+.course-created{display:grid;gap:10px;max-width:520px}
+.course-created-note{margin:0;font-size:12px;line-height:1.8;color:#4b6285}
+.course-created-actions{display:flex;gap:8px;flex-wrap:wrap}
+.course-created-actions button{min-height:44px}
+
+/* — معمل الكورس: معاينة الفيديو + رفع PDF — */
+.cw-video-check{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;border:1.5px solid #dbe6f3;background:#fff;font-size:11px;color:#4b6285}
+.cw-video-check.ok{border-color:#9fd8d0;background:#f2fbfa}
+.cw-video-check.bad{border-color:#f2b8b8;background:#fdf1f1}
+.cw-video-check img{width:88px;height:50px;object-fit:cover;border-radius:8px;flex:none}
+.cw-video-check b{display:block;font-size:11.5px;color:#0d4a63}
+.cw-video-check small{font-size:10.5px;color:#627c96;line-height:1.6}
+.cw-uploaded{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.cw-uploaded li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#f7fbff;border:1px solid #e6eef8;font-size:11.5px}
+.cw-uploaded li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw-uploaded li button{border:0;background:#fdeaea;color:#b42318;border-radius:8px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer}
+.cw-links summary{cursor:pointer;font-size:11.5px;font-weight:800;color:#3c5a86;padding:4px 0}
+
+/* — موبايل — */
+@media (max-width: 720px){
+  .cce-work-times{font-size:10px}
+  .cce-work-actions .ws-action{flex:1;justify-content:center}
+  .cce-grant select{min-width:0;width:100%}
+  .intake-options{grid-template-columns:1fr 1fr}
+  .intake-row{grid-template-columns:1fr}
+  .media-embed-bar small{display:none}
+  .course-created-actions button{flex:1 1 100%}
+}
+
+/* — الوضع الليلي — */
+[data-theme="dark"] .cce,.dark .cce{background:#0e1a2a;border-color:#22405f}
+[data-theme="dark"] .cce.open,[data-theme="dark"] .cce-list li,[data-theme="dark"] .cce-preview,
+[data-theme="dark"] .cce-card,.dark .cce-list li,.dark .cce-preview{background:#132339;border-color:#25415f;color:#cfe3f5}
+[data-theme="dark"] .cce-preview.bad,.dark .cce-preview.bad{background:#3a1d1d;border-color:#7d3a3a}
+[data-theme="dark"] .cce-state,.dark .cce-state{background:#2b2413;border-color:#8a6c1e}
+[data-theme="dark"] .cce-state.live,.dark .cce-state.live{background:#0f2c2a;border-color:#1f7d72}
+[data-theme="dark"] .cce-grant,[data-theme="dark"] .cce-window-edit,.dark .cce-grant,.dark .cce-window-edit{background:#132339;border-color:#25415f}
+[data-theme="dark"] .intake,.dark .intake{background:#0f1f31;border-color:#26455f}
+[data-theme="dark"] .intake-card,.dark .intake-card{background:#132339;border-color:#25415f}
+[data-theme="dark"] .intake-card input,[data-theme="dark"] .intake-card textarea,[data-theme="dark"] .intake-card select,
+.dark .intake-card input,.dark .intake-card textarea,.dark .intake-card select{background:#0f1f31;border-color:#2a4763;color:#dbe8f5}
+[data-theme="dark"] .intake-pick,.dark .intake-pick{background:#132339;color:#7fd6cc}
+[data-theme="dark"] .media-embed-bar,.dark .media-embed-bar{background:#132339;color:#a9c4dc}
+[data-theme="dark"] .media-embed-fallback,.dark .media-embed-fallback{background:#0f1f31;border-color:#26455f;color:#a9c4dc}
+[data-theme="dark"] .cw-video-check,.dark .cw-video-check{background:#132339;border-color:#25415f;color:#a9c4dc}
+[data-theme="dark"] .cw-uploaded li,.dark .cw-uploaded li{background:#132339;border-color:#25415f;color:#cfe3f5}
+[data-theme="dark"] .cce-upload small,[data-theme="dark"] .cce-note,.dark .cce-note{background:#122b3f;color:#a9c4dc}
+
+/* — استوديو الواجب: مواعيد الواجب المفرّغ — */
+.hw-intake-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:10px;border-radius:13px;border:1px dashed #d6e6f6;background:#f9fcff}
+.hw-intake-times label{display:grid;gap:4px;font-size:11px;font-weight:800;color:#4c6685}
+.hw-intake-times input{padding:8px 10px;border-radius:10px;border:1.5px solid #dbe6f3;background:#fff;font-family:inherit;font-size:12px;min-height:40px}
+[data-theme="dark"] .hw-intake-times,.dark .hw-intake-times{background:#12233a;border-color:#26455f}
+[data-theme="dark"] .hw-intake-times input,.dark .hw-intake-times input{background:#0f1f31;border-color:#2a4763;color:#dbe8f5}

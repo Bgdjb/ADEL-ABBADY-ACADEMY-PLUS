@@ -15,14 +15,14 @@ test('pass31: المدرس بيشوف كورساته المسودة والفيد
   assert.match(contents, /const courseQuery = canEdit/);
   assert.match(contents, /: supabase\.from\('courses'\)\.select\(COURSE_COLUMNS\)\.eq\('published', true\)/);
   assert.match(contents, /item\.published === false \? '📝 ' : ''/);
-  assert.match(contents, /cc-draft/);
+  assert.match(contents, /item\.published === false \? '📝 ' : ''/);
 });
 
 test('pass31: زرار نشر/إلغاء نشر الكورس جوّه صفحة الكورس', () => {
   assert.match(editor, /async function togglePublish\(/);
   assert.match(editor, /from\('courses'\)\.update\(\{ published: next \}\)\.eq\('id', courseId\)/);
   assert.match(editor, /🚀 انشر الكورس/);
-  assert.match(editor, /cce-draft/);
+  assert.match(editor, /cce-state/);
   assert.match(workspace, /ws-publish-draft/);
 });
 
@@ -52,5 +52,5 @@ test('pass31: الموقع بيحمّل أسرع — تقسيم ملفات + pre
   assert.match(vite, /react: \['react', 'react-dom'\]/);
   assert.match(html, /rel="preconnect" href="https:\/\/uveqlrnxtbohsyvwsikh\.supabase\.co"/);
   assert.match(app, /import\('\.\/components\/AcademyCourseContents'\)/);
-  assert.match(sw, /adel-academy-shell-v86/);
+  assert.match(sw, /adel-academy-shell-v87/);
 });

@@ -53,8 +53,8 @@ test('pass44: المحاضرات بتتقفل من المعمل والطالب �
 });
 
 test('pass44: المرفقات والواجب والامتحان اختيارية مش إجبارية', () => {
-  assert.match(wizard, /٣ — الـPDF والمرفقات <span className="cw-optional">اختياري<\/span>/);
-  assert.match(wizard, /٤ — الواجب \+ نموذج الإجابة <span className="cw-optional">اختياري<\/span>/);
+  assert.match(wizard, /٣ — ملفات PDF <span className="cw-optional">اختياري<\/span>/);
+  assert.match(wizard, /٤ — الواجب <span className="cw-optional">اختياري<\/span>/);
   assert.match(wizard, /٥ — الامتحان \+ نموذج الإجابة <span className="cw-optional">اختياري<\/span>/);
   assert.match(wizard, /مش إجباري — الكورس بيتحفظ عادي من غير أي مرفق/);
 });

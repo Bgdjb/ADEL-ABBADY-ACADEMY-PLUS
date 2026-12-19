@@ -9,14 +9,15 @@ const workspace = readFileSync(new URL('../src/components/AcademyWorkspace.tsx',
 const contents = readFileSync(new URL('../src/components/AcademyCourseContents.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
-test('pass26: the teacher only types the course name — a course is published at once', () => {
+test('pass26/52: the teacher only types the course name — and decides himself when to publish', () => {
   assert.match(app, /smartCourseDefaults\(courseTitle\)/);
   assert.match(app, /craftCourseDescription\(\{title:courseTitle/);
-  assert.match(app, /price_egp:price,published:true/);
-  assert.ok(!app.includes('published:false,created_by:profile.id'));
+  assert.match(app, /price_egp:price,published:false/);
+  assert.match(app, /async function publishCreated\(\)/);
   assert.match(app, /✨ اكتب لي كل حاجة تلقائي/);
   assert.match(app, /smart-advanced/);
-  assert.match(app, /🚀 احفظ وانشر الكورس/);
+  assert.match(app, /💾 احفظ الكورس \(مسودة\)/);
+  assert.ok(!app.includes('setTab(\'studio\');setMessage'));
 });
 
 test('pass26: a pasted video lesson is published and self-filled', () => {

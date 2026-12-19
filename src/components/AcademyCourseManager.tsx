@@ -60,7 +60,7 @@ export default function AcademyCourseManager({ supabase, profileId, role, onMess
     }
     setLoading(true);
     let query = supabase.from('courses').select('id,title,description,grade_level,education_stage,school_year,subject,academic_term,price_egp,published').order('created_at', { ascending: false });
-    if (role !== 'admin' && profileId) query = query.eq('created_by', profileId);
+    // باتش ٥٢: المدرس = المدير — بيشوف ويدير كل كورسات الأكاديمية
     const { data, error } = await query;
     setLoading(false);
     if (error) {
