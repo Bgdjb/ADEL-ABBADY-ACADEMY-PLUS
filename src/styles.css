@@ -7672,3 +7672,37 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .app[data-theme="dark"] .snap-card b,.app[data-theme="dark"] .snap-progress b,.app[data-theme="dark"] .snap-week header{color:#e6fbf7}
 .app[data-theme="dark"] .snap-ring::after{background:#0d2029}
 @media (max-width:760px){.snap-row{grid-template-columns:1fr}}
+
+/* ===== باتش 65: تصحيح المقالي + مقالي كامل + طباعة النتائج ===== */
+.essay-review{display:grid;gap:10px}
+.essay-review-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.essay-review-head b{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#123c47}
+.essay-review-head small{display:block;color:#7b9a97;font-size:11px;font-weight:700;margin-top:3px;max-width:640px}
+.essay-review-count{background:#fff4e0;color:#a86b12;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:900}
+.essay-review-search{border:1px solid #dfe6f0;border-radius:11px;padding:9px 12px;font:inherit;font-size:12px}
+.essay-review-empty{margin:0;background:#f1faf5;color:#1a7f4b;border-radius:11px;padding:12px;font-size:12px;font-weight:700}
+.essay-review-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.essay-review-card{border:1px solid #e6eff4;background:#fff;border-radius:14px;padding:11px;display:grid;gap:9px}
+.essay-review-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.essay-review-top b{font-size:13px;color:#123c47}
+.essay-review-top small{display:block;font-size:10.5px;color:#8aa4b1;font-weight:700}
+.essay-chip{display:inline-flex;align-items:center;gap:5px;background:#eef4f7;color:#4a6578;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:900}
+.essay-chip.good{background:#e7f8ef;color:#1a7f4b}
+.essay-chip.weak{background:#fff1ec;color:#b4552a}
+.essay-review-answer{background:#f8fbfc;border:1px dashed #dbe9ef;border-radius:11px;padding:9px;max-height:180px;overflow:auto}
+.essay-review-answer p{margin:0 0 4px;font-size:11.5px;color:#3d5673;line-height:1.6}
+.essay-review-actions{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.essay-review-actions label{display:grid;gap:4px;font-size:10.5px;font-weight:800;color:#52627e}
+.essay-review-actions label.grow{flex:1;min-width:180px}
+.essay-review-actions input{border:1px solid #dfe6f0;border-radius:9px;padding:8px;font:inherit;font-size:12px;width:100%}
+.essay-review-actions label:first-child input{max-width:110px}
+.essay-review-actions .primary{display:inline-flex;align-items:center;gap:6px}
+.essay-review-actions .ws-action{display:inline-flex;align-items:center;gap:5px;font-size:11px}
+.ws-essay{display:grid;gap:6px}
+.ws-essay textarea{resize:vertical}
+.ws-essay-photo{display:inline-flex;align-items:center;gap:6px;justify-self:start;border:1px dashed #0f7d74;background:#f1faf8;color:#0b6b63;border-radius:10px;padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer}
+.ws-essay-photo input{display:none}
+.ma-history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.app[data-theme="dark"] .essay-review-card{background:#0d2029;border-color:#1d4d4a}
+.app[data-theme="dark"] .essay-review-answer{background:#10242c;border-color:#1d4d4a}
+.app[data-theme="dark"] .essay-review-answer p{color:#cfe6e2}

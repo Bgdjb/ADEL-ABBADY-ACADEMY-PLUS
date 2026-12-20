@@ -76,7 +76,7 @@ test('٥) الستايل والكاش', () => {
   assert.ok(styles.includes('.wg-option.right'));
   assert.ok(styles.includes('.hub-today'));
   assert.ok(styles.includes('.app[data-theme="dark"] .word-games'));
-  assert.ok(sw.includes('adel-academy-shell-v99'));
+  assert.ok(sw.includes('adel-academy-shell-v100'));
 });
 
 let failed = 0;
