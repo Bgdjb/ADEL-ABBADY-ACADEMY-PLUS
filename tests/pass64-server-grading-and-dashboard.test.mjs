@@ -60,7 +60,7 @@ test('٤) لوحة الطالب فيها أرقام وتقدم ونشاط أسب
 });
 
 test('٥) الكاش والملف المرجعي', () => {
-  assert.ok(sw.includes('adel-academy-shell-v102'));
+  assert.ok(sw.includes('adel-academy-shell-v103'));
   assert.ok(sql.includes('revoke all on function public.homework_questions'));
 });
 

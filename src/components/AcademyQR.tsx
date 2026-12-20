@@ -88,7 +88,7 @@ export default function AcademyQR({
               <>
                 <p>الرمز بيتولّد من رابط الأكاديمية الحالي — امسحه بكاميرا الموبايل وافتح المنصة.</p>
                 <div className="academy-qr-image">
-                  {qr ? <img src={qr} alt="رمز QR لفتح الأكاديمية" /> : <span className="academy-qr-loading">بنولّد الرمز…</span>}
+                  {qr ? <img src={qr} alt="رمز QR لفتح الأكاديمية" width={200} height={200} loading="lazy" decoding="async" /> : <span className="academy-qr-loading">بنولّد الرمز…</span>}
                 </div>
                 <strong>رابط الأكاديمية</strong>
                 <code>{academyUrl}</code>

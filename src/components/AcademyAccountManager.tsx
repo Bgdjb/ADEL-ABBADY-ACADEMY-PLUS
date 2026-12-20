@@ -174,7 +174,7 @@ export default function AcademyAccountManager({profile,supabase,onMessage,onErro
    <span className="eyebrow"><QrCode size={14}/> STUDENT QR LOGIN</span>
    <h3>{card.name||'طالب'}</h3>
    <p>امسح الكود بكاميرا الموبايل أو اكتبه في شاشة الدخول — الطالب يدخل على حسابه على طول من غير ما يحفظ كلمة مرور.</p>
-   <img className="qr-login-image" src={qrImage(card.code)} alt={'QR دخول '+card.name} width={220} height={220}/>
+   <img className="qr-login-image" src={qrImage(card.code)} alt={'QR دخول '+card.name} width={220} height={220} loading="lazy" decoding="async"/>
    <div className="qr-login-code" dir="ltr">{card.code}</div>
    <div className="qr-login-pin">الـPIN / كلمة المرور: <b dir="ltr">{card.pin}</b></div>
    <div className="qr-login-actions"><button type="button" className="ws-action" onClick={()=>void copyLink(card.code)}><Copy size={15}/> نسخ رابط الدخول</button><a className="ws-action" href={loginLink(card.code)} target="_blank" rel="noreferrer">جرّب الرابط</a><button type="button" className="ws-action" onClick={()=>window.print()}><QrCode size={15}/> طباعة</button></div>

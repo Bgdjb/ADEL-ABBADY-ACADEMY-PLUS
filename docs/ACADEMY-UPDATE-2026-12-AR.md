@@ -1614,3 +1614,23 @@ npm run build    # type-check + production build
 
 **الملفات:** `academy-qr-login/index.ts` · `AcademyQuickLogin.tsx` · `sw.js` · `tests/pass67-qr-expiry.test.mjs` (جديد) · `tests/identity-guard.test.mjs` (جديد) · `scripts/refresh-identity-baseline.mjs` (جديد) · `.github/workflows/rollback.yml` (جديد) · `docs/ROLLBACK-AR.md` · `docs/ACADEMY-AUDIT-AR.md`.
 **الكاش:** `v102` · **الاختبارات:** 420/420.
+
+---
+
+## Pass 68 — حماية أداء الموبايل + جرد ملفات حقيقي (ديسمبر ٢٠٢٦)
+
+**١) صور بتتحمّل عند الحاجة بدل بدري** ⚡
+- ٨ صور (مشغّل الوسائط · QR الدخول السريع · QR ربط ولي الأمر · كأس صفحة المكافآت · شعار الشهادات · QR حسابات المستر) بقى عليها `loading="lazy"` + `decoding="async"` + أبعاد صريحة.
+- الصور اللي فوق الشاشة (شعار الصفحة/السبراش/الهيرو) زي ما هي — **صفر تغيير في الشكل**.
+
+**٢) اختبار ميزانية أداء (٦ فحوصات)** 🧪
+- `tests/pass68-perf-budget.test.mjs`: يمنع أي ملف > ٣٠٠ KB في `public` · `public` > 8.5 MB · `styles.css` > 820 KB · صورة من غير lazy · قاموس يتحمّل كله مرة واحدة · نسخة كاش قديمة.
+
+**٣) جرد ملفات مولّد آليًا** 🗂️
+- `scripts/file-inventory.mjs` → `docs/FILE-INVENTORY-AR.md`: **525 ملف · 12.07 MB** · 109 مكوّن · 37 مكتبة · 83 اختبار · 84 migration · 7 دوال Edge.
+
+**٤) تقرير أداء الموبايل بالأرقام** 📱
+- `docs/PERF-PHONE-AR.md`: CSS 754.6 KB (136.6 gzip) · JS 589 KB (179.5 gzip) · أول تثبيت PWA ≈ 2.8 MB · القاموس حرف حرف · وخطة تحسينات محتاجة موافقة (تقسيم CSS، تشذيب، خطوط).
+
+**الملفات:** `scripts/file-inventory.mjs` (جديد) · `tests/pass68-perf-budget.test.mjs` (جديد) · `docs/FILE-INVENTORY-AR.md` (جديد) · `docs/PERF-PHONE-AR.md` (جديد) · ٧ مكوّنات (سمات lazy فقط) · `sw.js`.
+**الكاش:** `v103` · **الاختبارات:** 421/421.
