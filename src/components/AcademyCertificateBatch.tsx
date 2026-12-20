@@ -131,7 +131,7 @@ export default function AcademyCertificateBatch({ supabase }: { supabase: Supaba
         <div className="batch-certificates" aria-hidden="true">
           {chosen.map((student, index) => (
             <div className="batch-cert" key={student.id}>
-              <img src="./academy-icon.webp?v=3" alt="" />
+              <img src="./academy-icon.webp?v=3" alt="" width={64} height={64} loading="lazy" decoding="async" />
               <span className="cert-eyebrow">Academy ELABBADY</span>
               <h3>شهادة {kind}</h3>
               <p className="cert-name">{student.full_name}</p>

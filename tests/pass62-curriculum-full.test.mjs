@@ -57,7 +57,7 @@ test('٣) امتحان الترم كامل شغال من المنهج', () => {
 
 test('٤) الستايل والكاش', () => {
   assert.ok(styles.includes('.ex-term-exam'));
-  assert.ok(sw.includes('adel-academy-shell-v102'));
+  assert.ok(sw.includes('adel-academy-shell-v103'));
 });
 
 let failed = 0;

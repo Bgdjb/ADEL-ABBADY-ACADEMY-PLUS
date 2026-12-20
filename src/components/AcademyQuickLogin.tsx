@@ -289,7 +289,7 @@ export default function AcademyQuickLogin({
           </div>
           {issued && (
             <div className="quick-login-ticket">
-              <img src={issued.qr} alt="QR الدخول السريع" width={200} height={200} />
+              <img src={issued.qr} alt="QR الدخول السريع" width={200} height={200} loading="lazy" decoding="async" />
               <div className="quick-login-ticket-copy">
                 <b dir="ltr">{issued.code} · {issued.pin}</b>
                 <small>للحساب: {issued.email}</small>

@@ -56,7 +56,7 @@ export default function AcademyCertificateModal({ data, onClose }: { data: Certi
         <small>ACADEMY</small>
       </div>
 
-      <img className="cert-logo" src="./academy-icon.webp?v=3" alt="" />
+      <img className="cert-logo" src="./academy-icon.webp?v=3" alt="" width={64} height={64} decoding="async" />
       <span className="cert-eyebrow">Academy ELABBADY</span>
       <h3><Sparkles size={17} /> شهادة {data.kind}</h3>
       <p className="cert-name">{shown}</p>

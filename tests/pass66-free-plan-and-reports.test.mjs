@@ -78,7 +78,7 @@ test('٤) فحص الروابط شغال فعلاً', async () => {
 });
 
 test('٥) الكاش', () => {
-  assert.ok(sw.includes('adel-academy-shell-v102'));
+  assert.ok(sw.includes('adel-academy-shell-v103'));
 });
 
 let failed = 0;

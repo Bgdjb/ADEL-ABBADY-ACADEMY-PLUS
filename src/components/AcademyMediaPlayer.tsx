@@ -42,7 +42,7 @@ export default function AcademyMediaPlayer({title,mediaPath,lessonType,supabase,
  if(loading)return <div className="academy-media-state">جارٍ تجهيز الملف وتشغيله…</div>;
  if(error)return <div className="academy-media-state academy-media-error">{error}</div>;
  if(!src&&!youtubeId)return null;
- if(kind==='image')return <figure className="academy-media-image"><img src={src} alt={title}/><figcaption><ImageIcon size={15}/> {title}</figcaption></figure>;
+ if(kind==='image')return <figure className="academy-media-image"><img src={src} alt={title} loading="lazy" decoding="async"/><figcaption><ImageIcon size={15}/> {title}</figcaption></figure>;
  return <section className={'academy-media-player'+(isFullscreen?' is-fullscreen':'')} dir="rtl">
   <div className="academy-media-heading">{kind==='audio'?<Headphones size={17}/>:<Video size={17}/>}<b>{title}</b>{!youtubeId&&<span className="academy-quality-note">الجودة: {quality==='auto'?'تلقائي':quality}</span>}</div>
   {kind==='video'?<div className="academy-media-frame" onContextMenu={e=>e.preventDefault()}>
