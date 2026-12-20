@@ -186,3 +186,57 @@ export function gradeToAnswerText(grade: RunnerGrade): string {
   });
   return [head, ...body].join('\n');
 }
+
+/** نتيجة تصحيح السيرفر (submit_homework). */
+export type ServerResult = {
+  total: number;
+  correct: number;
+  percent: number;
+  score: number | null;
+  max_score?: number;
+  needs_teacher?: boolean;
+  rows?: { id: string; chosen?: string; model?: string; ratio?: number; ok?: boolean }[];
+};
+
+/**
+ * تحويل نتيجة السيرفر لعرض عربي كامل — عشان الطالب يشوف الصح والغلط
+ * من غير ما مفتاح الإجابة يتبعت للمتصفح قبل التسليم.
+ */
+export function serverToGrade(raw: unknown, questions: RunnerQuestion[]): RunnerGrade | null {
+  if (!raw) return null;
+  const data = (Array.isArray(raw) ? raw[0] : raw) as ServerResult | null;
+  if (!data || typeof data !== 'object') return null;
+  const rows = (data.rows || []).map((row) => {
+    const question = questions.find((item) => item.id === row.id);
+    const ratio = Number(row.ratio || 0);
+    const ok = Boolean(row.ok);
+    const model = String(row.model || '');
+    const verdict = ok
+      ? (question?.type === 'essay' ? essayVerdict(ratio) : '✅ صح')
+      : question?.type === 'essay'
+        ? essayVerdict(ratio)
+        : model ? `❌ الصح: ${model}` : '⚠️ سيبته فاضي';
+    return {
+      id: String(row.id),
+      prompt: question?.prompt || '',
+      type: question?.type || 'mcq',
+      chosen: String(row.chosen || ''),
+      correct: model,
+      ok,
+      partial: ratio,
+      explanation: question?.explanation || '',
+      verdict,
+    } as RunnerRow;
+  });
+  const total = Number(data.total || rows.length || 0);
+  const correct = Number(data.correct || rows.filter((row) => row.ok).length);
+  const percent = Number.isFinite(Number(data.percent)) ? Number(data.percent) : (total ? Math.round((correct / total) * 100) : 0);
+  return {
+    rows,
+    correct,
+    total,
+    percent,
+    needsTeacher: Boolean(data.needs_teacher),
+    summary: total ? `صح ${correct} من ${total} · ${percent}%` : 'مفيش أسئلة في الواجب ده',
+  };
+}

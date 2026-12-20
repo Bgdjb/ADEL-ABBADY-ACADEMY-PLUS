@@ -53,7 +53,7 @@ test('٤) الستايل والكاش', () => {
   assert.ok(styles.includes('.resource-filter.active'));
   assert.ok(styles.includes('.resource-file-card'));
   assert.ok(styles.includes('.resource-count'));
-  assert.ok(sw.includes('adel-academy-shell-v98'));
+  assert.ok(sw.includes('adel-academy-shell-v99'));
 });
 
 let failed = 0;

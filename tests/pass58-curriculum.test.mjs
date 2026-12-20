@@ -88,7 +88,7 @@ test('٦) الستايل والكاش', () => {
   assert.ok(styles.includes('.ex-curr-lesson') || styles.includes('.ex-curriculum-chip'));
   assert.ok(styles.includes('.study-curriculum-lessons'));
   assert.ok(styles.includes('.app[data-theme="dark"] .ex-curriculum'));
-  assert.ok(sw.includes('adel-academy-shell-v98'));
+  assert.ok(sw.includes('adel-academy-shell-v99'));
 });
 
 let failed = 0;

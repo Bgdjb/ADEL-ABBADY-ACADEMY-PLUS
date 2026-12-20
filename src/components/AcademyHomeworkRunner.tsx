@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Camera, CheckCircle2, ClipboardList, Loader2, RotateCcw, Send, Sparkles } from 'lucide-react';
 import {
-  gradeRunner, gradeToAnswerText, questionsFromRows,
+  gradeRunner, gradeToAnswerText, questionsFromRows, serverToGrade,
   type RunnerGrade, type RunnerQuestion,
 } from '../lib/homeworkRunner';
 
@@ -38,23 +38,20 @@ export default function AcademyHomeworkRunner({
   const load = useCallback(async () => {
     if (!supabase || !assignmentId) { setLoading(false); return; }
     setLoading(true);
-    const withKey = await supabase
-      .from('question_bank')
-      .select('id,prompt,options,answer_key,explanation,question_type')
-      .eq('assignment_id', assignmentId);
-    let rows: unknown = withKey.error ? [] : withKey.data;
-    if (withKey.error) {
-      // لو مفتاح الإجابة مش مسموح للطالب: بنجيب الأسئلة بس، والتصحيح يكون عند المستر.
+    // questions بتيجي من السيرفر من غير مفتاح الإجابة — التصحيح بيحصل هناك
+    const rpc = await supabase.rpc('homework_questions', { p_assignment: assignmentId });
+    let rows: unknown = rpc.error ? [] : rpc.data;
+    if (rpc.error || !Array.isArray(rows) || !rows.length) {
       const plain = await supabase
         .from('question_bank')
         .select('id,prompt,options,explanation,question_type')
         .eq('assignment_id', assignmentId);
-      rows = plain.error ? [] : plain.data;
+      if (!plain.error && Array.isArray(plain.data) && plain.data.length) rows = plain.data;
     }
     const list = questionsFromRows(rows);
     setQuestions(list);
     setLoading(false);
-    if (!list.length) setNote('الواجب ده لسه من غير أسئلة — اكتب إجابتك أو ارفع صورة تحت.');
+    if (!list.length) setNote('الواجب ده لسه من غير أسئلة — تقدر تسلّم إجابتك مكتوبة أو بصورة من تحت.');
   }, [supabase, assignmentId]);
 
   useEffect(() => { void load(); }, [load]);
@@ -98,27 +95,39 @@ export default function AcademyHomeworkRunner({
     if (!questions.length) { onError?.('مفيش أسئلة في الواجب ده.'); return; }
     const missing = questions.filter((question) => !String(answers[question.id] || '').trim());
     if (missing.length) { onError?.(`جاوب كل الأسئلة الأول — فاضل ${missing.length} سؤال.`); return; }
+    if (!supabase || !studentId) { onError?.('محتاج تسجيل دخول طالب عشان تسلّم.'); return; }
+
+    setBusy(true);
+    const rpc = await supabase.rpc('submit_homework', { p_assignment: assignmentId, p_answers: answers });
+    if (!rpc.error) {
+      const serverGrade = serverToGrade(rpc.data, questions);
+      const score = Number((Array.isArray(rpc.data) ? rpc.data[0] : rpc.data)?.score);
+      setGrade(serverGrade);
+      setBusy(false);
+      if (serverGrade) {
+        onMessage?.(Number.isFinite(score)
+          ? `✅ تصحيح فوري: ${serverGrade.summary} — الدرجة ${score} من ${maxScore}.`
+          : `📥 اتسلّم — ${serverGrade.summary}، والمستر بيراجع الأسئلة المقالية.`);
+      }
+      onDone?.();
+      return;
+    }
+
+    // لو دالة التصحيح مش منشورة على السيرفر: بنصحح في المتصفح ونسلّم درجتنا للمستر
     const result = gradeRunner(questions, answers);
     setGrade(result);
-    if (!supabase || !studentId) return;
-    setBusy(true);
-    const scale = Number(maxScore) || 100;
-    const score = result.needsTeacher ? null : Math.round((result.percent / 100) * scale);
     const inserted = await supabase.from('submissions').insert({
       assignment_id: assignmentId,
       student_id: studentId,
       answer_text: gradeToAnswerText(result),
       file_path: null,
-      score,
     });
     setBusy(false);
     if (inserted.error) {
       onError?.(`مقدرناش نحفظ التسليم: ${inserted.error.message}`);
       return;
     }
-    onMessage?.(score === null
-      ? '📥 اتسلّم واجبك — التصحيح التلقائي خلص، والمستر بيراجع الأسئلة المقالية.'
-      : `✅ تصحيح فوري: ${result.summary} — الدرجة ${score} من ${scale}.`);
+    onMessage?.(`📥 اتسلّم واجبك — التصحيح جاهز (${result.summary}) والمستر هيعتمده.`);
     onDone?.();
   }
 
