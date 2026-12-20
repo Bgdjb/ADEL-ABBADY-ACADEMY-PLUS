@@ -97,3 +97,34 @@ export async function loadBundledWords(letters: string[] = ['a', 'b', 'c', 'd', 
   }
   return rows;
 }
+
+/** كل حروف القاموس المتاحة للتحميل التدريجي (بدون تحميل الملف كله مرة واحدة). */
+export const BUNDLED_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
+/** بيحمّل كلمات حرف واحد (أو "other") — بيستفيد من الكاش، فمفيش طلب متكرر. */
+export async function loadBundledLetterWords(letter: string, perLetter = 200): Promise<DictWord[]> {
+  const key = String(letter || '').trim().charAt(0).toLowerCase();
+  const entries = await loadBucket(key >= 'a' && key <= 'z' ? key : 'other');
+  const rows: DictWord[] = [];
+  for (const entry of entries) {
+    if (rows.length >= perLetter) break;
+    if (!entry || !entry[0] || !entry[1]) continue;
+    rows.push(toWord(entry));
+  }
+  return rows;
+}
+
+/** بيحمّل كلمات الحروف المطلوبة ويدمجها من غير تكرار (المفتاح: الكلمة الإنجليزية). */
+export async function loadBundledWordsFromLetters(letters: string[], perLetter = 200): Promise<DictWord[]> {
+  const seen = new Set<string>();
+  const rows: DictWord[] = [];
+  for (const letter of letters) {
+    for (const word of await loadBundledLetterWords(letter, perLetter)) {
+      const key = word.en.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      rows.push(word);
+    }
+  }
+  return rows;
+}

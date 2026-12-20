@@ -7501,6 +7501,14 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .wg-source.active,.wg-level.active{background:#0f7d74;border-color:#0f7d74;color:#fff}
 .wg-source.active em{background:#ffffff33;color:#fff}
 .wg-levels small{font-size:10.5px;color:#7b9a97;font-weight:700;margin-inline-start:4px}
+.wg-letters{display:flex;gap:7px;flex-wrap:wrap;align-items:center;background:#f4faf9;border:1px dashed #cfe6e3;border-radius:13px;padding:8px 11px}
+.wg-letters-title{font-size:11.5px;font-weight:800;color:#2f5d59}
+.wg-letters-title b{color:#0f7d74}
+.wg-letters select{border:1px solid #cfe6e3;background:#fff;color:#2f5d59;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
+.wg-letters small{font-size:10.5px;color:#7b9a97;font-weight:700;flex:1 1 220px}
+.app[data-theme="dark"] .wg-letters{background:#0c2027;border-color:#1d4d4a}
+.app[data-theme="dark"] .wg-letters-title{color:#c8ece7}
+.app[data-theme="dark"] .wg-letters select{background:#10242c;border-color:#1d4d4a;color:#c8ece7}
 .wg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px}
 .wg-grid button{display:grid;gap:3px;justify-items:start;border:1px solid #dbe9e7;background:#fff;border-radius:15px;padding:13px;cursor:pointer;text-align:start;transition:.15s}
 .wg-grid button:hover{border-color:#0f7d74;transform:translateY(-2px);box-shadow:0 14px 28px -22px #0b2a3a}

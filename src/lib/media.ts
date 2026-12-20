@@ -151,6 +151,22 @@ export function parseMediaUrl(raw: string): MediaInfo {
     };
   }
 
+  // استضافة رخيصة/مجانية (Cloudflare R2 · Backblaze B2) — روابط عامة بتتفتح جوه المشغل
+  // حتى لو ملهاش امتداد (زي .../lessons/unit-1/video). ده بيخلي «الخطة المجانية» شغالة فعلاً.
+  const budgetHost = /(^|\.)r2\.dev$|cloudflarestorage\.com$|(^|\.)backblazeb2\.com$/i.test(host);
+  if (budgetHost) {
+    return {
+      kind: 'file',
+      url: value,
+      embedUrl: value,
+      id: null,
+      label: /backblazeb2\.com$/i.test(host) ? 'ملف على Backblaze B2' : 'ملف على Cloudflare R2',
+      poster: null,
+      inline: true,
+      hint: 'الملف مستضاف بره المنصة — لازم يكون عام (Public) عشان الطالب يشغّله من غير تسجيل دخول.',
+    };
+  }
+
   if (/\/embed\//.test(parsed.pathname) || /player\./.test(host)) {
     return { kind: 'embed', url: value, embedUrl: value, id: null, label: 'مشغل خارجي', poster: null, inline: true, hint: 'هيتعرض جوه المنصة.' };
   }
