@@ -24,5 +24,5 @@ test('pass38: صفحات المجموعات والمالية والشهادات 
   assert.match(app, /setTab\('finance'\)/);
   assert.match(app, /\['finance','الإدارة المالية والمدفوعات',Wallet\]/);
   assert.match(app, /AcademyOperations tab=\{tab\}/);
-  assert.match(sw, /adel-academy-shell-v98/);
+  assert.match(sw, /adel-academy-shell-v99/);
 });

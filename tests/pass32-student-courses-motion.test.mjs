@@ -46,5 +46,5 @@ test('pass32: حركة ورسومات وإيموجي في الكورسات', () 
 test('pass32: صفحة الكورس فيها رسومات متحركة والفيديو أول بلوك مميز', () => {
   assert.match(contents, /cc-hero-float/);
   assert.match(styles, /\.cc-panel-video\{/);
-  assert.match(sw, /adel-academy-shell-v98/);
+  assert.match(sw, /adel-academy-shell-v99/);
 });

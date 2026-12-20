@@ -102,7 +102,7 @@ test('٥) منطق التصحيح التلقائي شغال فعلاً', async (
 });
 
 test('٦) الكاش اتحدّث', () => {
-  assert.ok(sw.includes('adel-academy-shell-v98'));
+  assert.ok(sw.includes('adel-academy-shell-v99'));
 });
 
 let failed = 0;

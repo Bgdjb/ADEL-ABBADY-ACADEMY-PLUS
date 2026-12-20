@@ -52,5 +52,5 @@ test('pass31: الموقع بيحمّل أسرع — تقسيم ملفات + pre
   assert.match(vite, /react: \['react', 'react-dom'\]/);
   assert.match(html, /rel="preconnect" href="https:\/\/uveqlrnxtbohsyvwsikh\.supabase\.co"/);
   assert.match(app, /import\('\.\/components\/AcademyCourseContents'\)/);
-  assert.match(sw, /adel-academy-shell-v98/);
+  assert.match(sw, /adel-academy-shell-v99/);
 });

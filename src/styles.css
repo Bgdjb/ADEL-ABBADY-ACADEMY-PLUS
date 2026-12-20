@@ -7636,3 +7636,39 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .hw-key-upload{display:inline-flex;align-items:center;gap:7px;justify-self:start;border:1px dashed #0f7d74;color:#0b6b63;background:#f1faf8;border-radius:11px;padding:8px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
 .hw-key-upload input{display:none}
 .app[data-theme="dark"] .hw-key-upload{background:#10242c;border-color:#2ea89f;color:#a7c6c2}
+
+/* ===== باتش 64: لوحة الطالب + نوع التسليم ===== */
+.snap{display:grid;gap:12px;margin:14px 0}
+.snap-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.snap-card{border:1px solid #e6eff4;background:#fff;border-radius:16px;padding:13px;display:grid;gap:3px;cursor:pointer;transition:.15s}
+.snap-card:hover{transform:translateY(-2px);box-shadow:0 22px 34px -30px #0b2a3a;border-color:#cfe4ef}
+.snap-icon{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:#fff;margin-bottom:4px}
+.snap-icon.courses{background:#3f8cff}.snap-icon.done{background:#22b573}.snap-icon.saved{background:#8f6bff}
+.snap-card b{font-size:19px;color:#123c47}
+.snap-card small{font-size:12px;font-weight:800;color:#3d5673}
+.snap-card em{font-size:10.5px;font-style:normal;color:#8aa4b1;line-height:1.5}
+.snap-row{display:grid;grid-template-columns:320px 1fr;gap:10px}
+.snap-progress{display:flex;align-items:center;gap:12px;border:1px solid #e6eff4;background:#fff;border-radius:16px;padding:14px}
+.snap-progress b{font-size:13px;color:#123c47}
+.snap-progress small{font-size:10.5px;color:#8aa4b1;display:block;line-height:1.5}
+.snap-ring{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:conic-gradient(#0f9d8f var(--p), #e8f1f4 var(--p));position:relative}
+.snap-ring::after{content:'';position:absolute;inset:7px;background:#fff;border-radius:50%}
+.snap-ring span{position:relative;font-size:14px;font-weight:900;color:#0b6b63}
+.snap-week{border:1px solid #e6eff4;background:#fff;border-radius:16px;padding:12px;display:grid;gap:8px}
+.snap-week header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#123c47}
+.snap-week header small{display:inline-flex;align-items:center;gap:4px;color:#8aa4b1;font-weight:700}
+.snap-bars{display:flex;align-items:flex-end;gap:6px;height:86px}
+.snap-bars span{flex:1;background:#eef4f7;border-radius:7px;display:flex;align-items:flex-end;min-height:6px}
+.snap-bars span i{display:block;width:100%;height:100%;border-radius:7px;background:#c9d9e2}
+.snap-bars span.is-active i{background:linear-gradient(180deg,#22b573,#0f9d8f)}
+.snap-days{display:flex;gap:6px;font-size:9.5px;color:#9bb3bf;font-weight:700}
+.snap-days span{flex:1;text-align:center}
+.hw-kind{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.hw-kind button{border:1px solid #d9e7ef;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;font-weight:800;color:#3d5673;cursor:pointer}
+.hw-kind button.active{background:#123c47;border-color:#123c47;color:#fff}
+.hw-kind small{color:#8aa4b1;font-size:10.5px;font-weight:700}
+.app[data-theme="dark"] .snap-card,.app[data-theme="dark"] .snap-progress,.app[data-theme="dark"] .snap-week{background:#0d2029;border-color:#1d4d4a}
+.app[data-theme="dark"] .snap-card b,.app[data-theme="dark"] .snap-progress b,.app[data-theme="dark"] .snap-week header{color:#e6fbf7}
+.app[data-theme="dark"] .snap-ring::after{background:#0d2029}
+@media (max-width:760px){.snap-row{grid-template-columns:1fr}}

@@ -46,6 +46,7 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
   const [title, setTitle] = useState('واجب إضافي');
   const [answerKey, setAnswerKey] = useState('');
   const [keyBusy, setKeyBusy] = useState(false);
+  const [deliverable, setDeliverable] = useState<'homework' | 'exam'>('homework');
   const [questions, setQuestions] = useState<HwQuestion[]>([]);
   const [edits, setEdits] = useState<Record<number, { prompt?: string; answer?: string }>>({});
   const [busy, setBusy] = useState(false);
@@ -160,11 +161,13 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
         .from('assignments')
         .insert({
           course_id: courseId,
-          title: intakeTitle.trim() || 'واجب الكورس',
-          instructions: 'جاوب الأسئلة — التصحيح فوري على المنصة.',
+          title: intakeTitle.trim() || (deliverable === 'exam' ? 'امتحان الكورس' : 'واجب الكورس'),
+          instructions: deliverable === 'exam'
+            ? 'امتحان — اختار الإجابة الصح، والمقالي اكتبه أو ابعت صورته، والتصحيح فوري.'
+            : 'جاوب الأسئلة — التصحيح فوري على المنصة.',
           max_score: 100,
           published: true,
-          mode: 'mcq',
+          mode: deliverable === 'exam' ? 'exam' : 'mcq',
           opens_at: fromLocalInput(intakeOpens),
           closes_at: fromLocalInput(intakeCloses),
           created_by: profileId,
@@ -308,6 +311,11 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
           hint="الذكاء الاصطناعي بيقرا الفيديو ويطلّع منه أسئلة الواجب — راجعها قبل النشر."
           onConfirm={saveExtracted}
         />
+        <div className="hw-kind" role="group" aria-label="نوع التسليم">
+          <button type="button" className={deliverable === 'homework' ? 'active' : ''} onClick={() => setDeliverable('homework')}>📝 واجب</button>
+          <button type="button" className={deliverable === 'exam' ? 'active' : ''} onClick={() => setDeliverable('exam')}>🧪 امتحان</button>
+          <small>{deliverable === 'exam' ? 'هينزل للطلاب كامتحان بتصحيح فوري ودرجة.' : 'هينزل للطلاب كواجب بتصحيح فوري.'}</small>
+        </div>
         <div className="hw-intake-times">
           <label>عنوان الواجب اللي هينشر
             <input value={intakeTitle} onChange={(event) => setIntakeTitle(event.target.value)} placeholder="واجب الوحدة الأولى" />

@@ -1528,3 +1528,24 @@ npm run build    # type-check + production build
 
 **الملفات:** `src/lib/brand.ts` (جديد) · `src/lib/homeworkRunner.ts` (جديد) · `src/components/AcademyHomeworkRunner.tsx` (جديد) · `AcademyQuestionIntake.tsx` · `AcademyHomeworkStudio.tsx` · `AcademyExamStudio.tsx` · `AcademyWorkspace.tsx` · `AcademyCourseContents.tsx` · `index.html` · `manifest.webmanifest` · `styles.css` · `tests/pass63-app-name-and-homework.test.mjs`.
 **الكاش:** `v98` · **الاختبارات:** 415/415.
+
+## باتش 64 — التصحيح على السيرفر + لوحة الطالب + واجب/امتحان 🔒📊
+
+**١) تصحيح الواجب بقى على السيرفر (أمان + شغل مضمون) 🔐**
+- المشكلة: سياسة التسليم بتشترط `score IS NULL`، فلو الطالب كتب درجته بنفسه الطلب بيترفض. الحل:
+  - `public.homework_questions(assignment)` بترجّع الأسئلة **من غير مفتاح الإجابة** للطالب المسجّل في الكورس بس.
+  - `public.submit_homework(assignment, answers)` بتصحّح في الداتابيز (اختيار من متعدد + مقالي بتشابه الكلمات) وبتسجّل التسليم والدرجة مرة واحدة.
+  - الملف: `supabase/migrations/20261221120000_pass64_homework_autograde.sql` ( **اتطبّق فعليًا على المشروع** ✅ ).
+- النتيجة: الطالب مش بيشوف الإجابات قبل التسليم، والدرجة بتتحفظ صح، والمستر بيشوفها في التقارير.
+
+**٢) واجب ولا امتحان؟ 🧪**
+- في شاشة «واجب»: اختيار **📝 واجب / 🧪 امتحان** قبل النشر — وبيفرق في العنوان وشكل الكارت للطالب.
+- الامتحان بيفتح بنفس شاشة الأسئلة الذكية (اختيار من متعدد + مقالي كتابة أو صورة).
+
+**٣) لوحة الطالب زي الصور 📊**
+- ٣ كروت: **كورساتك الحالية · واجبات وامتحانات خلصتها · امتحانات اتسلّمت** (كلها أرقام حقيقية من حسابك).
+- **دايرة تقدم** محسوبة من تسليماتك ودرجاتك (مش تخمين).
+- **نشاطك التعليمي**: أعمدة لآخر ٧ أيام بعدد الحركات يوم بيوم.
+
+**الملفات:** `AcademyHomeworkRunner.tsx` · `src/lib/homeworkRunner.ts` · `AcademyStudentSnapshot.tsx` (جديد) · `AcademyHomeworkStudio.tsx` · `AcademyWorkspace.tsx` · `App.tsx` · `styles.css` · migration جديدة · `tests/pass64-server-grading-and-dashboard.test.mjs`.
+**الكاش:** `v99` · **الاختبارات:** 416/416.
