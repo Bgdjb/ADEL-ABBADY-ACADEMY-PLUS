@@ -34,7 +34,8 @@ test('pass28: the exam parser understands the pasted formats', () => {
 });
 
 test('pass28: a student can finally sit a course exam', () => {
-  assert.match(workspace, /if\(role==='student'\)\{const qq=await supabase\.from\('question_bank'\)\.select\('id,course_id,lesson_id,skill,question_type,prompt,options'\)/);
+  // باتش 63: ضفنا assignment_id عشان أسئلة الواجب توصل للطالب — لسه من غير answer_key
+  assert.match(workspace, /if\(role==='student'\)\{const qq=await supabase\.from\('question_bank'\)\.select\('id,course_id,lesson_id,assignment_id,skill,question_type,prompt,options'\)/);
   assert.ok(!workspace.includes("select('id,course_id,lesson_id,skill,question_type,prompt,options,answer_key,explanation,difficulty').in('course_id'"));
 });
 

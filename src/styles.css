@@ -7572,3 +7572,67 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .ex-term-exam:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .ex-term-exam:focus-visible{outline:2px solid #0f7d74;outline-offset:2px}
 .app[data-theme="dark"] .ex-term-exam{background:linear-gradient(120deg,#f0b429,#d4a017);color:#1b1300}
+
+/* ===== باتش 63: الواجب الذكي + تنظيم محتوى الكورس ===== */
+.ma-written{border:1px dashed #cfe0ea;border-radius:12px;padding:8px 10px;margin-top:8px;background:#f7fbfd}
+.ma-written>summary{cursor:pointer;font-size:12px;font-weight:800;color:#3d5673}
+.hw-runner{border:1px solid #dbe9ef;background:#fff;border-radius:16px;padding:12px;display:grid;gap:10px}
+.hw-runner-loading{display:flex;align-items:center;gap:8px;font-size:12px;color:#5d7d94}
+.hw-runner-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:#123c47}
+.hw-runner-head b{display:inline-flex;align-items:center;gap:6px}
+.hw-runner-head span{background:#0f7d741a;color:#0b6b63;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900}
+.hw-runner-note{margin:0;font-size:11.5px;color:#8a6d3b;background:#fff8e6;border-radius:10px;padding:7px 10px}
+.hw-runner-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.hw-question{border:1px solid #eef4f7;border-radius:13px;padding:10px;display:grid;gap:8px;background:#fcfdfe}
+.hw-question.is-ok{border-color:#bfe6cf;background:#f4fcf7}
+.hw-question.is-bad{border-color:#f2c9c9;background:#fff7f7}
+.hw-question-prompt{margin:0;font-size:12.5px;font-weight:800;color:#123c47;display:flex;gap:7px;align-items:flex-start}
+.hw-question-prompt em{background:#0f7d74;color:#fff;border-radius:8px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-style:normal;flex:none}
+.hw-options{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.hw-option{display:flex;align-items:center;gap:8px;border:1px solid #e2ecf2;background:#fff;border-radius:11px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;color:#31465c;cursor:pointer;text-align:start;transition:.15s}
+.hw-option:hover{border-color:#0f7d74}
+.hw-option.active{border-color:#0f7d74;background:#0f7d7414;color:#0b5f58}
+.hw-option.active em{background:#0f7d74;color:#fff}
+.hw-option em{width:20px;height:20px;border-radius:50%;background:#eef4f7;color:#4a6578;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;flex:none}
+.hw-essay{display:grid;gap:7px}
+.hw-essay textarea{width:100%;border:1px solid #dfe6f0;border-radius:11px;padding:9px;font:inherit;font-size:12px;resize:vertical}
+.hw-photo{display:inline-flex;align-items:center;gap:7px;justify-self:start;border:1px dashed #0f7d74;color:#0b6b63;background:#f1faf8;border-radius:11px;padding:7px 11px;font-size:11.5px;font-weight:800;cursor:pointer}
+.hw-photo input{display:none}
+.hw-verdict{margin:0;font-size:11.5px;font-weight:800;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.hw-verdict.ok{color:#1a7f4b}
+.hw-verdict.bad{color:#a63b3b}
+.hw-verdict small{font-weight:600;color:#6b8f8b}
+.hw-result{display:grid;gap:5px;border-radius:12px;padding:10px;font-size:12px}
+.hw-result.good{background:#eefaf2;border:1px solid #bfe6cf;color:#1a7f4b}
+.hw-result.weak{background:#fff6f0;border:1px solid #f3d7c2;color:#a05a1c}
+.hw-result .ws-action{justify-self:start;display:inline-flex;align-items:center;gap:5px;font-size:11px}
+.hw-submit{display:inline-flex;align-items:center;gap:7px;justify-content:center}
+
+.cc-video-list li{display:flex;align-items:center;gap:8px}
+.ccv-index{width:22px;height:22px;border-radius:50%;background:#eaf3f6;color:#4a6578;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ccv-icon{font-size:13px;flex:none}
+.cc-video-list .ccv-main{flex:1;display:grid;gap:2px;background:none;border:0;text-align:start;font-family:inherit;cursor:pointer;padding:0}
+.ccv-main b{font-size:12.5px;color:#123c47}
+.ccv-main small{font-size:10.5px;color:#7b9a97;font-weight:700}
+.ccv-action{font-style:normal;background:#1ca5a0;color:#fff;border-radius:9px;padding:6px 12px;font-size:11px;font-weight:900;flex:none}
+.ccv-lock{background:#ff5c6c;color:#fff;border-radius:9px;padding:6px 10px;font-size:10.5px;font-weight:900;flex:none;max-width:46%}
+.cc-video-list li.is-locked{background:#eef1f3;border-radius:12px}
+.cc-video-list li.is-locked .ccv-main b{color:#7c8b95}
+.intake-kind{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.intake-kind button{border:1px solid #d9e7ef;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:800;color:#3d5673;cursor:pointer}
+.intake-kind button.active{background:#0f7d74;border-color:#0f7d74;color:#fff}
+.app[data-theme="dark"] .hw-runner,.app[data-theme="dark"] .hw-question{background:#0d2029;border-color:#1d4d4a}
+.app[data-theme="dark"] .hw-option{background:#10242c;border-color:#1d4d4a;color:#cfe6e2}
+.app[data-theme="dark"] .hw-option.active{background:#123c3a;border-color:#2ea89f}
+.app[data-theme="dark"] .ccv-main b{color:#e6fbf7}
+.app[data-theme="dark"] .ma-written{background:#0d2029;border-color:#1d4d4a}
+@media (max-width:640px){
+  .hw-options{grid-template-columns:1fr}
+  .ccv-lock{max-width:100%;font-size:10px}
+  .cc-video-list li{flex-wrap:wrap}
+}
+
+/* نموذج الإجابة بالرفع */
+.hw-key-upload{display:inline-flex;align-items:center;gap:7px;justify-self:start;border:1px dashed #0f7d74;color:#0b6b63;background:#f1faf8;border-radius:11px;padding:8px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+.hw-key-upload input{display:none}
+.app[data-theme="dark"] .hw-key-upload{background:#10242c;border-color:#2ea89f;color:#a7c6c2}

@@ -127,7 +127,12 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
   /** باتش 52: تفريغ صورة/PDF → مراجعة → تأكيد → أسئلة اختيار من متعدد جاهزة */
   async function saveExtracted(rows: ExtractedQuestion[]): Promise<boolean> {
     if (!supabase) { onError?.('مفيش اتصال بالسيرفر دلوقتي.'); return false; }
-    const payload = rows.map((row) => ({
+    // الامتحان في البنك اختيار من متعدد — المقالي بيتبعت من شاشة «واجب»
+    const essayRows = rows.filter((row) => row.kind === 'essay');
+    const mcqRows = rows.filter((row) => row.kind !== 'essay');
+    if (essayRows.length) onMessage?.(`ℹ️ ${essayRows.length} سؤال مقالي مش هينزل في بنك الامتحانات — سيبه في «واجب» عشان الطالب يكتب أو يبعت صورة.`);
+    if (!mcqRows.length) { onError?.('الأسئلة كلها مقالية — انزلها من شاشة «واجب».'); return false; }
+    const payload = mcqRows.map((row) => ({
       prompt: row.prompt,
       options: row.options,
       answer_index: Math.max(0, row.options.indexOf(row.answer)),

@@ -86,7 +86,7 @@ test('٦) الستايل والكاش', () => {
   assert.ok(styles.includes('.ls-card'));
   assert.ok(styles.includes('.ex-curr-terms'));
   assert.ok(styles.includes('@media print'));
-  assert.ok(sw.includes('adel-academy-shell-v97'));
+  assert.ok(sw.includes('adel-academy-shell-v98'));
 });
 
 let failed = 0;
