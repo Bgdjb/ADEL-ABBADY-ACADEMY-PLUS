@@ -8,7 +8,7 @@ type Student = { id: string; full_name: string | null; email: string | null; gra
 /**
  * 🔑 الدخول السريع بالـQR — المدرس بيعمل كود مرتبط بحساب طالب،
  * والطالب بيمسح الـQR بكاميرا المنصة (أو يكتب الكود والـPIN) فيدخل على طول.
- * الكود بيشتغل مرة واحدة وبينتهي بعد ١٥ دقيقة.
+ * الكود بيشتغل مرة واحدة وبينتهي بعد ٥ دقايق (من غير أي تغيير لباسورد الحساب).
  */
 export default function AcademyQuickLogin({
   supabase,
@@ -30,7 +30,8 @@ export default function AcademyQuickLogin({
   const [pin, setPin] = useState('');
   const [students, setStudents] = useState<Student[]>([]);
   const [targetId, setTargetId] = useState('');
-  const [issued, setIssued] = useState<{ token: string; code: string; pin: string; email: string; qr: string } | null>(null);
+  const [issued, setIssued] = useState<{ token: string; code: string; pin: string; email: string; qr: string; issuedAt: number } | null>(null);
+  const [left, setLeft] = useState(0);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -196,14 +197,23 @@ export default function AcademyQuickLogin({
       }
       const QR = await import('qrcode');
       const qr = await QR.toDataURL(String(data.token), { width: 460, margin: 1, color: { dark: '#0b1e3a', light: '#ffffff' } });
-      setIssued({ token: String(data.token), code: String(data.code), pin: String(data.pin), email: String(data.email), qr });
-      onMessage?.('تم إنشاء كود دخول سريع (مرة واحدة · ١٥ دقيقة)');
+      setIssued({ token: String(data.token), code: String(data.code), pin: String(data.pin), email: String(data.email), qr, issuedAt: Date.now() });
+      onMessage?.('تم إنشاء كود دخول سريع (مرة واحدة · ٥ دقايق)');
     } catch (failure) {
       setNote(failure instanceof Error ? failure.message : 'تعذر إنشاء الكود.');
     } finally {
       setBusy(false);
     }
   }
+
+  // عدّاد ٥ دقايق: بيوضّح للطالب/المستر إن الكود هيقفل لوحده
+  useEffect(() => {
+    if (!issued) { setLeft(0); return; }
+    const tick = () => setLeft(Math.max(0, Math.ceil((issued.issuedAt + 5 * 60_000 - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [issued]);
 
   return (
     <div className="quick-login" dir="rtl">
@@ -256,7 +266,7 @@ export default function AcademyQuickLogin({
 
       {tab === 'issue' && isStaff && (
         <div className="quick-login-panel">
-          <p className="quick-login-hint"><ShieldCheck size={14} /> اختار الطالب → هيطلع لك QR + كود: صالح لمرة واحدة ولمدة ١٥ دقيقة.</p>
+          <p className="quick-login-hint"><ShieldCheck size={14} /> اختار الطالب → هيطلع لك QR + كود: صالح لمرة واحدة ولمدة ٥ دقايق — ومن غير ما يغيّر باسورد الحساب.</p>
           <div className="quick-login-fields">
             <label>
               الطالب
@@ -283,7 +293,7 @@ export default function AcademyQuickLogin({
               <div className="quick-login-ticket-copy">
                 <b dir="ltr">{issued.code} · {issued.pin}</b>
                 <small>للحساب: {issued.email}</small>
-                <small>مرة واحدة · ١٥ دقيقة — بعد كده اطلب كود جديد.</small>
+                <small>{left > 0 ? `مرة واحدة · فاضل ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} ويقفل لوحده` : 'الكود قفل — اطلب كود جديد'} · ومن غير أي تغيير لباسورد الحساب</small>
                 <code dir="ltr">{issued.token}</code>
               </div>
             </div>

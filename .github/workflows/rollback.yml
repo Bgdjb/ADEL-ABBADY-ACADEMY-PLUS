@@ -1,0 +1,73 @@
+name: Rollback to a verified point
+
+# زر رجوع آمن: بيرجّع محتوى الموقع لحالة commit معيّن (أو tag) في كوميت جديد،
+# من غير ما يمسح التاريخ — فتقدر ترجع تاني لأي نقطة بعد كده.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'الـcommit أو الـtag اللي عايز ترجع له (مثال: pass66-verified أو 198a74c)'
+        required: true
+        type: string
+      confirm:
+        description: 'اكتب ROLLBACK للتأكيد'
+        required: true
+        type: string
+      reason:
+        description: 'سبب الرجوع (يظهر في رسالة الكوميت)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: academy-pages
+  cancel-in-progress: true
+
+jobs:
+  rollback:
+    if: inputs.confirm == 'ROLLBACK'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: تأكيد إن النقطة موجودة
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify "${{ inputs.target }}^{commit}" >/dev/null 2>&1; then
+            echo "::error::النقطة ${{ inputs.target }} مش موجودة في الريبو."
+            exit 1
+          fi
+          git rev-parse --short "${{ inputs.target }}^{commit}"
+      - name: رجوع الملفات لحالة النقطة المطلوبة
+        run: |
+          set -euo pipefail
+          TARGET="${{ inputs.target }}"
+          git checkout "$TARGET" -- .
+          # نشيل أي ملف اتضاف بعد النقطة (عشان الرجوع يبقى كامل مش نصّه)
+          git ls-files | while read -r file; do
+            if ! git cat-file -e "$TARGET:$file" 2>/dev/null; then
+              git rm -q --ignore-unmatch "$file" || true
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "::notice::مفيش فرق — إنت أصلاً على نفس الحالة."
+            exit 0
+          fi
+          git -c user.name="academy-rollback" -c user.email="rollback@users.noreply.github.com" \
+            commit -m "rollback: رجوع لحالة $TARGET${REASON:+ — }${{ inputs.reason }}"
+          git push origin HEAD:main
+      - name: ملخص
+        run: echo "✅ اترجع لحالة ${{ inputs.target }} — والموقع هيتنشر تلقائيًا على GitHub Pages."
+
+  guard:
+    if: inputs.confirm != 'ROLLBACK'
+    runs-on: ubuntu-latest
+    steps:
+      - name: رفض التشغيل بدون تأكيد
+        run: |
+          echo "::error::لازم تكتب ROLLBACK في خانة التأكيد عشان العملية تتنفذ."
+          exit 1

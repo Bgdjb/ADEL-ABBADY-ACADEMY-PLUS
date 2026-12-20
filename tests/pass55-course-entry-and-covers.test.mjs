@@ -127,7 +127,7 @@ test('٥) استوديو الأغلفة يولّد لكل الكورسات', () 
 });
 
 test('٦) الكاش والستايل', () => {
-  assert.ok(sw.includes('adel-academy-shell-v101'));
+  assert.ok(sw.includes('adel-academy-shell-v102'));
   for (const className of ['.cc-hero-progress', '.cc-continue', '.cc-hero-actions', '.cc-hero-bar']) {
     assert.ok(css.includes(className), className);
   }

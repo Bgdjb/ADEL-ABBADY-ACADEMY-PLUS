@@ -1585,3 +1585,32 @@ npm run build    # type-check + production build
 
 **الملفات:** `AcademyFreePlan.tsx` (جديد) · `scripts/weekly-reports.mjs` (جديد) · `.github/workflows/weekly-parent-reports.yml` (جديد) · `docs/FREE-PLAN-2026-AR.md` (جديد) · `App.tsx` · `AcademyWorkspace.tsx` · `styles.css` · migration جديدة · `tests/pass66-free-plan-and-reports.test.mjs`.
 **الكاش:** `v101` · **الاختبارات:** 418/418.
+
+---
+
+## Pass 67 — QR login ٥ دقايق + حارس هوية + زر رجوع (ديسمبر ٢٠٢٦)
+
+**١) الدخول السريع بالـQR — ٥ دقايق ومن غير تغيير باسورد** 🔐
+- `supabase/functions/academy-qr-login/index.ts`: `TTL_MINUTES` من ١٥ → **٥**، والرسالة بقت «الكود انتهت مدته (٥ دقايق)».
+- الدخول بيتم بـ**magic link** فقط (`generateLink({type:'magiclink'})` → `verifyOtp`) — **مفيش أي قراءة أو كتابة لكلمة السر**، ومفيش `updateUserById` ولا `resetPassword`.
+- الكود **مرة واحدة**: بيتقفل بعد أول مسح (`active:false` + `uses++` + `last_used_at`)، وأي كود جديد بيلغي القديم.
+- `AcademyQuickLogin.tsx`: عدّاد تنازلي (`3:20` … `0:00`) + عبارة صريحة «من غير أي تغيير لباسورد الحساب».
+- ✅ الدالة اتنشرت على Supabase (version 4).
+
+**٢) حارس الهوية البصرية** 🛡️
+- `tests/fixtures/identity-baseline.json`: بصمة SHA-256 لـ **٨٠ أصل بصري**.
+- `tests/identity-guard.test.mjs`: ٦ اختبارات بتمنع تغيير/حذف أي صورة أو شعار أو كسر أي مرجع براند.
+- `scripts/refresh-identity-baseline.mjs`: تحديث البصمة **بموافقة صريحة فقط** (`--approved`).
+
+**٣) زر الرجوع** 🔙
+- `.github/workflows/rollback.yml`: من GitHub → Actions → اكتب اسم النقطة + `ROLLBACK` → الموقع يرجع لحالته السابقة في كوميت جديد (بدون مسح تاريخ ولا داتا).
+- الدليل: `docs/ROLLBACK-AR.md`.
+
+**٤) أصول رجعت من الريبو القديم** 🖼️
+- ٨ أصول: `academy-brand.png/svg` · `academy-icon.png` · `academy-social.svg` · `academy-trophy-hero.svg` · `apple-touch-icon.png` · `favicon-32.png` · `heroes/superman-hero.svg`.
+- ٥ مكوّنات رجعت بملفاتها **بدون ربط بالتنقّل**: `AcademyCommunityHub` · `AcademyHeroHall` · `UnifiedAppSuite` · `AcademyComicGallery` · `AcademyComicTrailer` (التشغيل محتاج موافقتك).
+
+**٥) تقرير الفحص الكامل:** `docs/ACADEMY-AUDIT-AR.md` (جرد الملفات · مقارنة الريبوهين · Supabase · AI · FUNNY · القاموس 87,423 كلمة).
+
+**الملفات:** `academy-qr-login/index.ts` · `AcademyQuickLogin.tsx` · `sw.js` · `tests/pass67-qr-expiry.test.mjs` (جديد) · `tests/identity-guard.test.mjs` (جديد) · `scripts/refresh-identity-baseline.mjs` (جديد) · `.github/workflows/rollback.yml` (جديد) · `docs/ROLLBACK-AR.md` · `docs/ACADEMY-AUDIT-AR.md`.
+**الكاش:** `v102` · **الاختبارات:** 420/420.

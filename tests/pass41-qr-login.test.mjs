@@ -26,8 +26,9 @@ test('pass41: الدالة بتحمي الإنشاء للمدرس/المدير �
   assert.match(fn, /generateLink\(\{ type: "magiclink", email \}\)/);
 });
 
-test('pass41: الكود بيستخدم مرة واحدة وبيخلص بعد ١٥ دقيقة وبيتلغي القديم', () => {
-  assert.match(fn, /const TTL_MINUTES = 15/);
+test('pass41: الكود بيستخدم مرة واحدة وبيخلص بعد ٥ دقايق (اتعدّلت في pass67) وبيتلغي القديم', () => {
+  // المدة النهائية ٥ دقايق حسب طلب صاحب الأكاديمية — التفاصيل في tests/pass67-qr-expiry.test.mjs
+  assert.match(fn, /const TTL_MINUTES = 5/);
   assert.match(fn, /active: false/);
   assert.match(fn, /last_used_at/);
   assert.match(fn, /uses: Number\(row\.uses \?\? 0\) \+ 1/);

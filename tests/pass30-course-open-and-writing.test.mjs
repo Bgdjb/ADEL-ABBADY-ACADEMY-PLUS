@@ -63,5 +63,5 @@ test('pass30: مساعد الكتابة بيولّد برومبت ووصف غن�
 });
 
 test('pass30: نسخة الكاش اتحدّثت', () => {
-  assert.match(sw, /adel-academy-shell-v101/);
+  assert.match(sw, /adel-academy-shell-v102/);
 });
