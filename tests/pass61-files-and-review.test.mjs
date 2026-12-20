@@ -14,6 +14,7 @@ const workspace = await read('src/components/AcademyWorkspace.tsx');
 const styles = await read('src/styles.css');
 const app = await read('src/App.tsx');
 const sw = await read('public/sw.js');
+const workspaceSource = await read('src/components/AcademyWorkspace.tsx');
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -41,9 +42,11 @@ test('٣) مراجعة: كل قسم في القائمة بيودّي على حا
   const navBlock = app.slice(app.indexOf('const nav=['), app.indexOf('];for(let i=nav.length-1'));
   for (const match of navBlock.matchAll(/\['([a-z0-9-]+)','/g)) navIds.add(match[1]);
   assert.ok(navIds.size > 30, `عدد الأقسام ${navIds.size}`);
+  // القسم ممكن يكون معالج جوه AcademyWorkspace (زي essay-review) — فبندوّر في الملفين
   const missing = [...navIds].filter((id) => {
     const quoted = `'${id}'`;
-    return app.split(quoted).length - 1 < 2;
+    const total = (app.split(quoted).length - 1) + (workspaceSource.split(quoted).length - 1);
+    return total < 2;
   });
   assert.deepEqual(missing, [], `أقسام مش موصولة: ${missing.join(', ')}`);
 });
@@ -53,7 +56,7 @@ test('٤) الستايل والكاش', () => {
   assert.ok(styles.includes('.resource-filter.active'));
   assert.ok(styles.includes('.resource-file-card'));
   assert.ok(styles.includes('.resource-count'));
-  assert.ok(sw.includes('adel-academy-shell-v99'));
+  assert.ok(sw.includes('adel-academy-shell-v100'));
 });
 
 let failed = 0;
