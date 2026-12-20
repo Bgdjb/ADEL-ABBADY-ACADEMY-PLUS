@@ -89,7 +89,7 @@ test('٥) زرار البحث والمساعد الذكي بيتسحبو', () =>
 });
 
 test('٦) الكاش', () => {
-  assert.ok(sw.includes('adel-academy-shell-v101'));
+  assert.ok(sw.includes('adel-academy-shell-v102'));
   assert.ok(css.includes('.cc-panel-head.is-open em'));
 });
 

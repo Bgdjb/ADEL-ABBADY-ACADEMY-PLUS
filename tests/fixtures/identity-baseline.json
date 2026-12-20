@@ -1,0 +1,326 @@
+{
+ "generatedAt": "2026-12-20",
+ "note": "بصمة أصول هوية الأكاديمية — لو أي صورة اتغيرت أو اتحذفت الاختبار هيفشل",
+ "assets": {
+  "public/academy-brand.png": {
+   "sha256": "75771392551866cd24d9d4cb45e6123b8a28a511ad6785709590a3372d139b4a",
+   "bytes": 234205
+  },
+  "public/academy-brand.svg": {
+   "sha256": "a1707c6990b1b0c1f0dd55df35b0c847fcb89a258ee56b6a5557d2563aa4410e",
+   "bytes": 64836
+  },
+  "public/academy-icon-180.png": {
+   "sha256": "57f76e7d4bf6f1097849369af793d98f14a1bbbb61089855ac92ac907475a3da",
+   "bytes": 32297
+  },
+  "public/academy-icon-192.png": {
+   "sha256": "c472f7291e848d3a148ca6b6d64f3c09dd76a007276be13c1549c53934795d92",
+   "bytes": 35645
+  },
+  "public/academy-icon-512.png": {
+   "sha256": "2eed5767f9e8cbc8b9fb31d1b0146ae5cf4d684ffccbcde7097ff7a0696cc691",
+   "bytes": 177749
+  },
+  "public/academy-icon-maskable-512.png": {
+   "sha256": "bcc9d49939e09cf1c6dd4c5938806c357747ab98af1fdb79b8f3140ec472af37",
+   "bytes": 137027
+  },
+  "public/academy-icon.png": {
+   "sha256": "23fcc26ea801b8163dc5d0d5757a117fb77c8613f6a2f613ebf7f431740fb412",
+   "bytes": 130132
+  },
+  "public/academy-icon.svg": {
+   "sha256": "9950937303f66fe5a412a7cc4e2273791ef88bd9e29b999d476bf59e55a520aa",
+   "bytes": 2133
+  },
+  "public/academy-icon.webp": {
+   "sha256": "fa8cf180b9811413cfa22bdb4c35bd0a7faa20c8b2c602068d16a4e4e0c71831",
+   "bytes": 28426
+  },
+  "public/academy-social.png": {
+   "sha256": "3e2798b3ef54db0a65ae4d9c43cee9e1cbb78709df98879f564617c0c117549b",
+   "bytes": 253444
+  },
+  "public/academy-social.svg": {
+   "sha256": "42d66a9777968c09c217535b928068ae653b6c3e68b6550259ae98c62c6c40fb",
+   "bytes": 1609
+  },
+  "public/academy-splash.svg": {
+   "sha256": "e0eb903e597b40e7c00eb48c94c717e6f67a5725df595d454995c0ecd8b3f108",
+   "bytes": 1943
+  },
+  "public/academy-trophy-hero.svg": {
+   "sha256": "44dc844181759afae6bbe1c55f45294319a2ff7fcdbf8a9b265be0697fd84fe1",
+   "bytes": 2076
+  },
+  "public/apple-touch-icon.png": {
+   "sha256": "e6d2b9256f1ab125dd02ac505fe8a9038f8beedc1e54659c4ac985e836e9505b",
+   "bytes": 21008
+  },
+  "public/comic/exam-arena.svg": {
+   "sha256": "b5a4653883393e116bd327efdce1cda1258280c278526ec7c7893687eb5683ff",
+   "bytes": 585
+  },
+  "public/comic/grammar-lab.svg": {
+   "sha256": "cfbc8e0dd1333d087dd7aea48db203f084a5696f8bfdfc37764d60883602465a",
+   "bytes": 792
+  },
+  "public/comic/hero-teacher.svg": {
+   "sha256": "3b035bf11b7c5c3ffa061a0df9ac19111aa36345f51725769c2d24d8d0fc568b",
+   "bytes": 1720
+  },
+  "public/comic/listening-zone.svg": {
+   "sha256": "0b33717d04f95b3bf513df9d5ec220af5f7c457f04e5a45ee1eb68cf4b870419",
+   "bytes": 733
+  },
+  "public/comic/word-power.svg": {
+   "sha256": "877011181eae5583b1c18992b475d1f7a120576ac8ec5209e1a04fbcb33ae310",
+   "bytes": 972
+  },
+  "public/covers/exam.svg": {
+   "sha256": "403742dc06b999d127177ea3e50623d69c15898440b5234c3ec04d24d70b7580",
+   "bytes": 1503
+  },
+  "public/covers/grammar.svg": {
+   "sha256": "aaece9a120890a301a7321a3d4596791d9ac1075d957bd090d525886a3165f78",
+   "bytes": 1440
+  },
+  "public/covers/listening.svg": {
+   "sha256": "dfeaeb7a30b529677b48dee8b25c536c15bd6e8fecad8d57c071bd7773ee1cb5",
+   "bytes": 1496
+  },
+  "public/covers/reading.svg": {
+   "sha256": "5696731c83be43e08bd728889f9cb6bca25b9ca1535b3811181070644c14fd9e",
+   "bytes": 1382
+  },
+  "public/covers/vocabulary.svg": {
+   "sha256": "f1ee01bf7cc069ec1675491250faf05907fb17e2cae57b43ac936ec185314553",
+   "bytes": 1345
+  },
+  "public/covers/writing.svg": {
+   "sha256": "02ff6c14947a1d566ed13a80c25e679c2217c997f37e00cc200cab674330c300",
+   "bytes": 1348
+  },
+  "public/favicon-32.png": {
+   "sha256": "aa69e5202daa9a3e1e9345e7d1f2768db91a7607935dea049d1b6de1f326b012",
+   "bytes": 707
+  },
+  "public/favicon-48.png": {
+   "sha256": "236137917b9ee99dfdb07d86e1501ea49f19dbfdc50f785c21cb3572fc0f16e1",
+   "bytes": 3954
+  },
+  "public/favicon-96.png": {
+   "sha256": "204d146204c62959591a18a91f20b979d1729f5abd12bec7bea02055624dae03",
+   "bytes": 11379
+  },
+  "public/favicon.svg": {
+   "sha256": "9950937303f66fe5a412a7cc4e2273791ef88bd9e29b999d476bf59e55a520aa",
+   "bytes": 2133
+  },
+  "public/heroes/batman-hero.webp": {
+   "sha256": "32fe65734b9fe0ded7405d2640b68ed13e896db7d83d8244a8426086dd146124",
+   "bytes": 44494
+  },
+  "public/heroes/deadpool-hero.webp": {
+   "sha256": "6eb3463a472531bea16973c9623a5dace06d9c409cbfed72ae00cdeaa63f842f",
+   "bytes": 47052
+  },
+  "public/heroes/hero-0.webp": {
+   "sha256": "a24927166a85a41c5fd2fd2a3aaed98f3408f3a1e5e49d2954e39300c5478272",
+   "bytes": 6286
+  },
+  "public/heroes/hero-1.webp": {
+   "sha256": "da07cfa7f194a3003f809fae095b72025e5ef302c58a9c227999a6112225267f",
+   "bytes": 6098
+  },
+  "public/heroes/hero-10.webp": {
+   "sha256": "b8349bb1d9bd10e487be5b7b045188164a552873947e7d561de8b2d346c0449f",
+   "bytes": 5292
+  },
+  "public/heroes/hero-11.webp": {
+   "sha256": "e694a73890b36ca6d880f2f52562cfb9bc1054d6b1edbddb3800cc1e022b1fbf",
+   "bytes": 4908
+  },
+  "public/heroes/hero-12.webp": {
+   "sha256": "2b8a167b86ff2a6c8d1310a3608148cb50cc191ebbeebcafb9157adf38bc5c28",
+   "bytes": 5296
+  },
+  "public/heroes/hero-13.webp": {
+   "sha256": "412dc4aa91a579ad2ec698901d63498ee1a9bf7fd055f6cdce6fc319581c560c",
+   "bytes": 3566
+  },
+  "public/heroes/hero-14.webp": {
+   "sha256": "e226be4e1eed5dcf3dd37be64032e290ab4490b8f78b412d6ae64560dc55a836",
+   "bytes": 4550
+  },
+  "public/heroes/hero-15.webp": {
+   "sha256": "f752b69fe7e24b9104e11166519ff48b64c7501fe6021125e59423bf10adf7c6",
+   "bytes": 3586
+  },
+  "public/heroes/hero-16.webp": {
+   "sha256": "4595885fb4e90c919137e77695c13934bd1272abdcab6779b222f6279193adec",
+   "bytes": 3922
+  },
+  "public/heroes/hero-17.webp": {
+   "sha256": "1a36fe49c8f249cdfe058423493310e65119fba13f5be1f646075432c196943b",
+   "bytes": 5068
+  },
+  "public/heroes/hero-18.webp": {
+   "sha256": "ea9c645fe33c10f485ac98ca8d315325d482c4b4055e919f0ccd36df209a2cfc",
+   "bytes": 4246
+  },
+  "public/heroes/hero-19.webp": {
+   "sha256": "0b6dc0c8cd75a60c6e4403b7452adb1f1779bdeef0abd06cdd7c37a9f18e08f2",
+   "bytes": 4086
+  },
+  "public/heroes/hero-2.webp": {
+   "sha256": "79d69c766dc42b4d75325f8169b6c892ac19261b2bd4abffdb57e1a6ca71e1cd",
+   "bytes": 6822
+  },
+  "public/heroes/hero-20.webp": {
+   "sha256": "6739db35025589fdaaf587b841db11399482f339fcb8767a0305788a8b8aa899",
+   "bytes": 3604
+  },
+  "public/heroes/hero-21.webp": {
+   "sha256": "477d59c9db07b5e45b7dd8af0b207d53f3c1b617dcec572df08144bdc44ab288",
+   "bytes": 3884
+  },
+  "public/heroes/hero-22.webp": {
+   "sha256": "87be14ac3e030c3ef6a807eec4642c03768b091116cbe8aa412c3491a087d214",
+   "bytes": 4672
+  },
+  "public/heroes/hero-23.webp": {
+   "sha256": "a32fd3cf5d64bb8aebf52409e873b8ea60d5bfc0a053a353d8e1ce44ca477219",
+   "bytes": 5796
+  },
+  "public/heroes/hero-24.webp": {
+   "sha256": "00e36b6c404172c19b9b762ef6b08c561dfd4e61678dfe59a9c3a863748cb2e2",
+   "bytes": 3872
+  },
+  "public/heroes/hero-25.webp": {
+   "sha256": "631cba1860c0806b8ec798c8a8db63fc057c017f166aa1c489d301cb28a4edd4",
+   "bytes": 5494
+  },
+  "public/heroes/hero-26.webp": {
+   "sha256": "734bcb18d08231435d1a68cf5d30f6c262930edac78549b98f455ece7cb3cf32",
+   "bytes": 5508
+  },
+  "public/heroes/hero-27.webp": {
+   "sha256": "8d8d47637a785eae88685da8641aef2fde7ca31e9a8ec76acacc89a26e1374e6",
+   "bytes": 5168
+  },
+  "public/heroes/hero-28.webp": {
+   "sha256": "a096ddeaed500e957bb89efb0f7eb2f079325d4045aca0c2c7d8aae3ecd84f1c",
+   "bytes": 6072
+  },
+  "public/heroes/hero-29.webp": {
+   "sha256": "14f04b5bc818d31ddd4d41ff378f0c56cfd9da07e9f42fc8a7d76c8677439697",
+   "bytes": 4502
+  },
+  "public/heroes/hero-3.webp": {
+   "sha256": "13559c2f7d03d8e11aeff79460eb35ffbce3714d84f02c57b8b84765d846226a",
+   "bytes": 5720
+  },
+  "public/heroes/hero-30.webp": {
+   "sha256": "5ced43507643404f98e6dc8572e8d81dc839cac28fbfeee9be909ae9fa0cb5a6",
+   "bytes": 5632
+  },
+  "public/heroes/hero-31.webp": {
+   "sha256": "9dacf63859f686fefe7b860b02f76bb9f8b35de8322212552cf233cecc893251",
+   "bytes": 4354
+  },
+  "public/heroes/hero-32.webp": {
+   "sha256": "70950b9e6a9e6135afae90fe03db35dede93742935265f35893da6ecf91fb9d7",
+   "bytes": 5502
+  },
+  "public/heroes/hero-33.webp": {
+   "sha256": "ae8f09e4b7e4c2d866b1ee13c63f903d809ff399dfc4306ad32e0b90dbb40369",
+   "bytes": 3764
+  },
+  "public/heroes/hero-34.webp": {
+   "sha256": "ccb0940d9a11a4a4fb42ebf19854f1effbfc16e953e029ebe26d77cf2ff3ec01",
+   "bytes": 3558
+  },
+  "public/heroes/hero-4.webp": {
+   "sha256": "8cb714d1849a3db14b0c76933b1ca19cffe06e459f4d86e9137598a97c96ff12",
+   "bytes": 5290
+  },
+  "public/heroes/hero-5.webp": {
+   "sha256": "91309502a9f19c6ed95c24a39a2b4273c63730107fafc0b6c7a85627d8707c87",
+   "bytes": 4306
+  },
+  "public/heroes/hero-6.webp": {
+   "sha256": "07baf9c75082fefb0ff0bb6e00e997c85a7b0f8d6a8037b16ca5ed5d42e86e1e",
+   "bytes": 6170
+  },
+  "public/heroes/hero-7.webp": {
+   "sha256": "d99d124cb6f27605569708938035bea4ec44ad75b98fcbee7f6b11b57405d484",
+   "bytes": 6068
+  },
+  "public/heroes/hero-8.webp": {
+   "sha256": "fc4e88cdce0fc734373cf1ed7dba3df43dd7502461245f301adde156df99912c",
+   "bytes": 4746
+  },
+  "public/heroes/hero-9.webp": {
+   "sha256": "b59abbc7024e1a03cec2eb656a03d771120d8b2584a6173569a9871df025de21",
+   "bytes": 6116
+  },
+  "public/heroes/hero-team.webp": {
+   "sha256": "6cddfd545942caa7a34153093169dcaa91b0fd3264a5c0dd1f654959b46f995d",
+   "bytes": 66498
+  },
+  "public/heroes/ironman-hero.svg": {
+   "sha256": "5b415c4673b8098cb7425b48ca0a001ee847d17ce465063c7fcddbc1c9fc07b7",
+   "bytes": 2033
+  },
+  "public/heroes/ironman-hero.webp": {
+   "sha256": "8c8ffa42a6f7c9edfe0442ac15f0ace93b174902b9e95656fba3e28a4c48e87c",
+   "bytes": 41132
+  },
+  "public/heroes/spider-hero.svg": {
+   "sha256": "7c74977a4f122db8a666b8106fcb589d61141ccbc9c89e85e2756105361e840c",
+   "bytes": 2944
+  },
+  "public/heroes/study-hero-a.webp": {
+   "sha256": "c1adfd7fa24f7d3307ff06ee3057cb8a9da13b5c4d5dd3bc9cba99482e57b7a4",
+   "bytes": 104326
+  },
+  "public/heroes/study-hero-b.webp": {
+   "sha256": "24d43b821449a6e9820a10df620ac13efc6cf2ffeaf7001cbded0e0aa29149c8",
+   "bytes": 86210
+  },
+  "public/heroes/study-hero-c.webp": {
+   "sha256": "7c41fa156439c3e77c311c39f74c8dde7160733d4d21f8aae8b2a1c9c548fb34",
+   "bytes": 78488
+  },
+  "public/heroes/superman-classic.webp": {
+   "sha256": "acbc1afac295212abe9c11c851e84a25427fcf32cb67edebc53b0af1c1e46795",
+   "bytes": 73398
+  },
+  "public/heroes/superman-hero.svg": {
+   "sha256": "7b8fad82cea82b19e5d4501f73aa1c5f1c8f345085642aad41f2a22c41dc0c58",
+   "bytes": 1858
+  },
+  "public/heroes/superman-hero.webp": {
+   "sha256": "8449f5d9bd6981c97bfb7a293b4de062468b600f15cdd87a69b2ca9b3a5e5de8",
+   "bytes": 37934
+  },
+  "public/stickers/book.svg": {
+   "sha256": "fdfa0534602d712e04b22b3f3789cb78aa2d1f99ff7bb8cf99c47b3b81a8658c",
+   "bytes": 448
+  },
+  "public/stickers/lightning.svg": {
+   "sha256": "0081e3f6b28ab562cace7feb9b06a4fca5d78a8c36bf1a27323e42dac6747352",
+   "bytes": 402
+  },
+  "public/stickers/medal.svg": {
+   "sha256": "ed61c1b750864c27f73c3c22c56e2d5e7e4916680c85abd8532b8ed3653d51a6",
+   "bytes": 449
+  },
+  "public/stickers/spark.svg": {
+   "sha256": "dd73859bd925d6d6f594b380406482db0ecd5270ef7355a93af8b2208fa2656f",
+   "bytes": 376
+  }
+ }
+}

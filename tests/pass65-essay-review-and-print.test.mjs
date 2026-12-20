@@ -83,7 +83,7 @@ test('٤) منطق الطباعة والتسليم شغال فعلاً', async (
 });
 
 test('٥) الكاش', () => {
-  assert.ok(sw.includes('adel-academy-shell-v101'));
+  assert.ok(sw.includes('adel-academy-shell-v102'));
 });
 
 let failed = 0;

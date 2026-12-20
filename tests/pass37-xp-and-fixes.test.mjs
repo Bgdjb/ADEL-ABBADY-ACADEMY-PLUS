@@ -53,5 +53,5 @@ test('pass37: الحالة الفاضية للطالب فيها بدائل مف�
   assert.match(app, /student-empty-art/);
   assert.match(app, /🎯 تدريبات سريعة/);
   assert.match(styles, /\.student-empty-actions button\{/);
-  assert.match(sw, /adel-academy-shell-v101/);
+  assert.match(sw, /adel-academy-shell-v102/);
 });

@@ -1,5 +1,5 @@
 // academy-qr-login — دخول سريع بالـQR.
-// 1) المدرس/المدير بيعمل كود (create) مربوط بحساب طالب محدد، بصلاحية ١٠ دقايق واستخدام واحد.
+// 1) المدرس/المدير بيعمل كود (create) مربوط بحساب طالب محدد، بصلاحية ٥ دقايق واستخدام واحد.
 // 2) الطالب بيمسح الـQR بكاميرا المنصة (redeem) → بيرجع token_hash → المنصة بتعمل تسجيل دخول حقيقي.
 // المفتاح السري (service role) موجود في بيئة الدالة فقط.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -27,7 +27,10 @@ function randomPin() {
   return Array.from(bytes).map((byte) => String(byte % 10)).join("");
 }
 
-const TTL_MINUTES = 15;
+const TTL_MINUTES = 5;
+
+// ملاحظة أمنية: الدخول بالكود بيستخدم magic link من Supabase —
+// مش بيمس بباسورد الحساب ولا بيغيّره، والكود بيتقفل بعد أول استخدام أو بعد ٥ دقايق.
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -118,7 +121,7 @@ Deno.serve(async (req) => {
       const issued = new Date(row.issued_at).getTime();
       if (Number.isFinite(issued) && Date.now() - issued > TTL_MINUTES * 60_000) {
         await admin.from("academy_login_codes").update({ active: false }).eq("code", code);
-        return json({ error: "الكود انتهت مدته (١٥ دقيقة). اطلب كود جديد من المستر." }, 410);
+        return json({ error: `الكود انتهت مدته (${TTL_MINUTES} دقايق). اطلب كود جديد من المستر.` }, 410);
       }
 
       const email = String(row.login_email);
