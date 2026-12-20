@@ -2,23 +2,23 @@
 
 > الملف ده بيتولّد بأمر `node scripts/file-inventory.mjs` من `git ls-files` مباشرة — أي رقم فيه مطابق للريبو وقت التوليد.
 
-**آخر توليد:** 2026-12-20 · **الفرع:** arena/35d22369-adel-abbady-academy-plus · **آخر كوميت:** 46b1a1c
+**آخر توليد:** 2026-12-20 · **الفرع:** arena/38ee4a9e-adel-abbady-academy-plus · **آخر كوميت:** 2db761f
 
 ## الأرقام الكلية
 
 | البند | القيمة |
 |---|---|
-| ملفات متتبعة في Git | **531** |
-| الحجم الكلي للملفات المتتبعة | **12.15 MB** |
+| ملفات متتبعة في Git | **533** |
+| الحجم الكلي للملفات المتتبعة | **12.17 MB** |
 | مكوّنات React | 109 |
 | مكتبات منطق | 37 |
-| اختبارات | 84 |
+| اختبارات | 85 |
 | سكريبتات | 7 |
 | دوال Supabase Edge | 7 |
 | ملفات SQL (migrations) | 84 |
 | ملفات public | 127 |
 | صور تحت public | 80 |
-| ملفات توثيق | 27 |
+| ملفات توثيق | 28 |
 | ملفات GitHub Actions | 5 |
 
 ## التوزيع على المجلدات
@@ -26,12 +26,12 @@
 | المجلد | عدد الملفات | الحجم |
 |---|---|---|
 | `public` | 127 | 7775.2 KB |
-| `src/components` | 109 | 1360.1 KB |
-| `src` | 15 | 1301.1 KB |
-| `docs` | 27 | 889.4 KB |
+| `src/components` | 109 | 1363.4 KB |
+| `src` | 15 | 1301.8 KB |
+| `docs` | 28 | 898.3 KB |
 | `supabase` | 109 | 391.8 KB |
-| `tests` | 85 | 332.4 KB |
-| `src/lib` | 37 | 254.3 KB |
+| `tests` | 86 | 337.8 KB |
+| `src/lib` | 37 | 256.5 KB |
 | `(الجذر)` | 10 | 93.9 KB |
 | `scripts` | 7 | 33.2 KB |
 | `.github` | 5 | 9.6 KB |
@@ -41,7 +41,7 @@
 | الملف | الحجم |
 |---|---|
 | `public/dictionary/adel-academy-dictionary.csv` | 2762.7 KB |
-| `src/styles.css` | 773.0 KB |
+| `src/styles.css` | 773.7 KB |
 | `public/dictionary/letter-s.json` | 315.6 KB |
 | `docs/brand/academy-social.svg` | 271.0 KB |
 | `public/academy-social.png` | 247.5 KB |
@@ -53,7 +53,7 @@
 | `public/academy-icon-512.png` | 173.6 KB |
 | `src/App.tsx` | 170.9 KB |
 | `public/dictionary/letter-d.json` | 168.7 KB |
-| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 166.4 KB |
+| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 168.1 KB |
 | `public/dictionary/letter-r.json` | 164.5 KB |
 | `public/dictionary/letter-m.json` | 163.6 KB |
 | `src/data/academy400Ideas.ts` | 162.4 KB |
@@ -90,7 +90,7 @@
 | `docs/ACADEMY-DETAILED-AUDIT-2026-12-13.md` | 6.4 KB |
 | `docs/ACADEMY-MASTER-ORGANIZATION-PLAN.md` | 8.0 KB |
 | `docs/ACADEMY-SCALE-READINESS.md` | 4.6 KB |
-| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 166.4 KB |
+| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 168.1 KB |
 | `docs/ACADEMY-WEEKLY-REPORTS.md` | 3.3 KB |
 | `docs/ADMIN_SETUP_AR.md` | 2.2 KB |
 | `docs/brand/academy-logo-master.png` | 190.4 KB |
@@ -100,9 +100,10 @@
 | `docs/COMPETITOR_BENCHMARK_AR.md` | 26.2 KB |
 | `docs/CURRICULUM-ENGLISH-AR.md` | 13.4 KB |
 | `docs/DEEP-RESEARCH-DELIGHT-AR.md` | 3.2 KB |
+| `docs/DICTIONARY-AND-GAMES-AR.md` | 4.7 KB |
 | `docs/DOMAIN-AR.md` | 8.1 KB |
-| `docs/FILE-INVENTORY-AR.md` | 31.7 KB |
-| `docs/FREE-PLAN-2026-AR.md` | 5.6 KB |
+| `docs/FILE-INVENTORY-AR.md` | 31.9 KB |
+| `docs/FREE-PLAN-2026-AR.md` | 8.0 KB |
 | `docs/IMPLEMENTATION_STATUS_AR.md` | 26.0 KB |
 | `docs/LAUNCH_AND_MARKETING_PLAN_AR.md` | 5.9 KB |
 | `docs/MASTER_INNOVATION_PACK.md` | 6.1 KB |
@@ -346,7 +347,7 @@
 | `src/components/AcademyVideoQuiz.tsx` | 3.8 KB |
 | `src/components/AcademyVocabularyLab.tsx` | 11.8 KB |
 | `src/components/AcademyWidgets.tsx` | 5.7 KB |
-| `src/components/AcademyWordGames.tsx` | 12.9 KB |
+| `src/components/AcademyWordGames.tsx` | 16.2 KB |
 | `src/components/AcademyWordOfDay.tsx` | 1.3 KB |
 | `src/components/AcademyWorkspace.tsx` | 80.4 KB |
 | `src/components/AcademyYouTubePlayer.tsx` | 10.7 KB |
@@ -376,7 +377,7 @@
 | `src/lib/aiPractice.ts` | 19.9 KB |
 | `src/lib/autoKnowledge.ts` | 3.4 KB |
 | `src/lib/brand.ts` | 0.4 KB |
-| `src/lib/bundledDictionary.ts` | 3.6 KB |
+| `src/lib/bundledDictionary.ts` | 4.9 KB |
 | `src/lib/comicCover.ts` | 17.6 KB |
 | `src/lib/courseAdmin.ts` | 4.0 KB |
 | `src/lib/courseFactory.ts` | 4.5 KB |
@@ -396,7 +397,7 @@
 | `src/lib/knowledgeBase.ts` | 5.1 KB |
 | `src/lib/lessonSummaryCard.ts` | 10.2 KB |
 | `src/lib/localCertificates.ts` | 2.4 KB |
-| `src/lib/media.ts` | 10.3 KB |
+| `src/lib/media.ts` | 11.1 KB |
 | `src/lib/questionGenerator.ts` | 6.2 KB |
 | `src/lib/reminders.ts` | 4.0 KB |
 | `src/lib/resultPrint.ts` | 3.6 KB |
@@ -409,7 +410,7 @@
 | `src/lib/support.ts` | 4.1 KB |
 | `src/lib/videoQuiz.ts` | 4.2 KB |
 | `src/main.tsx` | 5.5 KB |
-| `src/styles.css` | 773.0 KB |
+| `src/styles.css` | 773.7 KB |
 | `src/vite-env.d.ts` | 0.2 KB |
 | `supabase/functions/academy-ai-chat/index.ts` | 13.1 KB |
 | `supabase/functions/academy-cover/index.ts` | 8.2 KB |
@@ -589,6 +590,7 @@
 | `tests/pass66-free-plan-and-reports.test.mjs` | 4.1 KB |
 | `tests/pass67-qr-expiry.test.mjs` | 4.5 KB |
 | `tests/pass68-perf-budget.test.mjs` | 6.1 KB |
+| `tests/pass69-dictionary-games.test.mjs` | 5.5 KB |
 | `tests/personal-vocabulary.test.mjs` | 1.3 KB |
 | `tests/practice-lab.test.mjs` | 0.7 KB |
 | `tests/pwa-reliability.test.mjs` | 9.1 KB |

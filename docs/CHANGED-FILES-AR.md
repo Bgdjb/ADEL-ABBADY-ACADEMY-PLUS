@@ -1,30 +1,23 @@
 # الملفات المتغيرة — آخر الباتشات (مولّد آليًا)
 
 > بيتولّد بأمر `node scripts/changed-files-report.mjs` من `git log` مباشرة — مطابق للتاريخ الفعلي.
-> **آخر توليد:** 2026-12-20 · **الفرع:** arena/35d22369-adel-abbady-academy-plus · **آخر كوميت:** 46b1a1c
+> **آخر توليد:** 2026-12-20 · **الفرع:** arena/38ee4a9e-adel-abbady-academy-plus · **آخر كوميت:** 2db761f
 
-## `46b1a1c` — pass68: حماية أداء الموبايل + جرد ملفات وتقارير مولّدة آليًا
+## `2db761f` — pass69: القاموس الكبير داخل ركن الألعاب + استضافة R2/B2 شغالة في المشغل
 
-**التاريخ:** 2026-12-20 · **التغيير:** 43 files changed, 1553 insertions(+), 36 deletions(-)
+**التاريخ:** 2026-12-20 · **التغيير:** 36 files changed, 363 insertions(+), 38 deletions(-)
 
 | الملف | التغيير |
 |---|---|
-| `docs/FILE-INVENTORY-AR.md` | 606 +++++++++++++++++++++ |
-| `docs/CHANGED-FILES-AR.md` | 536 ++++++++++++++++++ |
-| `tests/pass68-perf-budget.test.mjs` | 120 ++++ |
-| `scripts/file-inventory.mjs` | 94 ++++ |
-| `docs/PERF-PHONE-AR.md` | 91 ++++ |
-| `scripts/changed-files-report.mjs` | 50 ++ |
-| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 20 + |
+| `tests/pass69-dictionary-games.test.mjs` | 99 ++++++++++++++++++++++ |
+| `src/components/AcademyWordGames.tsx` | 88 ++++++++++++++++--- |
+| `docs/DICTIONARY-AND-GAMES-AR.md` | 65 ++++++++++++++ |
+| `src/lib/bundledDictionary.ts` | 31 +++++++ |
+| `docs/FREE-PLAN-2026-AR.md` | 22 +++++ |
+| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 16 ++++ |
+| `src/lib/media.ts` | 16 ++++ |
+| `src/styles.css` | 8 ++ |
 | `public/sw.js` | 2 +- |
-| `src/components/AcademyAccountManager.tsx` | 2 +- |
-| `src/components/AcademyCertificateBatch.tsx` | 2 +- |
-| `src/components/AcademyCertificateModal.tsx` | 2 +- |
-| `src/components/AcademyMediaPlayer.tsx` | 2 +- |
-| `src/components/AcademyParentInvite.tsx` | 2 +- |
-| `src/components/AcademyQR.tsx` | 2 +- |
-| `src/components/AcademyQuickLogin.tsx` | 2 +- |
-| `src/components/AcademyStudentHub.tsx` | 2 +- |
 | `tests/pass24-menu-and-home.test.mjs` | 2 +- |
 | `tests/pass30-course-open-and-writing.test.mjs` | 2 +- |
 | `tests/pass31-courses-and-contrast.test.mjs` | 2 +- |
@@ -53,9 +46,9 @@
 | `tests/pass66-free-plan-and-reports.test.mjs` | 2 +- |
 | `tests/pwa-reliability.test.mjs` | 2 +- |
 
-## `de667cd` — pass67: دخول QR ٥ دقايق بدون تغيير باسورد + حارس هوية بصرية + زر رجوع (#67)
+## `b6a8fa6` — pass68: حماية أداء الموبايل + جرد ملفات وتقارير مولّدة آليًا (#68)
 
-**التاريخ:** 2026-12-21 · **التغيير:** 525 files changed, 149940 insertions(+)
+**التاريخ:** 2026-12-21 · **التغيير:** 531 files changed, 151513 insertions(+)
 
 | الملف | التغيير |
 |---|---|
@@ -120,13 +113,15 @@
 | `public/heroes/hero-34.webp` | Bin 0 -> 3558 bytes |
 | `package-lock.json` | 2320 + |
 | `public/funny/index.html` | 1693 + |
-| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 1616 + |
+| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 1636 + |
 | `src/components/AcademyCourseContents.tsx` | 1001 + |
 | `src/components/AcademyCourseEditor.tsx` | 856 + |
 | `src/components/AcademyCourseWizard.tsx` | 744 + |
 | `public/favicon-32.png` | Bin 0 -> 707 bytes |
 | `src/components/AcademyExamBank.tsx` | 701 + |
+| `docs/FILE-INVENTORY-AR.md` | 612 + |
 | `src/data/curriculum/term2.ts` | 602 + |
+| `docs/CHANGED-FILES-AR.md` | 586 + |
 | `src/data/curriculum/term2b.ts` | 570 + |
 | `src/data/curriculum/prep.ts` | 470 + |
 | `src/data/curriculum/secondary.ts` | 467 + |
@@ -247,6 +242,7 @@
 | `src/components/AcademyCertificateModal.tsx` | 121 + |
 | `tests/pass63-app-name-and-homework.test.mjs` | 121 + |
 | `...1213020657_academy_fantasy_league_per_grade.sql` | 120 + |
+| `tests/pass68-perf-budget.test.mjs` | 120 + |
 | `src/components/AcademySkills.tsx` | 118 + |
 | `src/data/academySentences.ts` | 115 + |
 | `src/lib/reminders.ts` | 115 + |
@@ -278,10 +274,12 @@
 | `tests/pass43-study-studio.test.mjs` | 97 + |
 | `tests/pass66-free-plan-and-reports.test.mjs` | 97 + |
 | `tests/pass60-reminders-nav-games.test.mjs` | 95 + |
+| `scripts/file-inventory.mjs` | 94 + |
 | `src/components/AcademyDailyAIStudio.tsx` | 94 + |
 | `src/components/AcademyMasterInnovation.tsx` | 93 + |
 | `scripts/site-url.mjs` | 92 + |
 | `src/lib/courseFactory.ts` | 92 + |
+| `docs/PERF-PHONE-AR.md` | 91 + |
 | `src/lib/resultPrint.ts` | 91 + |
 | `src/components/PwaInstall.tsx` | 89 + |
 | `src/lib/videoQuiz.ts` | 89 + |
@@ -388,6 +386,7 @@
 | `tests/pass40-ai-theme-certs.test.mjs` | 52 + |
 | `tests/csv.test.mjs` | 51 + |
 | `public/share-system.js` | 50 + |
+| `scripts/changed-files-report.mjs` | 50 + |
 | `src/lib/aiHealth.ts` | 50 + |
 | `...up_profile_metadata_and_keep_account_status.sql` | 50 + |
 | `tests/pass32-student-courses-motion.test.mjs` | 50 + |
