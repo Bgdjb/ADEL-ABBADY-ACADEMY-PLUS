@@ -9,12 +9,13 @@ const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url)
 const robots = await readFile(new URL('../public/robots.txt', import.meta.url), 'utf8');
 const iconSvg = await readFile(new URL('../public/academy-icon.svg', import.meta.url), 'utf8');
 
-test('the site is named after Adel El Abbady in every place Google reads', () => {
-  assert.match(index, /<title>أكاديمية عادل العبادي \| ADEL ABBADY ENGLISH ACADEMY<\/title>/);
-  assert.match(index, /"name": "أكاديمية عادل العبادي"/);
+test('the site carries the Academy ELABBADY name in every place Google reads', () => {
+  // باتش 63: الاسم الرسمي بقى «Academy ELABBADY» — والأسماء القديمة فضلت في alternateName
+  assert.match(index, /<title>Academy ELABBADY \| أكاديمية العبادي<\/title>/);
+  assert.match(index, /"name": "Academy ELABBADY"/);
   assert.match(index, /"alternateName": \[[^\]]*"عادل العبادي"/);
-  assert.equal(manifest.name, 'أكاديمية عادل العبادي');
-  assert.equal(manifest.short_name, 'عادل العبادي');
+  assert.equal(manifest.name, 'Academy ELABBADY');
+  assert.equal(manifest.short_name, 'Academy ELABBADY');
   assert.equal(manifest.lang, 'ar');
 });
 

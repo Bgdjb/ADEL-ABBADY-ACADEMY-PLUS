@@ -664,19 +664,28 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                       </div>
 
                       <ul className="cc-video-list">
-                        {data.videos.map((lesson) => {
+                        {data.videos.map((lesson, lessonIndex) => {
                           const isLocked = Boolean(lesson.locked) && !canEdit;
+                          const isFileLesson = lesson.lesson_type === 'file' || /\.pdf(?:$|\?)/i.test(lesson.media_path || '');
                           return (
                             <li key={lesson.id} className={(lesson.id === currentVideo?.id ? 'active ' : '') + (isLocked ? 'is-locked' : '')}>
+                              <span className="ccv-index">{lessonIndex + 1}</span>
+                              <span className="ccv-icon" aria-hidden="true">{isLocked ? '🔒' : isFileLesson ? '📄' : '▶️'}</span>
                               <button
                                 type="button"
+                                className="ccv-main"
                                 disabled={isLocked}
-                                title={isLocked ? 'المحاضرة دي مقفولة — المستر هيفتحها في وقتها' : lesson.title}
+                                title={isLocked ? 'الدرس ده مقفول — المستر هيفتحه بعد نجاحك في الاختبار اللي قبله' : lesson.title}
                                 onClick={() => { if (!isLocked) setWatching(lesson.id); }}
                               >
-                                <span>{isLocked ? '🔒 ' : ''}{lesson.title}</span>
-                                <em>{isLocked ? 'مقفولة' : '▶️ ' + parseMediaUrl(lesson.media_path || '').label}</em>
+                                <b>{lesson.title}</b>
+                                <small>{isLocked ? 'مقفول' : isFileLesson ? 'ملف PDF جاهز للفتح' : parseMediaUrl(lesson.media_path || '').label}</small>
                               </button>
+                              {isLocked ? (
+                                <span className="ccv-lock">هذا المحتوى مغلق حتى النجاح في الاختبار السابق!</span>
+                              ) : (
+                                <em className="ccv-action">{isFileLesson ? 'فتح الملف' : 'مشاهدة'}</em>
+                              )}
                               {canEdit && (
                                 <button
                                   type="button"

@@ -45,6 +45,7 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
   const [seed, setSeed] = useState(1);
   const [title, setTitle] = useState('واجب إضافي');
   const [answerKey, setAnswerKey] = useState('');
+  const [keyBusy, setKeyBusy] = useState(false);
   const [questions, setQuestions] = useState<HwQuestion[]>([]);
   const [edits, setEdits] = useState<Record<number, { prompt?: string; answer?: string }>>({});
   const [busy, setBusy] = useState(false);
@@ -171,13 +172,14 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
         .select('id')
         .single();
       if (error || !data?.id) throw new Error(error?.message || 'تعذر حفظ الواجب.');
+      // باتش 63: المقالي بيتحفظ بنموذج إجابة وبيكتبه الطالب أو يبعت صورته
       const payload = rows.map((row) => ({
         course_id: courseId,
         assignment_id: String(data.id),
         skill: 'english',
-        question_type: 'mcq',
+        question_type: row.kind === 'essay' ? 'essay' : 'mcq',
         prompt: row.prompt,
-        options: row.options,
+        options: row.kind === 'essay' ? [] : row.options,
         answer_key: { answer: row.answer },
         explanation: row.explanation || null,
         difficulty: 2,
@@ -186,14 +188,43 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
       }));
       const inserted = await supabase.from('question_bank').insert(payload);
       if (inserted.error) throw new Error(inserted.error.message);
-      onMessage?.(`✅ الواجب اتنشر للطلاب بـ ${payload.length} سؤال اختيار من متعدد.`);
-      setNote('✅ الواجب اتنشر — الطالب يختار الإجابة والتصحيح فوري.');
+      const mcqCount = payload.filter((row) => row.question_type === 'mcq').length;
+      const essayCount = payload.length - mcqCount;
+      onMessage?.(`✅ الواجب اتنشر للطلاب بـ ${mcqCount} سؤال اختيار من متعدد${essayCount ? ` و${essayCount} سؤال مقالي (كتابة أو صورة)` : ''}.`);
+      setNote(`✅ الواجب اتنشر — التصحيح التلقائي شغال${essayCount ? ' والمقالي بيتصحح على نموذجك' : ''}.`);
+      if (essayCount) {
+        const model = rows.filter((row) => row.kind === 'essay').map((row, index) => `${index + 1}) ${row.prompt}\n${row.answer}`).join('\n\n');
+        await supabase.from('assignment_answer_keys').insert({ assignment_id: String(data.id), answer_key: model, explanation: 'نموذج إجابة الأسئلة المقالية', updated_by: profileId });
+      }
       return true;
     } catch (error) {
       onError?.(error instanceof Error ? error.message : 'تعذر حفظ الواجب.');
       return false;
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** باتش 63: المستر بيرفع صورة/PDF نموذج الإجابة وإحنا نفرّغه في الخانة. */
+  async function readAnswerKeyFile(file: File) {
+    if (!supabase) { onError?.('مفيش اتصال بالسيرفر دلوقتي.'); return; }
+    setKeyBusy(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('تعذر قراءة الملف.'));
+        reader.readAsDataURL(file);
+      });
+      const response = await supabase.functions.invoke('academy-ocr', { body: { image: dataUrl, file: dataUrl, mode: 'text' } });
+      const text = String(response.data?.text || response.data?.content || response.data?.result || '').trim();
+      if (response.error || !text) throw new Error(response.error?.message || 'مقدرناش نقرا الملف — جرّب صورة أوضح.');
+      setAnswerKey(text);
+      onMessage?.('📥 اتفرّغ نموذج الإجابة — راجعه واضغط «طبّق نموذج الإجابة».');
+    } catch (error) {
+      onError?.(error instanceof Error ? error.message : 'تعذر تفريغ نموذج الإجابة.');
+    } finally {
+      setKeyBusy(false);
     }
   }
 
@@ -357,6 +388,11 @@ export default function AcademyHomeworkStudio({ supabase, profileId, onMessage, 
           <div className="hw-answer-key">
             <label className="wide">نموذج الإجابة اللي إنت جايبه (سطر لكل سؤال أو A B C)
               <textarea rows={4} value={answerKey} onChange={(event) => setAnswerKey(event.target.value)} placeholder={'1. goes\n2. has finished\n3. B'} />
+            </label>
+            <label className="hw-key-upload">
+              {keyBusy ? <Loader2 size={15} className="spin" /> : <Upload size={15} />}
+              {keyBusy ? 'بنقرا الملف…' : 'أو ارفع صورة/PDF نموذج الإجابة ونفرّغه لك'}
+              <input type="file" accept="image/*,application/pdf" onChange={(event) => { const file = event.target.files?.[0]; if (file) void readAnswerKeyFile(file); event.target.value = ''; }} />
             </label>
             <div className="study-input-actions">
               <button type="button" className="primary" onClick={applyKey}><Upload size={15} /> طبّق نموذج الإجابة</button>

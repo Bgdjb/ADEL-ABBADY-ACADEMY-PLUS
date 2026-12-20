@@ -16,9 +16,11 @@ export type ExtractedQuestion = {
   options: string[];
   answer: string;
   explanation: string;
+  /** باتش 63: نوع السؤال — اختيار من متعدد أو مقالي (بيكتب أو يبعت صورة) */
+  kind?: 'mcq' | 'essay';
 };
 
-const EMPTY_QUESTION: ExtractedQuestion = { prompt: '', options: ['', '', '', ''], answer: '', explanation: '' };
+const EMPTY_QUESTION: ExtractedQuestion = { prompt: '', options: ['', '', '', ''], answer: '', explanation: '', kind: 'mcq' };
 
 type Props = {
   supabase: SupabaseClient | null;
@@ -75,6 +77,7 @@ export default function AcademyQuestionIntake({
       options: (row.options || []).map((option) => String(option || '')),
       answer: String(row.answer || ''),
       explanation: String(row.explanation || ''),
+      kind: row.kind === 'essay' ? 'essay' as const : 'mcq' as const,
     })));
     setNote(`جاهز ${seed.length} سؤال — راجعهم وعدّل اللي تحبه، والنشر بعد التأكيد بس.`);
     // seedKey بس هو اللي بيشغّل التحديث — عشان ما نمسحش تعديلات المستر مع كل رندر.
@@ -155,16 +158,21 @@ export default function AcademyQuestionIntake({
         options: normalizeOptions(row.options),
         answer: row.answer.trim(),
         explanation: row.explanation.trim(),
+        kind: row.kind === 'essay' ? 'essay' as const : 'mcq' as const,
       }))
       .filter((row) => row.prompt.length > 2);
     if (!ready.length) {
       onError?.('مفيش أسئلة جاهزة للتأكيد.');
       return;
     }
-    const broken = ready.find((row) => row.options.length < 2 || !row.options.includes(row.answer));
+    const broken = ready.find((row) => row.kind === 'mcq' && (row.options.length < 2 || !row.options.includes(row.answer)));
     if (broken) {
       onError?.(`سؤال «${broken.prompt.slice(0, 40)}…» محتاج اختيارين على الأقل والإجابة تكون واحدة منهم.`);
       return;
+    }
+    const essayWithoutModel = ready.find((row) => row.kind === 'essay' && !row.answer);
+    if (essayWithoutModel) {
+      onError?.(`السؤال المقالي «${essayWithoutModel.prompt.slice(0, 40)}…» محتاج نموذج إجابة عشان يتصحح تلقائي — أو سيبه فاضي والمستر يصححه.`);
     }
     setSaving(true);
     try {
@@ -214,7 +222,7 @@ export default function AcademyQuestionIntake({
         <>
           <div className="intake-summary">
             <b>{drafts.length} سؤال مستني تأكيدك</b>
-            <button type="button" className="ws-action" onClick={() => setDrafts((current) => [...current, { ...EMPTY_QUESTION, options: ['', '', '', ''] }])}>
+            <button type="button" className="ws-action" onClick={() => setDrafts((current) => [...current, { ...EMPTY_QUESTION, options: ['', '', '', ''], kind: 'mcq' }])}>
               <Plus size={14} /> ضيف سؤال فاضي
             </button>
           </div>
@@ -232,7 +240,21 @@ export default function AcademyQuestionIntake({
                   نص السؤال
                   <textarea rows={2} value={draft.prompt} onChange={(event) => patch(index, { prompt: event.target.value })} placeholder="نص السؤال بالإنجليزي كما هو" />
                 </label>
-                <div className="intake-options">
+                <div className="intake-kind" role="group" aria-label="نوع السؤال">
+                  <button type="button" className={draft.kind !== 'essay' ? 'active' : ''} onClick={() => patch(index, { kind: 'mcq' })}>
+                    🔤 اختيار من متعدد
+                  </button>
+                  <button type="button" className={draft.kind === 'essay' ? 'active' : ''} onClick={() => patch(index, { kind: 'essay' })}>
+                    ✍️ مقالي (كتابة أو صورة)
+                  </button>
+                </div>
+                {draft.kind === 'essay' && (
+                  <label>
+                    نموذج الإجابة (بيتصحح عليه تلقائي — سيبته فاضي؟ المستر يصحح)
+                    <textarea rows={3} value={draft.answer} onChange={(event) => patch(index, { answer: event.target.value })} placeholder="نموذج إجابة المستر…" />
+                  </label>
+                )}
+                {draft.kind !== 'essay' && <div className="intake-options">
                   {draft.options.map((option, optionIndex) => (
                     <label key={optionIndex} className={draft.answer && draft.answer === option ? 'is-answer' : ''}>
                       <span>اختيار {optionIndex + 1}</span>
@@ -243,8 +265,9 @@ export default function AcademyQuestionIntake({
                       />
                     </label>
                   ))}
-                </div>
+                </div>}
                 <div className="intake-row">
+                  {draft.kind !== 'essay' && (
                   <label>
                     الإجابة الصحيحة
                     <select value={draft.answer} onChange={(event) => patch(index, { answer: event.target.value })}>
@@ -253,7 +276,8 @@ export default function AcademyQuestionIntake({
                         <option key={`${option}-${optionIndex}`} value={option}>{option}</option>
                       ))}
                     </select>
-                  </label>
+                  </label>)}
+                  {draft.kind === 'essay' && <label>تصحيح تلقائي ✨<small>بنقارن إجابة الطالب (مكتوبة أو متفّرغة من صورة) بنموذجك.</small></label>}
                   <label>
                     التعليل (اختياري)
                     <input value={draft.explanation} onChange={(event) => patch(index, { explanation: event.target.value })} placeholder="ليه دي الإجابة الصح؟" />

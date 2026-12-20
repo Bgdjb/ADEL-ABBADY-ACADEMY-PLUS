@@ -35,7 +35,7 @@ export default function AcademyBrandProfile({ onNavigate }: { onNavigate?: (tab:
     <div className="academy-brand-profile" dir="rtl">
       <header className="bp-hero">
         <div className="bp-hero-copy">
-          <span className="eyebrow">ADEL ABBADY ENGLISH ACADEMY</span>
+          <span className="eyebrow">Academy ELABBADY</span>
           <h2>أكاديمية المستر عادل العبادي 🎓</h2>
           <p>
             منصة تعليمية واحدة بتجمع كل اللي محتاجه طالب الإنجليزي: شرح مبسّط، تدريب، قاموس كبير جوه المنصة،
