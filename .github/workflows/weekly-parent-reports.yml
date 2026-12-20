@@ -1,0 +1,40 @@
+name: Weekly parent reports
+
+on:
+  schedule:
+    # كل سبت 8:00 صباحًا بتوقيت القاهرة (UTC+2 → 06:00 UTC)
+    - cron: '0 6 * * 6'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'تشغيل تجريبي بدون إرسال إيميلات'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate and send weekly reports
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
+          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
+        run: node scripts/weekly-reports.mjs
+      - name: Upload report log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-reports
+          path: weekly-reports.json
+          if-no-files-found: ignore

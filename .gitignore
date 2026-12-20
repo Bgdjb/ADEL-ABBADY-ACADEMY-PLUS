@@ -7,3 +7,6 @@ coverage/
 .DS_Store
 # Local, one-off brand asset workspace (generated rasters, fonts)
 .brandtmp/
+
+# تقرير الأسبوع بيتولد في الـ workflow
+weekly-reports.json
