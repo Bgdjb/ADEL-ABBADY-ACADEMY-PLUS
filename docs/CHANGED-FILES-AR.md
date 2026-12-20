@@ -1,7 +1,57 @@
 # الملفات المتغيرة — آخر الباتشات (مولّد آليًا)
 
 > بيتولّد بأمر `node scripts/changed-files-report.mjs` من `git log` مباشرة — مطابق للتاريخ الفعلي.
-> **آخر توليد:** 2026-12-20 · **الفرع:** arena/35d22369-adel-abbady-academy-plus · **آخر كوميت:** de667cd
+> **آخر توليد:** 2026-12-20 · **الفرع:** arena/35d22369-adel-abbady-academy-plus · **آخر كوميت:** 46b1a1c
+
+## `46b1a1c` — pass68: حماية أداء الموبايل + جرد ملفات وتقارير مولّدة آليًا
+
+**التاريخ:** 2026-12-20 · **التغيير:** 43 files changed, 1553 insertions(+), 36 deletions(-)
+
+| الملف | التغيير |
+|---|---|
+| `docs/FILE-INVENTORY-AR.md` | 606 +++++++++++++++++++++ |
+| `docs/CHANGED-FILES-AR.md` | 536 ++++++++++++++++++ |
+| `tests/pass68-perf-budget.test.mjs` | 120 ++++ |
+| `scripts/file-inventory.mjs` | 94 ++++ |
+| `docs/PERF-PHONE-AR.md` | 91 ++++ |
+| `scripts/changed-files-report.mjs` | 50 ++ |
+| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 20 + |
+| `public/sw.js` | 2 +- |
+| `src/components/AcademyAccountManager.tsx` | 2 +- |
+| `src/components/AcademyCertificateBatch.tsx` | 2 +- |
+| `src/components/AcademyCertificateModal.tsx` | 2 +- |
+| `src/components/AcademyMediaPlayer.tsx` | 2 +- |
+| `src/components/AcademyParentInvite.tsx` | 2 +- |
+| `src/components/AcademyQR.tsx` | 2 +- |
+| `src/components/AcademyQuickLogin.tsx` | 2 +- |
+| `src/components/AcademyStudentHub.tsx` | 2 +- |
+| `tests/pass24-menu-and-home.test.mjs` | 2 +- |
+| `tests/pass30-course-open-and-writing.test.mjs` | 2 +- |
+| `tests/pass31-courses-and-contrast.test.mjs` | 2 +- |
+| `tests/pass32-student-courses-motion.test.mjs` | 2 +- |
+| `tests/pass33-student-path.test.mjs` | 2 +- |
+| `tests/pass34-admin-video-interactive.test.mjs` | 2 +- |
+| `tests/pass35-audit-fixes.test.mjs` | 2 +- |
+| `tests/pass36-progress-and-art.test.mjs` | 2 +- |
+| `tests/pass37-xp-and-fixes.test.mjs` | 2 +- |
+| `tests/pass38-cleanup.test.mjs` | 2 +- |
+| `tests/pass39-menu-scope-ocr.test.mjs` | 2 +- |
+| `tests/pass40-ai-theme-certs.test.mjs` | 2 +- |
+| `tests/pass53-course-delete.test.mjs` | 2 +- |
+| `...pass54-intake-everywhere-and-auto-bank.test.mjs` | 2 +- |
+| `tests/pass55-course-entry-and-covers.test.mjs` | 2 +- |
+| `tests/pass56-collapse-and-floating.test.mjs` | 2 +- |
+| `tests/pass57-exam-quality.test.mjs` | 2 +- |
+| `tests/pass58-curriculum.test.mjs` | 2 +- |
+| `tests/pass59-term2-and-summaries.test.mjs` | 2 +- |
+| `tests/pass60-reminders-nav-games.test.mjs` | 2 +- |
+| `tests/pass61-files-and-review.test.mjs` | 2 +- |
+| `tests/pass62-curriculum-full.test.mjs` | 2 +- |
+| `tests/pass63-app-name-and-homework.test.mjs` | 2 +- |
+| `tests/pass64-server-grading-and-dashboard.test.mjs` | 2 +- |
+| `tests/pass65-essay-review-and-print.test.mjs` | 2 +- |
+| `tests/pass66-free-plan-and-reports.test.mjs` | 2 +- |
+| `tests/pwa-reliability.test.mjs` | 2 +- |
 
 ## `de667cd` — pass67: دخول QR ٥ دقايق بدون تغيير باسورد + حارس هوية بصرية + زر رجوع (#67)
 

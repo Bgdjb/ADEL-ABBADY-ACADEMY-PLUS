@@ -2,23 +2,23 @@
 
 > الملف ده بيتولّد بأمر `node scripts/file-inventory.mjs` من `git ls-files` مباشرة — أي رقم فيه مطابق للريبو وقت التوليد.
 
-**آخر توليد:** 2026-12-20 · **الفرع:** arena/35d22369-adel-abbady-academy-plus · **آخر كوميت:** de667cd
+**آخر توليد:** 2026-12-20 · **الفرع:** arena/35d22369-adel-abbady-academy-plus · **آخر كوميت:** 46b1a1c
 
 ## الأرقام الكلية
 
 | البند | القيمة |
 |---|---|
-| ملفات متتبعة في Git | **525** |
-| الحجم الكلي للملفات المتتبعة | **12.07 MB** |
+| ملفات متتبعة في Git | **531** |
+| الحجم الكلي للملفات المتتبعة | **12.15 MB** |
 | مكوّنات React | 109 |
 | مكتبات منطق | 37 |
-| اختبارات | 83 |
-| سكريبتات | 5 |
+| اختبارات | 84 |
+| سكريبتات | 7 |
 | دوال Supabase Edge | 7 |
 | ملفات SQL (migrations) | 84 |
 | ملفات public | 127 |
 | صور تحت public | 80 |
-| ملفات توثيق | 24 |
+| ملفات توثيق | 27 |
 | ملفات GitHub Actions | 5 |
 
 ## التوزيع على المجلدات
@@ -26,14 +26,14 @@
 | المجلد | عدد الملفات | الحجم |
 |---|---|---|
 | `public` | 127 | 7775.2 KB |
-| `src/components` | 109 | 1360.0 KB |
+| `src/components` | 109 | 1360.1 KB |
 | `src` | 15 | 1301.1 KB |
-| `docs` | 24 | 820.0 KB |
+| `docs` | 27 | 889.4 KB |
 | `supabase` | 109 | 391.8 KB |
-| `tests` | 84 | 326.3 KB |
+| `tests` | 85 | 332.4 KB |
 | `src/lib` | 37 | 254.3 KB |
 | `(الجذر)` | 10 | 93.9 KB |
-| `scripts` | 5 | 26.7 KB |
+| `scripts` | 7 | 33.2 KB |
 | `.github` | 5 | 9.6 KB |
 
 ## أكبر ٣٠ ملف
@@ -53,7 +53,7 @@
 | `public/academy-icon-512.png` | 173.6 KB |
 | `src/App.tsx` | 170.9 KB |
 | `public/dictionary/letter-d.json` | 168.7 KB |
-| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 164.7 KB |
+| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 166.4 KB |
 | `public/dictionary/letter-r.json` | 164.5 KB |
 | `public/dictionary/letter-m.json` | 163.6 KB |
 | `src/data/academy400Ideas.ts` | 162.4 KB |
@@ -90,22 +90,25 @@
 | `docs/ACADEMY-DETAILED-AUDIT-2026-12-13.md` | 6.4 KB |
 | `docs/ACADEMY-MASTER-ORGANIZATION-PLAN.md` | 8.0 KB |
 | `docs/ACADEMY-SCALE-READINESS.md` | 4.6 KB |
-| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 164.7 KB |
+| `docs/ACADEMY-UPDATE-2026-12-AR.md` | 166.4 KB |
 | `docs/ACADEMY-WEEKLY-REPORTS.md` | 3.3 KB |
 | `docs/ADMIN_SETUP_AR.md` | 2.2 KB |
 | `docs/brand/academy-logo-master.png` | 190.4 KB |
 | `docs/brand/academy-social.svg` | 271.0 KB |
+| `docs/CHANGED-FILES-AR.md` | 28.9 KB |
 | `docs/COMPETITIVE_FEATURE_AUDIT_AR.md` | 20.9 KB |
 | `docs/COMPETITOR_BENCHMARK_AR.md` | 26.2 KB |
 | `docs/CURRICULUM-ENGLISH-AR.md` | 13.4 KB |
 | `docs/DEEP-RESEARCH-DELIGHT-AR.md` | 3.2 KB |
 | `docs/DOMAIN-AR.md` | 8.1 KB |
+| `docs/FILE-INVENTORY-AR.md` | 31.7 KB |
 | `docs/FREE-PLAN-2026-AR.md` | 5.6 KB |
 | `docs/IMPLEMENTATION_STATUS_AR.md` | 26.0 KB |
 | `docs/LAUNCH_AND_MARKETING_PLAN_AR.md` | 5.9 KB |
 | `docs/MASTER_INNOVATION_PACK.md` | 6.1 KB |
 | `docs/MASTER_PLATFORM_EVOLUTION_PROMPT_AR.md` | 13.6 KB |
 | `docs/MIGRATION_HISTORY_RECONCILIATION_AR.md` | 1.5 KB |
+| `docs/PERF-PHONE-AR.md` | 7.0 KB |
 | `docs/ROLLBACK-AR.md` | 2.9 KB |
 | `docs/SCALE-500-AR.md` | 2.3 KB |
 | `docs/SECURITY.md` | 5.5 KB |
@@ -242,6 +245,8 @@
 | `README.md` | 5.1 KB |
 | `scripts/brand/build-icons.mjs` | 9.9 KB |
 | `scripts/brand/README.md` | 1.4 KB |
+| `scripts/changed-files-report.mjs` | 2.1 KB |
+| `scripts/file-inventory.mjs` | 4.4 KB |
 | `scripts/refresh-identity-baseline.mjs` | 1.7 KB |
 | `scripts/site-url.mjs` | 3.8 KB |
 | `scripts/weekly-reports.mjs` | 9.8 KB |
@@ -299,7 +304,7 @@
 | `src/components/AcademyNotes.tsx` | 7.1 KB |
 | `src/components/AcademyOperations.tsx` | 25.1 KB |
 | `src/components/AcademyOwnerConsole.tsx` | 13.2 KB |
-| `src/components/AcademyParentInvite.tsx` | 9.1 KB |
+| `src/components/AcademyParentInvite.tsx` | 9.2 KB |
 | `src/components/AcademyParentReports.tsx` | 12.3 KB |
 | `src/components/AcademyPersonalizer.tsx` | 12.3 KB |
 | `src/components/AcademyPhrasebook.tsx` | 10.6 KB |
@@ -583,6 +588,7 @@
 | `tests/pass65-essay-review-and-print.test.mjs` | 5.2 KB |
 | `tests/pass66-free-plan-and-reports.test.mjs` | 4.1 KB |
 | `tests/pass67-qr-expiry.test.mjs` | 4.5 KB |
+| `tests/pass68-perf-budget.test.mjs` | 6.1 KB |
 | `tests/personal-vocabulary.test.mjs` | 1.3 KB |
 | `tests/practice-lab.test.mjs` | 0.7 KB |
 | `tests/pwa-reliability.test.mjs` | 9.1 KB |
