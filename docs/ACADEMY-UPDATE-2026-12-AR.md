@@ -1634,3 +1634,19 @@ npm run build    # type-check + production build
 
 **الملفات:** `scripts/file-inventory.mjs` (جديد) · `tests/pass68-perf-budget.test.mjs` (جديد) · `docs/FILE-INVENTORY-AR.md` (جديد) · `docs/PERF-PHONE-AR.md` (جديد) · ٧ مكوّنات (سمات lazy فقط) · `sw.js`.
 **الكاش:** `v103` · **الاختبارات:** 421/421.
+
+---
+
+## Pass 69 — القاموس داخل ركن الألعاب + استضافة مجانية شغّالة (ديسمبر ٢٠٢٦)
+
+**١) القاموس جوه المنصة وفي الألعاب** 📚🎮
+- القاموس الكبير (**87,423 كلمة**) موجود في `public/dictionary/` — **مفيش حاجة الطالب ينزّلها**، والتحميل حرف واحد عند الحاجة.
+- ركن **EL ABBADY FUNNY** فيه ٤ ألعاب على كلمات القاموس (امتحان سريع · معنى الكلمة · التهجئة · سرعة ٦٠ ثانية) + نطق 🔊 لكل كلمة + حفظ نقاط على الجهاز.
+- **جديد**: اختيار الحرف من A إلى Z · زرار «زود ٥ حروف» · عدّاد الكلمات المتاحة · بداية سريعة بحرفين · منع تكرار الكلمات.
+
+**٢) استضافة الفيديو والملفات المجانية** 🗺️
+- `media.ts`: روابط **Cloudflare R2** و **Backblaze B2** بقت تتشغّل **جوه المشغل** حتى من غير امتداد (`.mp4` مش شرط).
+- `docs/FREE-PLAN-2026-AR.md`: خريطة التخزين المعتمدة — Unlisted لكل الفيديوهات · R2 للـMP4/PDF · B2 لأرشيف PDF · Drive للحلول والمراجعات + خطوات كل واحدة.
+
+**الملفات:** `src/lib/bundledDictionary.ts` · `src/components/AcademyWordGames.tsx` · `src/lib/media.ts` · `styles.css` · `tests/pass69-dictionary-games.test.mjs` (جديد) · `docs/DICTIONARY-AND-GAMES-AR.md` (جديد) · `docs/FREE-PLAN-2026-AR.md`.
+**الكاش:** `v104` · **الاختبارات:** 422/422.

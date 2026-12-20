@@ -33,5 +33,5 @@ test('pass35: زرار اختبار مفتاح الذكاء الاصطناعي',
 
 test('pass35: الامتحان بيظهر فورًا بعد التسجيل التلقائي', () => {
   assert.match(contents, /setReloadToken\(\(value\) => value \+ 1\);/);
-  assert.match(sw, /adel-academy-shell-v103/);
+  assert.match(sw, /adel-academy-shell-v104/);
 });

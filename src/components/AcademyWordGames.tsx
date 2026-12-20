@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Gamepad2, Loader2, RotateCcw, Sparkles, Timer, Volume2, XCircle } from 'lucide-react';
 import { dictionaryWords, type DictWord } from '../data/academyDictionary';
-import { loadBundledWords } from '../lib/bundledDictionary';
+import { BUNDLED_LETTERS, loadBundledWordsFromLetters } from '../lib/bundledDictionary';
 import { speak } from '../lib/speech';
 
 type Mode = 'menu' | 'exam' | 'meaning' | 'spell' | 'rush';
@@ -110,7 +110,9 @@ export default function AcademyWordGames({ onMessage }: { onMessage?: (message: 
   const [source, setSource] = useState<'academy' | 'full'>('academy');
   const [level, setLevel] = useState<(typeof LEVELS)[number] | 'all'>('all');
   const [fullWords, setFullWords] = useState<DictWord[]>([]);
+  const [loadedLetters, setLoadedLetters] = useState<string[]>([]);
   const [loadingFull, setLoadingFull] = useState(false);
+  const [letterPick, setLetterPick] = useState('');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -138,17 +140,53 @@ export default function AcademyWordGames({ onMessage }: { onMessage?: (message: 
 
   const totalAvailable = pool.length;
 
+  /** بيضيف حروف جديدة لكلمات القاموس من غير ما يعيد تحميل المحمّل قبل كده. */
+  async function addLetters(letters: string[]) {
+    const fresh = letters
+      .map((letter) => letter.trim().charAt(0).toLowerCase())
+      .filter((letter) => letter && BUNDLED_LETTERS.includes(letter) && !loadedLetters.includes(letter));
+    if (!fresh.length) {
+      onMessage?.('الحروف دي متحمّلة بالفعل — جرّب حرف تاني أو «زود ٥ حروف».');
+      return;
+    }
+    setLoadingFull(true);
+    try {
+      const rows = await loadBundledWordsFromLetters(fresh, 200);
+      setFullWords((current) => {
+        const seen = new Set(current.map((word) => word.en.trim().toLowerCase()));
+        const merged = [...current];
+        for (const word of rows) {
+          const key = word.en.trim().toLowerCase();
+          if (!key || seen.has(key)) continue;
+          seen.add(key);
+          merged.push(word);
+        }
+        return merged;
+      });
+      setLoadedLetters((current) => [...current, ...fresh]);
+      if (!rows.length) onMessage?.('ملفات القاموس مش متاحة دلوقتي — كلمات الأكاديمية شغالة عادي.');
+      else onMessage?.(`اتضافت كلمات ${fresh.map((letter) => letter.toUpperCase()).join(' · ')} — العب بيها دلوقتي.`);
+    } finally {
+      setLoadingFull(false);
+    }
+  }
+
+  function addRandomLetters(count = 5) {
+    const remaining = BUNDLED_LETTERS.filter((letter) => !loadedLetters.includes(letter));
+    const picked = [...remaining].sort(() => Math.random() - 0.5).slice(0, count);
+    if (!picked.length) {
+      onMessage?.('كل حروف القاموس متحمّلة — العب براحتك.');
+      return;
+    }
+    void addLetters(picked);
+  }
+
   async function switchSource(next: 'academy' | 'full') {
     setSource(next);
     if (next === 'full' && !fullWords.length) {
-      setLoadingFull(true);
-      try {
-        const rows = await loadBundledWords();
-        setFullWords(rows);
-        if (!rows.length) onMessage?.('القاموس الكامل مش متحمّل دلوقتي — كلمات الأكاديمية شغالة.');
-      } finally {
-        setLoadingFull(false);
-      }
+      // بيبدأ بحرفين بس عشان أول فتحة تبقى سريعة على الموبايل، والباقي عند الطلب.
+      await addLetters(['a', 'b']);
+      setSource('full');
     }
   }
 
@@ -241,7 +279,7 @@ export default function AcademyWordGames({ onMessage }: { onMessage?: (message: 
             كلمات الأكاديمية <em>{dictionaryWords.length}</em>
           </button>
           <button type="button" className={'wg-source' + (source === 'full' ? ' active' : '')} onClick={() => void switchSource('full')} disabled={loadingFull}>
-            {loadingFull ? <Loader2 size={14} className="img2text-spin" /> : null} القاموس الكامل <em>{fullWords.length || '٨٧ ألف+'}</em>
+            {loadingFull ? <Loader2 size={14} className="img2text-spin" /> : null} القاموس الكامل <em>{fullWords.length ? fullWords.length.toLocaleString('ar-EG') : '٨٧ ألف+'}</em>
           </button>
         </div>
         <div className="wg-levels">
@@ -254,6 +292,36 @@ export default function AcademyWordGames({ onMessage }: { onMessage?: (message: 
             </button>
           ))}
           <small>{totalAvailable} كلمة في الفلتر ده</small>
+        </div>
+        <div className="wg-letters">
+          <span className="wg-letters-title">
+            📚 كلمات القاموس المدمج: <b>{fullWords.length.toLocaleString('ar-EG')}</b>
+            {loadedLetters.length ? ` من ${loadedLetters.length} حرف` : ' — ابدأ بحرف واحد'}
+          </span>
+          <select
+            aria-label="اختار حرف من القاموس"
+            value={letterPick}
+            onChange={(event) => {
+              const letter = event.target.value;
+              setLetterPick('');
+              if (letter) void addLetters([letter]);
+            }}
+            disabled={loadingFull}
+          >
+            <option value="">اختار حرف…</option>
+            {BUNDLED_LETTERS.map((letter) => (
+              <option key={letter} value={letter}>
+                {letter.toUpperCase()}
+                {loadedLetters.includes(letter) ? ' ✓' : ''}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="wg-level" onClick={() => addRandomLetters(5)} disabled={loadingFull}>
+            {loadingFull ? <Loader2 size={13} className="img2text-spin" /> : null} زود ٥ حروف
+          </button>
+          <small>
+            الكلمات موجودة جوه ملفات المنصة — مفيش تحميل خارجي، وبتتحمّل حرف حرف عشان الموبايل يفضل سريع.
+          </small>
         </div>
       </div>
 
