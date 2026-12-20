@@ -7706,3 +7706,38 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .app[data-theme="dark"] .essay-review-card{background:#0d2029;border-color:#1d4d4a}
 .app[data-theme="dark"] .essay-review-answer{background:#10242c;border-color:#1d4d4a}
 .app[data-theme="dark"] .essay-review-answer p{color:#cfe6e2}
+
+/* ===== باتش 66: الخطة المجانية والتخزين ===== */
+.freeplan{display:grid;gap:14px}
+.freeplan-head b{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:#123c47}
+.freeplan-head small{display:block;color:#7b9a97;font-size:11px;font-weight:700;margin-top:4px;line-height:1.6}
+.freeplan-block{border:1px solid #e6eff4;border-radius:16px;padding:12px;background:#fff;display:grid;gap:9px}
+.freeplan-block h3{margin:0;font-size:13px;color:#123c47;display:inline-flex;align-items:center;gap:6px}
+.freeplan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.freeplan-card{border:1px solid #e6eff4;border-radius:13px;padding:10px;display:grid;gap:3px;background:#fbfdfe}
+.freeplan-card b{font-size:12.5px;color:#123c47}
+.freeplan-card span{font-size:11.5px;font-weight:900}
+.freeplan-card small{font-size:10.5px;color:#8aa4b1;font-weight:700;line-height:1.5}
+.freeplan-card.good span{color:#1a7f4b}
+.freeplan-card.warn span{color:#b4552a}
+.freeplan-note{margin:0;display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.7;color:#4a6578;background:#f6fbfa;border-radius:12px;padding:9px 11px}
+.freeplan-note svg{flex:none;margin-top:2px}
+.freeplan-link{display:grid;gap:8px}
+.freeplan-link label{display:grid;gap:5px;font-size:11px;font-weight:800;color:#52627e}
+.freeplan-link input{border:1px solid #dfe6f0;border-radius:10px;padding:9px 11px;font:inherit;font-size:12px;direction:ltr;text-align:left}
+.freeplan-result{display:grid;gap:4px;border-radius:12px;padding:9px 11px;font-size:11.5px}
+.freeplan-result.ok{background:#eefaf2;border:1px solid #bfe6cf;color:#1a7f4b}
+.freeplan-result.bad{background:#fff6f0;border:1px solid #f3d7c2;color:#a05a1c}
+.freeplan-result b{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.freeplan-result small{color:#5e7d78;font-weight:700}
+.freeplan-result .ws-action{justify-self:start;display:inline-flex;align-items:center;gap:5px;font-size:11px}
+.freeplan-list{margin:0;padding-inline-start:18px;display:grid;gap:6px;font-size:11.5px;line-height:1.7;color:#4a6578}
+.freeplan-secrets{display:flex;gap:6px;flex-wrap:wrap}
+.freeplan-secrets button{display:inline-flex;align-items:center;gap:6px;border:1px dashed #0f7d74;background:#f1faf8;color:#0b6b63;border-radius:10px;padding:6px 10px;font:inherit;font-size:11px;cursor:pointer}
+.freeplan-secrets button code{font-size:10.5px;direction:ltr}
+.freeplan-secrets button.copied{background:#0f7d74;color:#fff;border-style:solid}
+.freeplan-hint{font-size:10.5px;color:#8aa4b1;font-weight:700;line-height:1.6}
+.app[data-theme="dark"] .freeplan-block,.app[data-theme="dark"] .freeplan-card{background:#0d2029;border-color:#1d4d4a}
+.app[data-theme="dark"] .freeplan-block h3,.app[data-theme="dark"] .freeplan-card b,.app[data-theme="dark"] .freeplan-head b{color:#e6fbf7}
+.app[data-theme="dark"] .freeplan-note{background:#10242c;color:#a7c6c2}
+.app[data-theme="dark"] .freeplan-link input{background:#10242c;border-color:#1d4d4a;color:#e6fbf7}

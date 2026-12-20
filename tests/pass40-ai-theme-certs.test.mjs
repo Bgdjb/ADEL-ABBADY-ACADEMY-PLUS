@@ -48,5 +48,5 @@ test('pass40: شهادات بهوية الأكاديمية و٣ أشكال', () 
   assert.match(styles, /\.cert-sheet\.cert-style-gold\{/);
   assert.match(styles, /\.cert-sheet\.cert-style-comic\{/);
   assert.match(styles, /\.cert-seal\{/);
-  assert.match(sw, /adel-academy-shell-v100/);
+  assert.match(sw, /adel-academy-shell-v101/);
 });

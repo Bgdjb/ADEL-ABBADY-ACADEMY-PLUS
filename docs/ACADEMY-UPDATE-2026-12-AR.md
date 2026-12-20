@@ -1567,3 +1567,21 @@ npm run build    # type-check + production build
 
 **الملفات:** `AcademyEssayReview.tsx` (جديد) · `src/lib/resultPrint.ts` (جديد) · `AcademyWorkspace.tsx` · `App.tsx` · `styles.css` · migration جديدة · `tests/pass65-essay-review-and-print.test.mjs`.
 **الكاش:** `v100` · **الاختبارات:** 417/417.
+
+## باتش 66 — الخطة المجانية: تخزين أكبر + تقرير أسبوعي بالإيميل 💸
+
+**١) صفحة «الخطة المجانية 💸»** (جديد في القائمة للمستر/الأدمن)
+- جدول حقيقي: Supabase المجاني = **١ جيجا** تخزين (مش ٢)، والبدائل المجانية: **YouTube Unlisted** للفيديو · **Cloudflare R2 ١٠ جيجا** · **Backblaze B2 ١٠ جيجا** · **Drive ١٥ جيجا** = **٣٦ جيجا+ ببلاش**.
+- خانة **فحص رابط**: تلزق أي رابط فيديو/PDF والمنصة تقولك نوعه، سليم ولا لأ، وتنسخلك الرابط الجاهز للدرس (يوتيوب embed / درايف preview).
+- شرح عدد الطلاب المتزامنين: الواجهة على GitHub Pages **بلا حد أقصى**، والحد الحقيقي هو اتصالات الداتابيز المجانية.
+- جدول الإشعارات: **واتساب تلقائي = مدفوع بعد ١٠٠٠ محادثة/شهر**، لكن **روابط wa.me + Telegram Bot مجانيين ١٠٠٪**.
+
+**٢) تقرير أسبوعي على الإيميل — مجانًا** 📧
+- `scripts/weekly-reports.mjs`: بيجمع آخر ٧ أيام لكل طالب (تسليمات + درجات + امتحانات + حضور) وبيبعت إيميل عربي منسّق لولي الأمر عبر **Resend (٣٠٠٠ إيميل/شهر مجانًا)**.
+- `.github/workflows/weekly-parent-reports.yml`: كل **سبت ٨:٠٠ القاهرة** + تشغيل يدوي، وبيشتغل **وضع تجربة** لو الأسرار مش موجودة (مفيش فشل ولا رسائل).
+- migration جديدة: `academy_profiles.email` + trigger بيمزامن الإيميل مع `auth.users` ( **اتطبّقت فعليًا** ✅ وامتلأت إيميلات الحسابات الموجودة).
+
+**٣) الدليل الكامل:** `docs/FREE-PLAN-2026-AR.md` — الأرقام، البدائل، وخطوات الأسرار.
+
+**الملفات:** `AcademyFreePlan.tsx` (جديد) · `scripts/weekly-reports.mjs` (جديد) · `.github/workflows/weekly-parent-reports.yml` (جديد) · `docs/FREE-PLAN-2026-AR.md` (جديد) · `App.tsx` · `AcademyWorkspace.tsx` · `styles.css` · migration جديدة · `tests/pass66-free-plan-and-reports.test.mjs`.
+**الكاش:** `v101` · **الاختبارات:** 418/418.
