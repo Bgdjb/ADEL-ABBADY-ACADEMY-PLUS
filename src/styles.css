@@ -7749,3 +7749,14 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .app[data-theme="dark"] .freeplan-block h3,.app[data-theme="dark"] .freeplan-card b,.app[data-theme="dark"] .freeplan-head b{color:#e6fbf7}
 .app[data-theme="dark"] .freeplan-note{background:#10242c;color:#a7c6c2}
 .app[data-theme="dark"] .freeplan-link input{background:#10242c;border-color:#1d4d4a;color:#e6fbf7}
+
+/* ── تظبيط اسم الطالب والقائمة اللي فوق — الهوية البصرية ── */
+html body .app .sidebar .sidebar-account{gap:11px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#152740,#1e3a5c);border:1px solid #2e4d7a;box-shadow:0 8px 20px rgba(2,10,24,.35)}
+html body .app .sidebar .sidebar-account-avatar{border-radius:12px;background:linear-gradient(145deg,#0f766e,#0b4f4a);color:#d9fff3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+html body .app .sidebar .sidebar-account-copy b{background:linear-gradient(92deg,#ffd166,#8be9c9 55%,#6fd3e7);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-size:12.5px;font-weight:800;letter-spacing:.2px}
+html body .app[data-theme="light"] .sidebar .sidebar-account-copy b{background:linear-gradient(92deg,#b97e10,#0f766e 55%,#0e7490);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html body .app .sidebar .sidebar-account-copy small{justify-self:start;background:rgba(20,184,166,.15);border:1px solid rgba(45,212,191,.4);color:#7ef0d4;border-radius:999px;padding:2px 9px;font-size:9.5px;font-weight:700;line-height:1.6}
+html body .app[data-theme="light"] .sidebar .sidebar-account-copy small{background:rgba(15,118,110,.12);border-color:rgba(15,118,110,.35);color:#0f766e}
+html body .app .sidebar .brand-word b{background:linear-gradient(92deg,#ffd166,#8be9c9);-webkit-background-clip:text;background-clip:text;color:transparent!important;letter-spacing:.6px}
+html body .app .sidebar .nav-search{border-radius:12px}
+html body .app .sidebar .nav-level-row{border-radius:12px}

@@ -38,7 +38,7 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
     return found || lessons[0] || currentGrade.lessons[0];
   }, [currentGrade, lessonId, lessons]);
 
-  const summary = useMemo(() => summariseLesson(lesson, `${currentGrade.short} · ${(lesson.term || 1) === 2 ? 'الترم الثاني' : 'الترم الأول'}`), [lesson, currentGrade]);
+  const summary = useMemo(() => summariseLesson(lesson, `${currentGrade.short} · ${(lesson.term || 1) === 2 ? 'الترم الثاني' : 'الترم الأول'}`, currentGrade.key), [lesson, currentGrade]);
 
   useEffect(() => {
     if (!lessons.length) return;
@@ -78,6 +78,9 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
       ...summary.mistakes.map((line) => `⚠️ ${line}`),
       '',
       `كلمات مفتاحية: ${summary.keywords.join(', ')}`,
+      ...(summary.vocab?.length ? ['', 'كلمات الدرس:', ...summary.vocab.map((word) => `• ${word.en} — ${word.ar}`)] : []),
+      ...(summary.phrases?.length ? ['', 'عبارات تنفع في المواقف:', ...summary.phrases.map((phrase) => `• ${phrase.en} — ${phrase.ar}`)] : []),
+      ...(summary.check?.length ? ['', 'اختبر نفسك:', ...summary.check.map((item) => `• ${item.q} ← ${item.a}`)] : []),
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -124,7 +127,7 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
         <div>
           <span className="eyebrow">LESSON SUMMARIES · READY TO SAVE</span>
           <h2>ملخصات الدروس 📄</h2>
-          <p>اختار صفك والترم والدرس — يطلع لك ملخص منسّق فيه القاعدة والصيغ والأمثلة والأخطاء الشائعة، وتقدر تحمّله صورة أو تطبعه.</p>
+          <p>اختار صفك والترم والدرس — يطلع لك ملخص منسّق فيه القاعدة والصيغ والأمثلة والأخطاء الشائعة والكلمات والعبارات واختبر نفسك، وتقدر تحمّله صورة فيها كل حاجة أو تطبعه. 🖼️</p>
         </div>
         <div className="ls-hero-badge">
           <b>{CURRICULUM.reduce((total, row) => total + row.lessons.length, 0)}</b>
@@ -161,16 +164,16 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
 
       <div className="ls-actions">
         <button type="button" className="primary" onClick={saveImage}>
-          <Download size={16} /> حمّل الملخص صورة
+          <Download size={16} /> 🖼️ حمّل الملخص صورة
         </button>
         <button type="button" className="secondary" onClick={() => window.print()}>
-          <Printer size={16} /> طباعة / PDF
+          <Printer size={16} /> 🖨️ طباعة / PDF
         </button>
         <button type="button" className="secondary" onClick={() => { void copySummary(); }}>
-          <Copy size={16} /> نسخ الملخص
+          <Copy size={16} /> 📋 نسخ الملخص
         </button>
         <button type="button" className="secondary" onClick={() => { void askAiDeeper(); }} disabled={busy}>
-          {busy ? <Loader2 size={16} className="img2text-spin" /> : <Bot size={16} />} شرح أعمق بالذكاء الاصطناعي
+          {busy ? <Loader2 size={16} className="img2text-spin" /> : <Bot size={16} />} 🤖 شرح أعمق بالذكاء الاصطناعي
         </button>
       </div>
       {aiNote && <p className="ls-ai-note"><Sparkles size={15} /> {aiNote}</p>}
@@ -220,6 +223,41 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
             <b>🧠 اسأل نفسك</b>
             <ol>{summary.askYourself.map((question) => <li key={question}>{question}</li>)}</ol>
           </section>
+
+          {summary.vocab?.length ? (
+            <section className="ls-examples">
+              <b>📚 كلمات الدرس المهمة</b>
+              <ul>
+                {summary.vocab.map((word) => (
+                  <li key={word.en}>
+                    <span dir="ltr">{word.en}</span>
+                    <small>{word.ar}</small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {summary.phrases?.length ? (
+            <section className="ls-examples">
+              <b>🗨️ عبارات تنفع في المواقف</b>
+              <ul>
+                {summary.phrases.map((phrase) => (
+                  <li key={phrase.en}>
+                    <span dir="ltr">{phrase.en}</span>
+                    <small>{phrase.ar}</small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {summary.check?.length ? (
+            <section className="ls-ask">
+              <b>✅ اختبر نفسك بسرعة</b>
+              <ol>{summary.check.map((item) => <li key={item.q}>{item.q} ← <b>{item.a}</b></li>)}</ol>
+            </section>
+          ) : null}
         </article>
 
         <aside className="ls-preview">

@@ -2,7 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {ArrowLeft,BookOpen,Brain,CheckCircle2,Cloud,CloudOff,ExternalLink,Gamepad2,RefreshCw,RotateCcw,Sparkles,Star,Trophy,Volume2,WifiOff,X,Zap} from 'lucide-react';
 import {dictionaryWords,themeLabelEmoji,type DictWord} from '../data/academyDictionary';
-import {gradeFromLabel,wordsForGrade} from '../data/academyContentLibrary';
+import {gradeFromLabel,phrasesForGrade,wordsForGrade} from '../data/academyContentLibrary';
 import {speak} from '../lib/speech';
 import AcademyWordGames from './AcademyWordGames';
 
@@ -115,7 +115,9 @@ const bankWords=useMemo(()=>payload.bank.map(en=>dictionaryWords.find(w=>w.en===
  // كلمات منهج الصف من مكتبة المحتوى المركزية — بتتضاف لألعاب «العبادي فاني».
  const gradeWords=useMemo(()=>{
   const key=gradeFromLabel(profile?.grade_level);
-  return wordsForGrade(key).map((word)=>({en:word.en,ar:word.ar,level:'B1' as const,theme:word.theme,example:word.example}));
+  const words=wordsForGrade(key).map((word)=>({en:word.en,ar:word.ar,level:'B1' as const,theme:word.theme,example:word.example}));
+  const phrases=phrasesForGrade(key).map((phrase)=>({en:phrase.en,ar:phrase.ar,level:'B1' as const,theme:phrase.theme,example:phrase.example.en}));
+  return [...words,...phrases];
  },[profile?.grade_level]);
  const pool=useMemo(()=>{
   const base=pickWords(30,theme,gradeWords);

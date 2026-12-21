@@ -4,7 +4,6 @@ import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../src/components/AcademyStudyMotivation.tsx',import.meta.url),'utf8');
 const app=await readFile(new URL('../src/App.tsx',import.meta.url),'utf8');
 const studentHub=await readFile(new URL('../src/components/AcademyStudentHub.tsx',import.meta.url),'utf8');
-const studyCoach=await readFile(new URL('../src/components/AcademyStudyCoach.tsx',import.meta.url),'utf8');
 const workspace=await readFile(new URL('../src/components/AcademyWorkspace.tsx',import.meta.url),'utf8');
 const leaderMigration=await readFile(new URL('../supabase/migrations/20261217045600_leader_certificates.sql',import.meta.url),'utf8');
 test('student motivation dashboard is connected to achievements',()=>{
@@ -37,11 +36,9 @@ test('full-score exams and assignments unlock a real Leader Certificate',()=>{
  assert.match(leaderMigration,/certificate_awarded/);
 });
 
-test('students without pending work receive varied meaningful learning activities',()=>{
- assert.match(studyCoach,/enrichmentActivities/);
- assert.match(studyCoach,/كلمات جديدة في جمل حقيقية/);
- assert.match(studyCoach,/تحدي استرجاع الأخطاء/);
- assert.match(studyCoach,/فقرة كتابة صغيرة/);
- assert.match(studyCoach,/خطة لمّ التراكم/);
- assert.match(studyCoach,/Date\.now\(\)\/86400000/);
+test('daily focus space and what-to-study-next widgets are removed from the home interface',()=>{
+ assert.doesNotMatch(app,/AcademyFocusCenter/);
+ assert.doesNotMatch(app,/AcademyStudyCoach/);
+ assert.doesNotMatch(app,/مساحة التركيز اليومية/);
+ assert.doesNotMatch(app,/ماذا تذاكر بعد ذلك/);
 });
