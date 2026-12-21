@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Bot, CheckCircle2, Hourglass, Lightbulb, RefreshCw, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
-import { COUNCIL_AGENTS, runCouncil, weekKeyOf, type CouncilReport, type CouncilStats } from '../lib/devCouncil';
+import { COUNCIL_AGENTS, innovationProposalsForWeek, runCouncil, weekKeyOf, type CouncilReport, type CouncilStats, type ProposalDraft } from '../lib/devCouncil';
 import {
   CONTENT_GRADES, GRAMMAR_LIBRARY, PHRASES_LIBRARY, QUESTION_LIBRARY, READING_LIBRARY,
   TRANSLATION_LIBRARY, VOCAB_LIBRARY, WRITING_LIBRARY,
@@ -37,7 +37,7 @@ export default function AcademyAICouncil({ supabase, userId, role }: Props) {
   async function loadStats(): Promise<CouncilStats> {
     const [
       suggestionsOpen, ticketsOpen, ticketsHigh, reportsUnreviewed,
-      aiTasks, aiTaskErrors, students, teachers, parents,
+      aiTasks, aiTaskErrors, students, managers, parents,
       coursesTotal, coursesPublished, lessonsTotal, resourcesTotal,
       submissions, submissionsGraded, quizAttempts, certificates, knowledgeRows,
     ] = await Promise.all([
@@ -48,7 +48,7 @@ export default function AcademyAICouncil({ supabase, userId, role }: Props) {
       countOf(cnt('academy_ai_tasks')),
       countOf(() => supabase.from('academy_ai_tasks').select('id', { count: 'exact', head: true }).not('error_message', 'is', null)),
       countOf(() => supabase.from('academy_profiles').select('id', { count: 'exact', head: true }).eq('academy_role', 'student')),
-      countOf(() => supabase.from('academy_profiles').select('id', { count: 'exact', head: true }).eq('academy_role', 'teacher')),
+      countOf(() => supabase.from('academy_profiles').select('id', { count: 'exact', head: true }).eq('academy_role', 'admin')),
       countOf(() => supabase.from('academy_profiles').select('id', { count: 'exact', head: true }).eq('academy_role', 'parent')),
       countOf(cnt('courses')),
       countOf(() => supabase.from('courses').select('id', { count: 'exact', head: true }).eq('published', true)),
@@ -63,7 +63,7 @@ export default function AcademyAICouncil({ supabase, userId, role }: Props) {
     const lessonsPerGradeMin = CURRICULUM.length ? Math.min(...CURRICULUM.map((g) => g.lessons.length)) : 0;
     return {
       suggestionsOpen, ticketsOpen, ticketsHigh, reportsUnreviewed,
-      aiTasks, aiTaskErrors, students, teachers, parents,
+      aiTasks, aiTaskErrors, students, managers, parents,
       coursesTotal, coursesPublished, lessonsTotal, resourcesTotal,
       submissions, submissionsGraded, quizAttempts, certificates, knowledgeRows,
       lessonsPerGradeMin,
@@ -83,7 +83,12 @@ export default function AcademyAICouncil({ supabase, userId, role }: Props) {
     const loaded = await loadStats();
     setStats(loaded);
     const fresh = runCouncil(loaded);
-    setReport(fresh);
+    const mergedByTitle = new Map<string, ProposalDraft>();
+    for (const p of [...fresh.proposals, ...innovationProposalsForWeek(wk, 8)]) {
+      if (!mergedByTitle.has(p.title)) mergedByTitle.set(p.title, p);
+    }
+    const freshAll = { ...fresh, proposals: [...mergedByTitle.values()] };
+    setReport(freshAll);
     const { data: existing } = await supabase
       .from('academy_dev_proposals')
       .select('*')
@@ -92,18 +97,37 @@ export default function AcademyAICouncil({ supabase, userId, role }: Props) {
     if (existing && existing.length) {
       setProposals(existing as ProposalRow[]);
       setNote(`فحص الأسبوع ${wk} جاهز — المقترحات دي اتبعتت لحضرتك للموافقة، ولا حاجة هتتغير قبل قرارك.`);
-    } else if (fresh.proposals.length) {
-      const rows = fresh.proposals.map((p) => ({
-        week_key: wk, agent_id: p.agentId, agent_name: p.agentName, title: p.title, detail: p.detail,
-        area: p.area, priority: p.priority, effort: p.effort, impact: p.impact, evidence: p.evidence,
-        status: 'pending', created_by: userId || null,
-      }));
-      const { data: inserted, error } = await supabase.from('academy_dev_proposals').insert(rows).select('*');
-      if (error) {
-        setNote(`المجلس فحص المنصة وجهّز ${fresh.proposals.length} مقترحاً (معاينة تحت) — تعذّر حفظها في قاعدة البيانات: ${error.message}`);
+    } else if (freshAll.proposals.length) {
+      const { data: seenRows } = await supabase.from('academy_dev_proposals').select('title').limit(1000);
+      const seenTitles = new Set(((seenRows || []) as { title: string }[]).map((r) => r.title));
+      const freshOnes = freshAll.proposals.filter((p) => !seenTitles.has(p.title));
+      if (!freshOnes.length) {
+        setProposals([]);
+        setNote(`فحص الأسبوع ${wk} خلص: كل المقترحات والأفكار المطروحة اتعرضت واتسجل قرارك فيها قبل كده — مفيش جديد النهاردة.`);
       } else {
-        setProposals((inserted || []) as ProposalRow[]);
-        setNote(`فحص الأسبوع ${wk} خلص: المجلس بصّ في كل حتت المنصة وجهّز ${fresh.proposals.length} مقترحات — مستنية موافقتك تحت.`);
+        const rows = freshOnes.map((p) => ({
+          week_key: wk, agent_id: p.agentId, agent_name: p.agentName, title: p.title, detail: p.detail,
+          area: p.area, priority: p.priority, effort: p.effort, impact: p.impact, evidence: p.evidence,
+          status: 'pending', created_by: userId || null,
+        }));
+        const { data: inserted, error } = await supabase.from('academy_dev_proposals').insert(rows).select('*');
+        if (error) {
+          setNote(`المجلس فحص المنصة وجهّز ${freshOnes.length} مقترحاً (معاينة تحت) — تعذّر حفظها في قاعدة البيانات: ${error.message}`);
+        } else {
+          setProposals((inserted || []) as ProposalRow[]);
+          // إشعار على المنصة لكل المديرين — «مدير» = admin بصلاحيات كاملة مثل صاحب المنصة
+          const { data: adminRows } = await supabase.from('academy_profiles').select('id').eq('academy_role', 'admin').eq('account_status', 'active');
+          const adminIds = ((adminRows || []) as { id: string }[]).map((a) => a.id);
+          if (adminIds.length) {
+            await supabase.from('academy_notifications').insert(adminIds.map((uid) => ({
+              user_id: uid,
+              title: '📋 مقترحات تطوير جديدة في انتظار موافقتك',
+              body: `مجلس تطوير المنصة (${COUNCIL_AGENTS.length} وكيلاً) جهّز ${inserted?.length || freshOnes.length} مقترحات جديدة — تطوير وكودنج ومميزات وتفاعليات وسهولة للطالب. افتح تبويب «التقارير» لوافق أو ترفض. لا شيء سيتغير قبل قرارك.`,
+              notification_type: 'council',
+            })));
+          }
+          setNote(`فحص الأسبوع ${wk} خلص: المجلس بصّ في كل المنصة وجهّز ${inserted?.length || freshOnes.length} مقترحات (بيانات + أفكار تطوير) — مستنية موافقتك تحت، واتبعتتلك إشعاراً على المنصة كمدير.`);
+        }
       }
     } else {
       setProposals([]);
@@ -156,9 +180,9 @@ export default function AcademyAICouncil({ supabase, userId, role }: Props) {
   return <section className="council-wrap" dir="rtl">
     <div className="grammar-head">
       <div>
-        <span className="eyebrow">WEEKLY AI COUNCIL · 30 AGENTS</span>
+        <span className="eyebrow">WEEKLY AI COUNCIL · 34 AGENTS</span>
         <h3>🧠🏛️ مجلس تطوير الذكاء الاصطناعي</h3>
-        <p>٣٠ وكيل ذكاء اصطناعي متخصصين بيفحصوا المنصة كلها كل أسبوع: تعليقات الطلاب، التذاكر، البلاغات، أداء البوت، المناهج صف صف، الكورسات، الملفات، الواجبات، السرعة، الأمان والتخزين — وبيجهّزوا ملخص ومقترحات تطوير.</p>
+        <p>٣٤ وكيل ذكاء اصطناعي متخصصين بيفحصوا المنصة كلها كل أسبوع: تعليقات الطلاب، التذاكر، البلاغات، أداء البوت، المناهج صف صف، الكورسات، الملفات، الواجبات، السرعة، الأمان والتخزين — وبيجهّزوا ملخصات ومقترحات تطوير في كل المجالات: الكودنج، المميزات الجديدة، سهولة الطالب، والتفاعليات — كلها بتوصلك إشعاراً على المنصة كمدير ومستنية موافقتك، ولا حاجة بتتغير قبل قرارك.</p>
       </div>
       <button type="button" className="ws-action" disabled={busy || loading} onClick={() => void rerun()}><RefreshCw size={15} /> شغّل فحص جديد</button>
     </div>

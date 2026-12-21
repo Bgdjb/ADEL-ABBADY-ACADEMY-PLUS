@@ -123,7 +123,7 @@ test('٦) أزرار المستر = المدير في كل الشاشات', () =
   ]) {
     assert.ok(app.includes(snippet), snippet);
   }
-  assert.ok(staffHome.includes("role === 'admin' ? 'مدير' : 'مدرس'"));
+  assert.ok(staffHome.includes('<small>مدير</small>') && !staffHome.includes("'مدرس'"));
 });
 
 test('٦) مكتبات الحفظ بترفض الأسئلة الناقصة وبتحفظ الاختيارات والإجابة', () => {
