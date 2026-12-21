@@ -5,6 +5,7 @@ import {
   Rocket, Sparkles, Trash2, Upload, Video, Wand2,
 } from 'lucide-react';
 import CourseCoverArt from './CourseCoverArt';
+import { uploadCourseAsset } from '../lib/fileStorage';
 import {
   craftLessonDescription, craftQualityNotes, craftRichDescription,
   craftTranscriptStub, parseLessonLink, smartCourseDefaults,
@@ -228,17 +229,17 @@ export default function AcademyCourseWizard({ supabase, profileId, onMessage, on
       setProgress('بنرفع الملفات والمرفقات…');
       let filesCount = 0;
       for (const file of uploadedFiles) {
-        if (file.size > 50 * 1024 * 1024) { onError(`«${file.name}» أكبر من ٥٠ ميجا — اتخطيناه.`); continue; }
         const kind = resourceKindOf(file.name, file.type);
         if (!['pdf', 'image'].includes(kind)) continue;
         const path = `${profileId}/${courseId}/${Date.now()}-${safeFileName(file.name)}`;
-        const upload = await supabase.storage.from('academy-assets').upload(path, file, { contentType: file.type || 'application/pdf', upsert: false });
-        if (upload.error) { onError(`«${file.name}»: ${upload.error.message}`); continue; }
+        let storedPath: string;
+        try { storedPath = (await uploadCourseAsset(supabase, file, path)).storedPath; }
+        catch (uploadErr) { onError(`«${file.name}»: ${uploadErr instanceof Error ? uploadErr.message : 'تعذر رفع الملف.'}`); continue; }
         const { error: fileRowError } = await supabase.from('course_resources').insert({
           course_id: courseId,
           title: file.name.replace(/\.[a-z0-9]+$/i, ''),
           resource_type: kind,
-          storage_path: path,
+          storage_path: storedPath,
           created_by: profileId,
         });
         if (fileRowError) throw new Error('الملف: ' + fileRowError.message);
