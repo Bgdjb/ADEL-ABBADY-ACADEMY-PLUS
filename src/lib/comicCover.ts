@@ -328,7 +328,7 @@ export function normalizeSpec(raw: unknown, fallback: ComicSpec): ComicSpec {
 }
 
 /** برومبت جاهز لو حب يستخدمه مع مولّد صور خارجي. */
-export function coverPromptFor(course: { title?: string; subject?: string | null; description?: string | null; grade_level?: string | null; school_year?: string | null }, spec: ComicSpec): string {
+export function coverPromptFor(course: { title?: string; subject?: string | null; description?: string | null; grade_level?: string | null; school_year?: string | null }, spec: ComicSpec, direction = ''): string {
   const grade = gradeProfileFor(course);
   const palette = paletteFor(spec.palette);
   const hook = descriptionHook(course);
@@ -337,6 +337,7 @@ export function coverPromptFor(course: { title?: string; subject?: string | null
     `Story to inspire the art: ${hook || `a student master English ${course.subject || 'grammar'}.`}`,
     `Scene: ${spec.scene}. Layout: ${spec.layout}.${grade ? ` Grade: ${grade.label} (${grade.code}).` : ''}`,
     `${spec.hero} facing ${spec.villain} — the student battles the English lesson itself.`,
+    direction ? `Requested cover direction from the academy owner (follow it closely): ${direction}` : '',
     `Big comic lettering reads "${spec.action}".`,
     spec.headline ? `Arabic headline banner: "${spec.headline}".` : '',
     spec.quote ? `Speech bubble: "${spec.quote}".` : '',

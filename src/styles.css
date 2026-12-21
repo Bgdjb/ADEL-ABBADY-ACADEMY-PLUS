@@ -7853,3 +7853,13 @@ html body .app .sidebar .nav-level-row{border-radius:12px}
 @keyframes cc2SweatDrop{0%{transform:translateY(0);opacity:0}35%{opacity:1}100%{transform:translateY(9px);opacity:0}}
 @keyframes cc2Pop{0%,100%{transform:scale(1) rotate(-1deg)}50%{transform:scale(1.05) rotate(1deg)}}
 @media(prefers-reduced-motion:reduce){.cca .cc2-bob,.cca .cc2-punch,.cca .cc2-cape,.cca .cc2-wobble,.cca .cc2-flutter,.cca .cc2-flame,.cca .cc2-sfx,.cca .cc2-drift,.cca .cc2-star,.cca .cc2-sweat,.cca-quote{animation:none!important}}
+
+/* ══ PASS 71 · ملخصات أعمق (قوانين + كلمات دالة) ورابط بنك الامتحانات وحقل شكل الغلاف المخصص ══ */
+.ls-exam-bank{display:grid;gap:7px;justify-items:start;background:linear-gradient(120deg,#e8f7f4,#fff8e6);border:1px solid #bfe3de;border-radius:14px;padding:13px 15px}
+.ls-exam-bank b{font-size:14px;color:#0b2a3a}
+.ls-exam-bank p{margin:0;font-size:12.5px;line-height:1.9;color:#456079}
+.cs-picker input[type=text]{border:1px solid #d6e4ef;border-radius:11px;padding:9px 12px;font-size:13px;font-family:inherit;color:#0b1e3a;background:#fff}
+.app[data-theme="dark"] .ls-exam-bank{background:linear-gradient(120deg,#0d2622,#181a12);border-color:#1d4d4a}
+.app[data-theme="dark"] .ls-exam-bank b{color:#eaf3ff}
+.app[data-theme="dark"] .ls-exam-bank p{color:#a9c4c2}
+.app[data-theme="dark"] .cs-picker input[type=text]{background:#0d1c2e;border-color:#23374f;color:#a9c4c2}

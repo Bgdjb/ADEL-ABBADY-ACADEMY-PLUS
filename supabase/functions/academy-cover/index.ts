@@ -96,6 +96,7 @@ Deno.serve(async (req) => {
     const tone = clean(body?.tone, 60, "heroic");
     const description = clean(body?.description, 700, "");
     const topics = clean(body?.topics, 300, "");
+    const direction = clean(body?.direction, 240, "");
 
     const key = (Deno.env.get("GEMINI_API_KEY") || "").trim();
     if (!key) return json({ error: "مصمّم الأغلفة محتاج GEMINI_API_KEY في أسرار Supabase.", needsKey: true }, 503);
@@ -106,6 +107,7 @@ Deno.serve(async (req) => {
       `الكورس: "${title}" — المادة: ${subject}${grade ? `، المرحلة: ${grade}` : ""}، النبرة: ${tone}.`,
       description ? `وصف الكورس (استوحِ منه القصة والمشهد والخصم): "${description}"` : "",
       topics ? `مواضيع الكورس: ${topics}` : "",
+      direction ? `طلب مباشر من صاحب الأكاديمية لشكل الغلاف — نفّذه كما هو قدر الإمكان وخلّي ده أولوية قصوى فوق أي اختيار عشوائي: "${direction}"` : "",
       "المطلوب: غلاف كوميكس مستوحى من وصف الكورس نفسه — البطل بيعافر القاعدة أو الامتحان أو الكلمات اللي في الوصف، وكل عنصر في الغلاف ليه معنى.",
       "أرجع JSON فقط بدون أي كلام إضافي بالشكل:",
       '{"layout":"duel|hero|burst|spotlight|panels|villain","palette":"teal-gold|midnight-gold|royal-teal|emerald-ink|amber-ink|comic-royal","scene":"stage|city|space|arena|class","action":"٣ كلمات إنجليزي كابيتال مستوحاة من الوصف وتنتهي بعلامة تعجب","tagline":"سطر عربي قصير جدًا يوصف الصراع","headline":"عنوان عربي كبير على الغلاف مستوحى من فكرة الكورس (أقل من ٤٦ حرف)","quote":"جملة في بالونة كوميكس بأقل من ٧٠ حرف","badge":"شارة قصيرة إنجليزي زي UNIT 3 أو REVIEW أو GRADE 12","emoji":"إيموجي واحد","hero":"اسم بطل قصير بالعربي","villain":"اسم الخصم بالعربي من محتوى الكورس"}',

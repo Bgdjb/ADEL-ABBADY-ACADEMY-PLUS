@@ -52,17 +52,23 @@ test('expansion: المكتبة اتوسعت في كل الأقسام لكل ص�
   }
 });
 
-test('lesson summary: الصورة فيها كل حاجة (كلمات + عبارات + اختبر نفسك)', async () => {
+test('lesson summary: صورة أعمق (قوانين + كلمات دالة + كلمات + عبارات) من غير أسئلة', async () => {
   const engine = await read('src/lib/curriculum.ts');
   assert.match(engine, /phrasesForGrade/);
   assert.match(engine, /wordsForGrade/);
-  assert.match(engine, /check:/);
+  assert.match(engine, /laws/);
+  assert.match(engine, /signalWords/);
+  assert.ok(!/check:/.test(engine), 'self-check removed from the summary engine');
   const card = await read('src/lib/lessonSummaryCard.ts');
   assert.ok(card.includes('كلمات الدرس المهمة'), 'vocab section on the card');
-  assert.ok(card.includes('اختبر نفسك'), 'self-check section on the card');
+  assert.ok(card.includes('قوانين الجرامر'), 'grammar laws section on the card');
+  assert.ok(card.includes('الكلمات الدالّة'), 'signal words section on the card');
+  assert.ok(!card.includes('اختبر نفسك'), 'no self-check questions on the card anymore');
   const summaries = await read('src/components/AcademyLessonSummaries.tsx');
   assert.ok(summaries.includes('كلمات الدرس'), 'vocab section in the UI');
-  assert.ok(summaries.includes('اختبر نفسك'), 'self-check section in the UI');
+  assert.ok(summaries.includes('قوانين الجرامر'), 'grammar laws section in the UI');
+  assert.ok(summaries.includes('بنك الامتحانات'), 'exam bank pointer in the UI');
+  assert.ok(!summaries.includes('اختبر نفسك بسرعة'), 'no self-check block in the UI anymore');
 });
 
 test('ai practice: العبارات مربوطة بأسئلة المحادثة والمفردات والألعاب', async () => {
