@@ -16,6 +16,7 @@ import {
   type CurriculumLesson,
 } from '../data/englishCurriculum';
 import { rateDifficulty } from './examQuality';
+import { CONTENT_GRADES, gradeFromLabel, phrasesForGrade, wordsForGrade, type ContentGradeKey } from '../data/academyContentLibrary';
 
 export { CURRICULUM, TERMS, curriculumStats, findLesson, gradeOf, lessonsByTerm, lessonsOf, searchCurriculum };
 export type { CurriculumGrade, CurriculumLesson };
@@ -81,10 +82,19 @@ export type LessonSummary = {
   keywords: string[];
   askYourself: string[];
   gradeLabel: string;
+  /** كلمات مهمة من مكتبة الصف — بتظهر في صورة الدرس لو الصف معروف. */
+  vocab?: { en: string; ar: string }[];
+  /** عبارات شائعة من بنك العبارات للصف. */
+  phrases?: { en: string; ar: string }[];
+  /** أسئلة اختبر نفسك من تدريبات الدرس نفسه (مع الإجابة). */
+  check?: { q: string; a: string }[];
 };
 
 /** ملخص منسّق للدرس — هو اللي بيتحوّل لكارت صورة في المنصة. */
-export function summariseLesson(lesson: CurriculumLesson, gradeLabel = ''): LessonSummary {
+export function summariseLesson(lesson: CurriculumLesson, gradeLabel = '', gradeKey?: string | null): LessonSummary {
+  const key: ContentGradeKey | null = gradeKey
+    ? (CONTENT_GRADES.some((grade) => grade.key === gradeKey) ? (gradeKey as ContentGradeKey) : gradeFromLabel(gradeKey))
+    : null;
   const points = [
     lesson.rule,
     ...lesson.form.map((line) => `الصيغة: ${line}`),
@@ -106,6 +116,9 @@ export function summariseLesson(lesson: CurriculumLesson, gradeLabel = ''): Less
       ...lesson.mistakes.slice(0, 1).map((mistake) => `ليه الغلط ده شائع: ${mistake}?`),
       `اكتب جملتين من عندك على ${lesson.en}.`,
     ],
+    vocab: key ? wordsForGrade(key).slice(0, 8).map((word) => ({ en: word.en, ar: word.ar })) : undefined,
+    phrases: key ? phrasesForGrade(key).slice(0, 4).map((phrase) => ({ en: phrase.en, ar: phrase.ar })) : undefined,
+    check: lesson.drill.slice(0, 3).map((drill) => ({ q: drill.q, a: drill.options[drill.a] || '' })),
   };
 }
 

@@ -267,6 +267,30 @@ function paint(ctx: CanvasRenderingContext2D, summary: LessonSummary, paintMode:
   });
   y += 30;
 
+  if (summary.vocab?.length) {
+    heading('كلمات الدرس المهمة', '📚');
+    card(() => {
+      summary.vocab!.forEach((word) => paragraph(`${word.en}  •  ${word.ar}`, { size: 24, gap: 8 }));
+    });
+  }
+
+  if (summary.phrases?.length) {
+    heading('عبارات تنفع في المواقف', '🗨️');
+    card(() => {
+      summary.phrases!.forEach((phrase) => paragraph(`${phrase.en}  •  ${phrase.ar}`, { size: 24, gap: 8 }));
+    });
+  }
+
+  if (summary.check?.length) {
+    heading('اختبر نفسك بسرعة', '✅');
+    card(() => {
+      summary.check!.forEach((item) => {
+        paragraph(`س: ${item.q}`, { size: 24, weight: 600, gap: 4 });
+        paragraph(`الإجابة: ${item.a}`, { size: 23, color: COLORS.teal, gap: 10 });
+      });
+    });
+  }
+
   // ─── الفوتر ───
   if (paintMode) {
     ctx.fillStyle = COLORS.navy;

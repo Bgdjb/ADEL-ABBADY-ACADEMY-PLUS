@@ -390,6 +390,103 @@ export const GRAMMAR_LIBRARY: LibraryGrammarRule[] = [
     pitfalls: ['مش كل جملة تبدأ بـ and.', 'الخاتمة بتلخّص — مش بتضيف فكرة جديدة.'],
     task: 'اكتب مقالًا من ٥ فقرات عن «التعليم عن بعد» بروابط واضحة.',
   },
+  // ——— توسعة: قاعدة ناقصة لكل صف ———
+  {
+    id: 'articles-a-an-the', grade: 'first_prep', ar: 'أدوات التعريف والتنكير', en: 'Articles — a / an / the', emoji: '🅰️',
+    short: 'a/an مع المفرد القابل للعد غير المحدد أول مرة، وthe مع المحدد أو الوحيد في نوعه.',
+    formula: 'a/an + singular countable (first mention) · the + specific/unique (second mention, only, superlative)',
+    examples: [
+      ['I saw a dog in the street. The dog was small.', 'شفت كلب في الشارع. الكلب كان صغير.'],
+      ['She is the tallest girl in the class.', 'هي أطول بنت في الفصل.'],
+      ['An honest man never tells lies.', 'الرجل الأمين لا يكذب أبدًا.'],
+    ],
+    pitfalls: ['a قبل كلمة تبدأ بصوت متحرك خطأ — نقول an hour لأن h لا تُنطق.', 'the قبل الصفة التفضيلية العليا (the tallest) ما تتنسيش.'],
+    task: 'اكتب ٤ جمل فيها a/an ثم the لنفس الاسم في الجملة التالية.',
+  },
+  {
+    id: 'comparatives-superlatives', grade: 'second_prep', ar: 'المقارنة والتفضيل', en: 'Comparatives & Superlatives', emoji: '📏',
+    short: 'نقارن بين اتنين بـ er/than ونفصّل الأفضل بـ the + est/most بين الكل.',
+    formula: 'comparative: adj-er than / more + adj than · superlative: the + adj-est / the most + adj',
+    examples: [
+      ['My classroom is bigger than yours.', 'فصلي أكبر من فصلك.'],
+      ['English is the most useful subject at school.', 'الإنجليزي هو المادة الأكثر فائدة في المدرسة.'],
+      ['This book is more interesting than that film.', 'الكتاب ده أمتع من الفيلم ده.'],
+    ],
+    pitfalls: ['more better أو most tallest خطأ — اختر صيغة مقارنة واحدة فقط.', 'better / worse / best صيغ شاذة تُحفظ كما هي.'],
+    task: 'قارن بين ثلاثة أشياء حولك في ثلاث جمل.',
+  },
+  {
+    id: 'perfect-vs-past', grade: 'third_prep', ar: 'المضارع التام مقابل الماضي البسيط', en: 'Present Perfect vs Past Simple', emoji: '⏱️',
+    short: 'الماضي البسيط لوقت معروف انتهى، والتام لوقت مفتوح أو أثر مستمر حتى الآن.',
+    formula: 'past simple: V2 + finished time (yesterday, last year) · present perfect: have/has + V3 + since/for/already/yet',
+    examples: [
+      ['I visited Luxor last year.', 'زرت الأقصر العام الماضي.'],
+      ['I have visited Luxor twice.', 'زرت الأقصر مرتين (حتى الآن).'],
+      ['We have lived here since 2020.', 'سكنا هنا منذ ٢٠٢٠.'],
+    ],
+    pitfalls: ['present perfect مع yesterday أو last night خطأ شائع جدًا.', 'since + نقطة بداية · for + مدة (for two years).'],
+    task: 'صحّح خمس جمل خلطت الزمنين من دفتر أخطائك.',
+  },
+  {
+    id: 'used-to-forms', grade: 'first_secondary', ar: 'Used to و Be used to', en: 'Used to / Be used to / Get used to', emoji: '🔁',
+    short: 'used to + مصدر لعادة ماضية انقطعت، وbe used to + ing لشيء اعتدت عليه الآن.',
+    formula: 'used to + infinitive (past habit stopped) · be used to + noun/-ing (now familiar) · get used to (becoming familiar)',
+    examples: [
+      ['I used to ride a bike to school.', 'كنت أركب الدراجة إلى المدرسة (وانقطع).'],
+      ['She is used to getting up early.', 'هي معتادة على الاستيقاظ مبكرًا.'],
+      ['I am getting used to the new neighbourhood.', 'أنا بأتعود على الحي الجديد.'],
+    ],
+    pitfalls: ['used to + ing خطأ — بعد used to العادة يأتي مصدر مجرد.', 'be used to + مصدر مجرد خطأ — بعدها اسم أو ing.'],
+    task: 'اكتب جملتين: عادة قديمة توقفت، وشيء اعتدت عليه الآن.',
+  },
+  {
+    id: 'too-enough-so-such', grade: 'second_secondary', ar: 'Too و Enough و So/Such', en: 'Too / Enough / So / Such', emoji: '🎯',
+    short: 'too + صفة + to تعني أكثر من اللازم، وenough تعني كفاية، وso/such للتعظيم والنتيجة.',
+    formula: 'too + adj + to-inf · adj + enough · enough + noun · so + adj (+that) · such + (a/an) + adj + noun (+that)',
+    examples: [
+      ['The bag is too heavy to carry.', 'الشنطة تقيلة زيادة على إني أشيلها.'],
+      ['She is old enough to drive.', 'هي كبيرة بما يكفي لتسوق.'],
+      ['It was such a difficult exam that many students failed.', 'كان امتحانًا صعبًا لدرجة أن طلابًا كثيرين سقطوا.'],
+    ],
+    pitfalls: ['enough يأتي بعد الصفة وقبل الاسم (enough money) — ترتيب مختلف عن too.', 'so + اسم خطأ — so للصفة وsuch للاسم.'],
+    task: 'أعد كتابة أربع جمل باستخدام too...to أو enough.',
+  },
+  {
+    id: 'second-conditional', grade: 'third_secondary', ar: 'الشرطية الثانية', en: 'Second Conditional', emoji: '🔀',
+    short: 'حالة خيالية أو بعيدة عن الواقع الآن: If + ماضٍ بسيط، والنتيجة would + مصدر.',
+    formula: 'If + past simple, would + infinitive · were used for all persons (If I were you...)',
+    examples: [
+      ['If I had enough money, I would travel the world.', 'لو كان معي مال كافٍ، لسافرت حول العالم.'],
+      ['If she were taller, she would play basketball.', 'لو كانت أطول، لعبت كرة سلة.'],
+      ['What would you do if you won the prize?', 'ماذا ستفعل لو كسبت الجائزة؟'],
+    ],
+    pitfalls: ['would داخل جملة If نفسها خطأ شائع.', 'were مع كل الضمائر في الحالة الخيالية هي الأشهر (If he were…).'],
+    task: 'اكتب ثلاث نصائح بصيغة If I were you, I would… لصديق مقرب.',
+  },
+  {
+    id: 'inversion-negatives', grade: 'first_baccalaureate', ar: 'العكس مع أدوات النفي', en: 'Inversion after Negative Adverbials', emoji: '🙃',
+    short: 'لو بدأنا الجملة بـ Never أو Not only أو Hardly نعكس الفعل المساعد قبل الفاعل.',
+    formula: 'Negative adverbial + auxiliary + subject · Not only...but also · No sooner...than · Hardly...when',
+    examples: [
+      ['Never have I seen such a beautiful place.', 'لم أرَ مكانًا جميلًا هكذا أبدًا.'],
+      ['Not only did she pass, but she also topped the class.', 'لم تنجح فقط، بل تصدرت الفصل أيضًا.'],
+      ['No sooner had we started than the bell rang.', 'ما إن بدأنا حتى رن الجرس.'],
+    ],
+    pitfalls: ['العكس يحدث بعد أدوات النفي في بداية الجملة فقط.', 'No sooner يأتي معها than بينما Hardly مع when.'],
+    task: 'أعد كتابة جملتين مبدوءتين بأداة نفي مع العكس الصحيح.',
+  },
+  {
+    id: 'reporting-verbs-ing', grade: 'second_baccalaureate', ar: 'أفعال النقل مع Gerund', en: 'Reporting Verbs + -ing', emoji: '📣',
+    short: 'أفعال مثل suggest وadmit وdeny يتبعها ing مباشرة عند نقل الاعتراف أو الاقتراح أو الإنكار.',
+    formula: 'suggest / admit / deny / avoid / accuse somebody of + -ing · recommend + -ing or noun',
+    examples: [
+      ['He admitted stealing the money.', 'اعترف بسرقة المال.'],
+      ['She suggested postponing the exam.', 'اقترحت تأجيل الامتحان.'],
+      ['They accused him of cheating in the test.', 'اتهموه بالغش في الاختبار.'],
+    ],
+    pitfalls: ['suggest + to + مصدر خطأ — suggest يتبعها ing أو جملة that.', 'deny + ماضٍ بسيط خطأ — بعد deny يأتي ing دائمًا.'],
+    task: 'حوّل أربع جمل مباشرة إلى أفعال نقل مناسبة مع ing.',
+  },
 ];
 
 export function grammarForGrade(grade: ContentGradeKey | null | undefined): LibraryGrammarRule[] {
@@ -522,6 +619,248 @@ export const VOCAB_LIBRARY: LibraryWord[] = [
   { en: 'catalyst', ar: 'عامل محفّز', grade: 'second_baccalaureate', pos: 'noun', theme: 'exam', example: 'A good teacher is a catalyst for change.' },
   { en: 'nuance', ar: 'فارق دقيق', grade: 'second_baccalaureate', pos: 'noun', theme: 'exam', example: 'Translation often loses nuance.' },
   { en: 'pragmatic', ar: 'عملي', grade: 'second_baccalaureate', pos: 'adjective', theme: 'exam', example: 'Take a pragmatic approach to revision.' },
+
+  // ——— توسعة: ٨ كلمات إضافية لكل صف ———
+  // الأول الإعدادي
+  { en: 'timetable', ar: 'جدول الحصص', grade: 'first_prep', pos: 'noun', theme: 'school', example: 'Our timetable changes every term.' },
+  { en: 'bell', ar: 'جرس المدرسة', grade: 'first_prep', pos: 'noun', theme: 'school', example: "The school bell rings at eight o'clock." },
+  { en: 'glue', ar: 'صمغ', grade: 'first_prep', pos: 'noun', theme: 'school', example: 'Use glue to stick the pictures.' },
+  { en: 'aunt', ar: 'عمة/خالة', grade: 'first_prep', pos: 'noun', theme: 'family', example: 'My aunt visits us every Friday.' },
+  { en: 'cousin', ar: 'ابن/ابنة العم أو الخال', grade: 'first_prep', pos: 'noun', theme: 'family', example: 'My cousin is in the same class.' },
+  { en: 'sofa', ar: 'كنبة', grade: 'first_prep', pos: 'noun', theme: 'home', example: 'The sofa is near the window.' },
+  { en: 'blanket', ar: 'بطانية', grade: 'first_prep', pos: 'noun', theme: 'home', example: 'I sleep under a warm blanket.' },
+  { en: 'curtain', ar: 'ستارة', grade: 'first_prep', pos: 'noun', theme: 'home', example: 'Mum changed the curtains yesterday.' },
+  // الثاني الإعدادي
+  { en: 'passport', ar: 'جواز سفر', grade: 'second_prep', pos: 'noun', theme: 'travel', example: 'Do not forget your passport at the airport.' },
+  { en: 'ticket', ar: 'تذكرة', grade: 'second_prep', pos: 'noun', theme: 'travel', example: 'I bought a ticket for the night train.' },
+  { en: 'fever', ar: 'سخونية/حمى', grade: 'second_prep', pos: 'noun', theme: 'health', example: 'The child has a fever today.' },
+  { en: 'cough', ar: 'كحة', grade: 'second_prep', pos: 'noun', theme: 'health', example: 'He has a bad cough this week.' },
+  { en: 'pharmacy', ar: 'صيدلية', grade: 'second_prep', pos: 'noun', theme: 'health', example: 'The pharmacy is next to the hospital.' },
+  { en: 'bridge', ar: 'كوبري', grade: 'second_prep', pos: 'noun', theme: 'city', example: 'The new bridge crosses the Nile.' },
+  { en: 'sign', ar: 'لافتة/علامة', grade: 'second_prep', pos: 'noun', theme: 'city', example: 'Follow the signs to the metro station.' },
+  { en: 'direction', ar: 'اتجاه', grade: 'second_prep', pos: 'noun', theme: 'city', example: 'Excuse me, which direction is the museum?' },
+  // الثالث الإعدادي
+  { en: 'solar', ar: 'شمسي', grade: 'third_prep', pos: 'adjective', theme: 'environment', example: 'Solar panels produce clean energy.' },
+  { en: 'drought', ar: 'جفاف', grade: 'third_prep', pos: 'noun', theme: 'environment', example: 'The drought dried the fields.' },
+  { en: 'filter', ar: 'فلتر/ينقّي', grade: 'third_prep', pos: 'verb', theme: 'environment', example: 'Plants filter dirty water naturally.' },
+  { en: 'smartphone', ar: 'هاتف ذكي', grade: 'third_prep', pos: 'noun', theme: 'technology', example: 'A smartphone can store hundreds of photos.' },
+  { en: 'software', ar: 'برمجيات', grade: 'third_prep', pos: 'noun', theme: 'technology', example: 'Update the software before the exam.' },
+  { en: 'signal', ar: 'إشارة', grade: 'third_prep', pos: 'noun', theme: 'technology', example: 'The phone signal is weak here.' },
+  { en: 'download', ar: 'يحمّل', grade: 'third_prep', pos: 'verb', theme: 'technology', example: 'Please download the file before class.' },
+  { en: 'password', ar: 'كلمة السر', grade: 'third_prep', pos: 'noun', theme: 'technology', example: 'Never share your password with anyone.' },
+  // الأول الثانوي
+  { en: 'citizen', ar: 'مواطن', grade: 'first_secondary', pos: 'noun', theme: 'society', example: 'Every citizen has the right to education.' },
+  { en: 'community', ar: 'مجتمع محلي', grade: 'first_secondary', pos: 'noun', theme: 'society', example: 'Our community helped rebuild the school.' },
+  { en: 'volunteer', ar: 'متطوع', grade: 'first_secondary', pos: 'noun', theme: 'society', example: 'He volunteers at the hospital every weekend.' },
+  { en: 'salary', ar: 'راتب', grade: 'first_secondary', pos: 'noun', theme: 'jobs', example: 'A fair salary motivates workers.' },
+  { en: 'career', ar: 'مسار مهني', grade: 'first_secondary', pos: 'noun', theme: 'jobs', example: 'She is planning her career carefully.' },
+  { en: 'experiment', ar: 'تجربة علمية', grade: 'first_secondary', pos: 'noun', theme: 'science', example: 'The experiment proved the theory.' },
+  { en: 'discover', ar: 'يكتشف', grade: 'first_secondary', pos: 'verb', theme: 'science', example: 'Scientists discovered a new species.' },
+  { en: 'scientist', ar: 'عالِم', grade: 'first_secondary', pos: 'noun', theme: 'science', example: 'The scientist won an international prize.' },
+  // الثاني الثانوي
+  { en: 'deadline', ar: 'موعد نهائي', grade: 'second_secondary', pos: 'noun', theme: 'work', example: 'The deadline for the project is Monday.' },
+  { en: 'applicant', ar: 'متقدّم لعمل', grade: 'second_secondary', pos: 'noun', theme: 'work', example: 'Every applicant must fill this form.' },
+  { en: 'interview', ar: 'مقابلة شخصية', grade: 'second_secondary', pos: 'noun', theme: 'work', example: 'She has a job interview tomorrow.' },
+  { en: 'essay', ar: 'مقال', grade: 'second_secondary', pos: 'noun', theme: 'study', example: 'Write an essay about your future plans.' },
+  { en: 'revise', ar: 'يراجع', grade: 'second_secondary', pos: 'verb', theme: 'study', example: 'I revise my notes every evening.' },
+  { en: 'summary', ar: 'ملخّص', grade: 'second_secondary', pos: 'noun', theme: 'study', example: 'Write a one-paragraph summary of the text.' },
+  { en: 'destination', ar: 'وجهة السفر', grade: 'second_secondary', pos: 'noun', theme: 'travel', example: 'Our destination is Aswan this winter.' },
+  { en: 'surface', ar: 'سطح', grade: 'second_secondary', pos: 'noun', theme: 'science', example: 'Water covers most of the Earth surface.' },
+  // الثالث الثانوي
+  { en: 'consequence', ar: 'نتيجة/عاقبة', grade: 'third_secondary', pos: 'noun', theme: 'academic', example: 'Every action has consequences.' },
+  { en: 'contribute', ar: 'يساهم', grade: 'third_secondary', pos: 'verb', theme: 'academic', example: 'Small actions contribute to big changes.' },
+  { en: 'significant', ar: 'مهم/ملحوظ', grade: 'third_secondary', pos: 'adjective', theme: 'academic', example: 'There was a significant rise in results.' },
+  { en: 'evidence', ar: 'دليل/بيّنة', grade: 'third_secondary', pos: 'noun', theme: 'academic', example: 'The police found new evidence.' },
+  { en: 'affect', ar: 'يؤثر في', grade: 'third_secondary', pos: 'verb', theme: 'academic', example: 'Pollution affects our health badly.' },
+  { en: 'approach', ar: 'أسلوب/منهج', grade: 'third_secondary', pos: 'noun', theme: 'academic', example: 'A positive approach solves problems calmly.' },
+  { en: 'particularly', ar: 'خاصة/بشكل خاص', grade: 'third_secondary', pos: 'adverb', theme: 'connective', example: 'I particularly enjoy reading science stories.' },
+  { en: 'furthermore', ar: 'علاوة على ذلك', grade: 'third_secondary', pos: 'adverb', theme: 'connective', example: 'Furthermore, the plan saves money.' },
+  // البكالوريا ١
+  { en: 'fundamental', ar: 'أساسي', grade: 'first_baccalaureate', pos: 'adjective', theme: 'exam', example: 'Reading is a fundamental skill.' },
+  { en: 'considerable', ar: 'كبير/ملحوظ', grade: 'first_baccalaureate', pos: 'adjective', theme: 'exam', example: 'A considerable number of students passed.' },
+  { en: 'demonstrate', ar: 'يوضح/يثبت', grade: 'first_baccalaureate', pos: 'verb', theme: 'exam', example: 'The results demonstrate that the plan works.' },
+  { en: 'emphasise', ar: 'يؤكد على', grade: 'first_baccalaureate', pos: 'verb', theme: 'exam', example: 'Teachers emphasise the importance of practice.' },
+  { en: 'consequently', ar: 'وبالتالي', grade: 'first_baccalaureate', pos: 'adverb', theme: 'exam', example: 'He missed the bus; consequently, he was late.' },
+  { en: 'nevertheless', ar: 'ومع ذلك', grade: 'first_baccalaureate', pos: 'adverb', theme: 'exam', example: 'It rained; nevertheless, the match continued.' },
+  { en: 'whereas', ar: 'بينما', grade: 'first_baccalaureate', pos: 'conjunction', theme: 'exam', example: 'Buses are cheap, whereas trains are faster.' },
+  { en: 'hence', ar: 'وبالتالي/لهذا السبب', grade: 'first_baccalaureate', pos: 'adverb', theme: 'exam', example: 'She studied hard; hence her success.' },
+  // البكالوريا ٢
+  { en: 'thorough', ar: 'شامل ودقيق', grade: 'second_baccalaureate', pos: 'adjective', theme: 'exam', example: 'Do a thorough revision before the final exam.' },
+  { en: 'coherent', ar: 'متماسك', grade: 'second_baccalaureate', pos: 'adjective', theme: 'exam', example: 'Keep your essay coherent from start to finish.' },
+  { en: 'persuasive', ar: 'مقنع', grade: 'second_baccalaureate', pos: 'adjective', theme: 'exam', example: 'A persuasive essay needs strong evidence.' },
+  { en: 'draft', ar: 'مسوّدة', grade: 'second_baccalaureate', pos: 'noun', theme: 'exam', example: 'Write a draft before the final copy.' },
+  { en: 'feedback', ar: 'تغذية راجعة', grade: 'second_baccalaureate', pos: 'noun', theme: 'exam', example: 'Teacher feedback helps you improve.' },
+  { en: 'criteria', ar: 'معايير', grade: 'second_baccalaureate', pos: 'noun', theme: 'exam', example: 'Marking criteria are announced before the exam.' },
+  { en: 'objective', ar: 'موضوعي', grade: 'second_baccalaureate', pos: 'adjective', theme: 'exam', example: 'Stay objective when you compare two views.' },
+  { en: 'reflect', ar: 'يتأمل/يعكس', grade: 'second_baccalaureate', pos: 'verb', theme: 'exam', example: 'Pause and reflect before you answer.' },
+  // ——— كلمات إضافية مرتبة بالموضوعات: first_prep (البارتات 3 و4) ———
+  { en: "notebook", ar: "كرّاسة", grade: "first_prep", pos: "noun", theme: "school", example: "I write my homework in my notebook." },
+  { en: "pencil", ar: "قلم رصاص", grade: "first_prep", pos: "noun", theme: "school", example: "Draw the chart with a pencil." },
+  { en: "eraser", ar: "ممحاة", grade: "first_prep", pos: "noun", theme: "school", example: "Rub out the mistake with an eraser." },
+  { en: "ruler", ar: "مسطرة", grade: "first_prep", pos: "noun", theme: "school", example: "Draw a straight line with a ruler." },
+  { en: "scissors", ar: "مقص", grade: "first_prep", pos: "noun", theme: "school", example: "Cut the paper carefully with scissors." },
+  { en: "library", ar: "مكتبة", grade: "first_prep", pos: "noun", theme: "school", example: "We borrow stories from the school library." },
+  { en: "lesson", ar: "حصة/درس", grade: "first_prep", pos: "noun", theme: "school", example: "Our English lesson starts at eight." },
+  { en: "break", ar: "فسحة", grade: "first_prep", pos: "noun", theme: "school", example: "We play in the break time." },
+  { en: "introduce", ar: "يقدّم نفسه", grade: "first_prep", pos: "verb", theme: "school", example: "Introduce yourself to the new class." },
+  { en: "smile", ar: "يبتسم", grade: "first_prep", pos: "verb", theme: "feelings", example: "Smile and say hello to your friend." },
+  { en: "brave", ar: "شجاع", grade: "first_prep", pos: "adjective", theme: "feelings", example: "Be brave and answer the question." },
+  { en: "kind", ar: "لطيف/طيّب", grade: "first_prep", pos: "adjective", theme: "feelings", example: "Our teacher is kind and helpful." },
+  { en: "help", ar: "يساعد", grade: "first_prep", pos: "verb", theme: "feelings", example: "I help my mother at home." },
+  { en: "learn", ar: "يتعلم", grade: "first_prep", pos: "verb", theme: "school", example: "We learn new words every day." },
+  { en: "read", ar: "يقرأ", grade: "first_prep", pos: "verb", theme: "school", example: "Read the story aloud in class." },
+  { en: "write", ar: "يكتب", grade: "first_prep", pos: "verb", theme: "school", example: "Write your name on the paper." },
+  { en: "listen", ar: "يستمع", grade: "first_prep", pos: "verb", theme: "school", example: "Listen to your teacher carefully." },
+  { en: "morning", ar: "صباح", grade: "first_prep", pos: "noun", theme: "daily-life", example: "We go to school in the morning." },
+  { en: "evening", ar: "مساء", grade: "first_prep", pos: "noun", theme: "daily-life", example: "We do our homework in the evening." },
+  { en: "picture", ar: "صورة", grade: "first_prep", pos: "noun", theme: "home", example: "Draw a picture of your family." },
+  // ——— كلمات إضافية مرتبة بالموضوعات: second_prep (البارتات 3 و4) ———
+  { en: "museum", ar: "متحف", grade: "second_prep", pos: "noun", theme: "travel", example: "The museum shows ancient statues." },
+  { en: "statue", ar: "تمثال", grade: "second_prep", pos: "noun", theme: "travel", example: "There is a famous statue in the square." },
+  { en: "hospital", ar: "مستشفى", grade: "second_prep", pos: "noun", theme: "health", example: "The hospital is near our house." },
+  { en: "doctor", ar: "طبيب", grade: "second_prep", pos: "noun", theme: "health", example: "The doctor examined the patient." },
+  { en: "medicine", ar: "دواء", grade: "second_prep", pos: "noun", theme: "health", example: "Take the medicine after food." },
+  { en: "temperature", ar: "درجة حرارة", grade: "second_prep", pos: "noun", theme: "health", example: "His temperature is high today." },
+  { en: "headache", ar: "صداع", grade: "second_prep", pos: "noun", theme: "health", example: "She stayed at home with a headache." },
+  { en: "rest", ar: "يرتاح", grade: "second_prep", pos: "verb", theme: "health", example: "Rest a little after the journey." },
+  { en: "flight", ar: "رحلة طيران", grade: "second_prep", pos: "noun", theme: "travel", example: "Our flight lands in the evening." },
+  { en: "hotel", ar: "فندق", grade: "second_prep", pos: "noun", theme: "travel", example: "The hotel overlooks the sea." },
+  { en: "map", ar: "خريطة", grade: "second_prep", pos: "noun", theme: "travel", example: "Look at the map before you travel." },
+  { en: "ambulance", ar: "سيارة إسعاف", grade: "second_prep", pos: "noun", theme: "health", example: "Call an ambulance in an emergency." },
+  { en: "emergency", ar: "طوارئ", grade: "second_prep", pos: "noun", theme: "health", example: "This number is for emergencies only." },
+  { en: "camping", ar: "تخييم", grade: "second_prep", pos: "noun", theme: "travel", example: "We went camping in the desert." },
+  { en: "adventure", ar: "مغامرة", grade: "second_prep", pos: "noun", theme: "travel", example: "The adventure started at sunrise." },
+  { en: "guide", ar: "مرشد", grade: "second_prep", pos: "noun", theme: "travel", example: "Our guide explained the old temple." },
+  { en: "souvenir", ar: "هدية تذكارية", grade: "second_prep", pos: "noun", theme: "travel", example: "I bought a souvenir for my sister." },
+  { en: "capital", ar: "عاصمة", grade: "second_prep", pos: "noun", theme: "city", example: "Cairo is the capital of Egypt." },
+  { en: "traffic light", ar: "إشارة مرور", grade: "second_prep", pos: "noun", theme: "city", example: "Stop when the traffic light is red." },
+  { en: "harbour", ar: "ميناء", grade: "second_prep", pos: "noun", theme: "travel", example: "Ships leave the harbour at dawn." },
+  // ——— كلمات إضافية مرتبة بالموضوعات: third_prep (البارتات 3 و4) ———
+  { en: "climate", ar: "مناخ", grade: "third_prep", pos: "noun", theme: "environment", example: "The climate here is hot and dry." },
+  { en: "endangered", ar: "مهدد بالانقراض", grade: "third_prep", pos: "adjective", theme: "environment", example: "The panda is an endangered animal." },
+  { en: "habitat", ar: "موطن طبيعي", grade: "third_prep", pos: "noun", theme: "environment", example: "The forest is a habitat for many birds." },
+  { en: "plastic", ar: "بلاستيك", grade: "third_prep", pos: "noun", theme: "environment", example: "Plastic takes years to decompose." },
+  { en: "waste", ar: "نفايات", grade: "third_prep", pos: "noun", theme: "environment", example: "Sort the waste before recycling." },
+  { en: "planet", ar: "كوكب", grade: "third_prep", pos: "noun", theme: "environment", example: "Earth is our planet." },
+  { en: "energy", ar: "طاقة", grade: "third_prep", pos: "noun", theme: "environment", example: "Solar energy is clean and renewable." },
+  { en: "resource", ar: "مورد", grade: "third_prep", pos: "noun", theme: "environment", example: "Water is a precious resource." },
+  { en: "protect", ar: "يحمي", grade: "third_prep", pos: "verb", theme: "environment", example: "We must protect trees and rivers." },
+  { en: "save", ar: "ينقذ/يوفّر", grade: "third_prep", pos: "verb", theme: "environment", example: "Save water and electricity every day." },
+  { en: "laptop", ar: "حاسوب محمول", grade: "third_prep", pos: "noun", theme: "technology", example: "He studies on his laptop." },
+  { en: "keyboard", ar: "لوحة مفاتيح", grade: "third_prep", pos: "noun", theme: "technology", example: "Type faster on the keyboard." },
+  { en: "screen", ar: "شاشة", grade: "third_prep", pos: "noun", theme: "technology", example: "Clean the screen of your phone." },
+  { en: "camera", ar: "كاميرا", grade: "third_prep", pos: "noun", theme: "technology", example: "She took a photo with her camera." },
+  { en: "website", ar: "موقع إلكتروني", grade: "third_prep", pos: "noun", theme: "technology", example: "Visit the academy website for news." },
+  { en: "message", ar: "رسالة", grade: "third_prep", pos: "noun", theme: "technology", example: "Send a message to your teacher." },
+  { en: "search", ar: "يبحث", grade: "third_prep", pos: "verb", theme: "technology", example: "Search the internet for information." },
+  { en: "information", ar: "معلومات", grade: "third_prep", pos: "noun", theme: "study", example: "The library has useful information." },
+  { en: "future", ar: "مستقبل", grade: "third_prep", pos: "noun", theme: "study", example: "Technology will change our future." },
+  { en: "success", ar: "نجاح", grade: "third_prep", pos: "noun", theme: "study", example: "Hard work leads to success." },
+  // ——— كلمات إضافية مرتبة بالموضوعات: first_secondary (البارتات 3 و4) ———
+  { en: "project", ar: "مشروع", grade: "first_secondary", pos: "noun", theme: "work", example: "Our project is about clean energy." },
+  { en: "schedule", ar: "جدول زمني", grade: "first_secondary", pos: "noun", theme: "work", example: "Check the schedule before the meeting." },
+  { en: "department", ar: "قسم", grade: "first_secondary", pos: "noun", theme: "work", example: "She works in the finance department." },
+  { en: "manager", ar: "مدير", grade: "first_secondary", pos: "noun", theme: "work", example: "The manager approved the plan." },
+  { en: "meeting", ar: "اجتماع", grade: "first_secondary", pos: "noun", theme: "work", example: "We have a meeting every Monday." },
+  { en: "report", ar: "تقرير", grade: "first_secondary", pos: "noun", theme: "work", example: "Write a short report about the visit." },
+  { en: "application", ar: "طلب تقديم", grade: "first_secondary", pos: "noun", theme: "work", example: "Send your application before Friday." },
+  { en: "employee", ar: "موظف", grade: "first_secondary", pos: "noun", theme: "work", example: "Every employee signed the contract." },
+  { en: "employer", ar: "صاحب عمل", grade: "first_secondary", pos: "noun", theme: "work", example: "The employer offered a training course." },
+  { en: "experience", ar: "خبرة", grade: "first_secondary", pos: "noun", theme: "skills", example: "Experience is important in this job." },
+  { en: "training", ar: "تدريب", grade: "first_secondary", pos: "noun", theme: "skills", example: "The training lasts for two weeks." },
+  { en: "certificate", ar: "شهادة", grade: "first_secondary", pos: "noun", theme: "skills", example: "She got a certificate in English." },
+  { en: "fluent", ar: "طليق", grade: "first_secondary", pos: "adjective", theme: "skills", example: "He is fluent in three languages." },
+  { en: "translate", ar: "يترجم", grade: "first_secondary", pos: "verb", theme: "skills", example: "Translate the paragraph into Arabic." },
+  { en: "paragraph", ar: "فقرة", grade: "first_secondary", pos: "noun", theme: "study", example: "Write a paragraph about your job." },
+  { en: "opinion", ar: "رأي", grade: "first_secondary", pos: "noun", theme: "study", example: "Give your opinion at the end." },
+  { en: "audience", ar: "جمهور", grade: "first_secondary", pos: "noun", theme: "skills", example: "The audience enjoyed the presentation." },
+  { en: "confidence", ar: "ثقة بالنفس", grade: "first_secondary", pos: "noun", theme: "skills", example: "Speak with confidence in class." },
+  { en: "goal", ar: "هدف", grade: "first_secondary", pos: "noun", theme: "work", example: "Set a clear goal for this term." },
+  { en: "teamwork", ar: "عمل جماعي", grade: "first_secondary", pos: "noun", theme: "skills", example: "Teamwork makes the project succeed." },
+  // ——— كلمات إضافية مرتبة بالموضوعات: second_secondary (البارتات 3 و4) ———
+  { en: "culture", ar: "ثقافة", grade: "second_secondary", pos: "noun", theme: "culture", example: "Reading builds your culture." },
+  { en: "tradition", ar: "تقليد/عُرف", grade: "second_secondary", pos: "noun", theme: "culture", example: "Hospitality is an Egyptian tradition." },
+  { en: "custom", ar: "عادة", grade: "second_secondary", pos: "noun", theme: "culture", example: "It is a custom to greet guests warmly." },
+  { en: "festival", ar: "مهرجان", grade: "second_secondary", pos: "noun", theme: "culture", example: "The festival attracts artists from everywhere." },
+  { en: "gallery", ar: "معرض فني", grade: "second_secondary", pos: "noun", theme: "culture", example: "The gallery displays modern paintings." },
+  { en: "volcano", ar: "بركان", grade: "second_secondary", pos: "noun", theme: "science", example: "The volcano erupted after many years." },
+  { en: "orbit", ar: "مدار", grade: "second_secondary", pos: "noun", theme: "science", example: "The satellite entered orbit around Earth." },
+  { en: "astronaut", ar: "رائد فضاء", grade: "second_secondary", pos: "noun", theme: "science", example: "The astronaut sent a message home." },
+  { en: "launch", ar: "يُطلق", grade: "second_secondary", pos: "verb", theme: "science", example: "They will launch the rocket tomorrow." },
+  { en: "satellite", ar: "قمر صناعي", grade: "second_secondary", pos: "noun", theme: "science", example: "The satellite takes weather pictures." },
+  { en: "gravity", ar: "جاذبية", grade: "second_secondary", pos: "noun", theme: "science", example: "Gravity pulls objects toward Earth." },
+  { en: "telescope", ar: "تلسكوب", grade: "second_secondary", pos: "noun", theme: "science", example: "Look at the stars through a telescope." },
+  { en: "voyage", ar: "رحلة بحرية", grade: "second_secondary", pos: "noun", theme: "travel", example: "The voyage across the sea was calm." },
+  { en: "route", ar: "مسار/طريق", grade: "second_secondary", pos: "noun", theme: "travel", example: "Choose the fastest route to the city." },
+  { en: "border", ar: "حدود", grade: "second_secondary", pos: "noun", theme: "travel", example: "Show your passport at the border." },
+  { en: "visa", ar: "تأشيرة", grade: "second_secondary", pos: "noun", theme: "travel", example: "Apply for a visa before you travel." },
+  { en: "foreign", ar: "أجنبي", grade: "second_secondary", pos: "adjective", theme: "travel", example: "She studies a foreign language." },
+  { en: "horizon", ar: "أفق", grade: "second_secondary", pos: "noun", theme: "science", example: "The sun goes down behind the horizon." },
+  { en: "take-off", ar: "إقلاع", grade: "second_secondary", pos: "noun", theme: "science", example: "The take-off was delayed by the storm." },
+  { en: "customs", ar: "جمارك", grade: "second_secondary", pos: "noun", theme: "travel", example: "Declare your gifts at customs." },
+  // ——— كلمات إضافية مرتبة بالموضوعات: third_secondary (البارتات 3 و4) ———
+  { en: "however", ar: "ومع ذلك", grade: "third_secondary", pos: "adverb", theme: "connective", example: "The exam was hard. However, Salma succeeded." },
+  { en: "moreover", ar: "علاوة على ذلك", grade: "third_secondary", pos: "adverb", theme: "connective", example: "Exercise keeps you fit. Moreover, it improves sleep." },
+  { en: "therefore", ar: "لذلك", grade: "third_secondary", pos: "adverb", theme: "connective", example: "He studied hard; therefore, he passed." },
+  { en: "meanwhile", ar: "في هذه الأثناء", grade: "third_secondary", pos: "adverb", theme: "connective", example: "I cooked dinner. Meanwhile, Omar set the table." },
+  { en: "similarly", ar: "وبالمثل", grade: "third_secondary", pos: "adverb", theme: "connective", example: "Plants need water. Similarly, animals need food." },
+  { en: "otherwise", ar: "وإلا/خلاف ذلك", grade: "third_secondary", pos: "adverb", theme: "connective", example: "Hurry up; otherwise, you will miss the bus." },
+  { en: "instead", ar: "بدلاً من ذلك", grade: "third_secondary", pos: "adverb", theme: "connective", example: "He stayed home instead of going out." },
+  { en: "finally", ar: "أخيراً", grade: "third_secondary", pos: "adverb", theme: "connective", example: "Finally, we reached the summit." },
+  { en: "gradually", ar: "تدريجياً", grade: "third_secondary", pos: "adverb", theme: "academic", example: "The sky gradually turned dark." },
+  { en: "precisely", ar: "بدقة", grade: "third_secondary", pos: "adverb", theme: "academic", example: "He answered precisely and clearly." },
+  { en: "obviously", ar: "من الواضح", grade: "third_secondary", pos: "adverb", theme: "academic", example: "Obviously, practice makes perfect." },
+  { en: "certainly", ar: "بالتأكيد", grade: "third_secondary", pos: "adverb", theme: "academic", example: "You will certainly enjoy the trip." },
+  { en: "perhaps", ar: "ربما", grade: "third_secondary", pos: "adverb", theme: "academic", example: "Perhaps we should check the map again." },
+  { en: "undoubtedly", ar: "بلا شك", grade: "third_secondary", pos: "adverb", theme: "academic", example: "She is undoubtedly the best student." },
+  { en: "vital", ar: "حيوي/هام جداً", grade: "third_secondary", pos: "adjective", theme: "academic", example: "Sleep is vital for memory." },
+  { en: "essential", ar: "أساسي", grade: "third_secondary", pos: "adjective", theme: "academic", example: "Water is essential for life." },
+  { en: "potential", ar: "إمكانية/محتمل", grade: "third_secondary", pos: "noun", theme: "academic", example: "Every student has great potential." },
+  { en: "aspect", ar: "جانب", grade: "third_secondary", pos: "noun", theme: "academic", example: "Consider every aspect of the problem." },
+  { en: "factor", ar: "عامل", grade: "third_secondary", pos: "noun", theme: "academic", example: "Time is an important factor here." },
+  { en: "result", ar: "نتيجة", grade: "third_secondary", pos: "noun", theme: "academic", example: "The result surprised everyone." },
+  // ——— كلمات إضافية مرتبة بالموضوعات: first_baccalaureate (البارتات 3 و4) ———
+  { en: "accumulate", ar: "يتراكم", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Mistakes accumulate if you ignore them." },
+  { en: "attain", ar: "يحقق/يصل إلى", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "You can attain fluency with daily practice." },
+  { en: "commence", ar: "يبدأ رسمياً", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "The lesson will commence in five minutes." },
+  { en: "conclude", ar: "يستنتج/يُنهي", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "We can conclude that practice works." },
+  { en: "decline", ar: "ينخفض/يتراجع", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Sales declined last year." },
+  { en: "derive", ar: "يستمد/يشتق", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Many words derive from Latin roots." },
+  { en: "establish", ar: "يؤسس/يثبت", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "The club was established in 2020." },
+  { en: "evaluate", ar: "يُقيّم", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Evaluate your answer before writing." },
+  { en: "obtain", ar: "يحصل على", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "You obtain marks by revising often." },
+  { en: "perceive", ar: "يُدرك/يستوعب", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Children perceive the world quickly." },
+  { en: "predict", ar: "يتنبأ", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Scientists predict the weather daily." },
+  { en: "previously", ar: "سابقاً", grade: "first_baccalaureate", pos: "adverb", theme: "academic", example: "This rule was previously explained." },
+  { en: "primarily", ar: "أساساً/بشكل رئيسي", grade: "first_baccalaureate", pos: "adverb", theme: "academic", example: "The course is primarily for beginners." },
+  { en: "resolve", ar: "يحلّ/يُقرر", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "We must resolve this problem together." },
+  { en: "reveal", ar: "يكشف", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "The results reveal a clear pattern." },
+  { en: "tend", ar: "يميل إلى", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Students tend to forget new words quickly." },
+  { en: "typically", ar: "عادةً", grade: "first_baccalaureate", pos: "adverb", theme: "academic", example: "The exam typically starts at nine." },
+  { en: "yield", ar: "يُنتج/يُعطي", grade: "first_baccalaureate", pos: "verb", theme: "academic", example: "Hard work yields good results." },
+  { en: "ultimate", ar: "النهائي/الأقصى", grade: "first_baccalaureate", pos: "adjective", theme: "academic", example: "Our ultimate goal is fluency." },
+  { en: "supreme", ar: "الأعلى/الأسمى", grade: "first_baccalaureate", pos: "adjective", theme: "academic", example: "Safety is the supreme rule here." },
+  // ——— كلمات إضافية مرتبة بالموضوعات: second_baccalaureate (البارتات 3 و4) ———
+  { en: "brief", ar: "موجز", grade: "second_baccalaureate", pos: "adjective", theme: "academic", example: "Give a brief answer in the exam." },
+  { en: "concise", ar: "مختصر ودقيق", grade: "second_baccalaureate", pos: "adjective", theme: "academic", example: "Write concise sentences in your essay." },
+  { en: "contradict", ar: "يناقض", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "The evidence does not contradict the theory." },
+  { en: "convince", ar: "يُقنع", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "A strong argument can convince anyone." },
+  { en: "debate", ar: "مناظرة/نقاش", grade: "second_baccalaureate", pos: "noun", theme: "academic", example: "The debate covered both opinions." },
+  { en: "devote", ar: "يُكرّس", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Devote one hour daily to reading." },
+  { en: "inspire", ar: "يُلهم", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Great teachers inspire their students." },
+  { en: "intellectual", ar: "فكري", grade: "second_baccalaureate", pos: "adjective", theme: "academic", example: "He enjoys intellectual discussions." },
+  { en: "maintain", ar: "يحافظ على", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Maintain a calm mind during revision." },
+  { en: "motivate", ar: "يحفّز", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Small goals motivate you to continue." },
+  { en: "outline", ar: "يحدد النقاط الرئيسية", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Outline your essay before writing." },
+  { en: "overcome", ar: "يتغلب على", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "She overcame her fear of speaking." },
+  { en: "passion", ar: "شغف", grade: "second_baccalaureate", pos: "noun", theme: "academic", example: "His passion for reading is obvious." },
+  { en: "pioneer", ar: "رائد", grade: "second_baccalaureate", pos: "noun", theme: "academic", example: "He is a pioneer in science education." },
+  { en: "preserve", ar: "يحفظ/يصون", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "We must preserve our language and culture." },
+  { en: "promote", ar: "يروّج/يرتقي بـ", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Reading promotes critical thinking." },
+  { en: "pursue", ar: "يسعى وراء", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Pursue your dream step by step." },
+  { en: "quote", ar: "يقتبس", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Quote the sentence to support your idea." },
+  { en: "seek", ar: "يسعى/يطلب", grade: "second_baccalaureate", pos: "verb", theme: "academic", example: "Seek help when the rule is unclear." },
+  { en: "valid", ar: "صحيح/سارٍ", grade: "second_baccalaureate", pos: "adjective", theme: "academic", example: "Your answer is valid and well argued." },
 ];
 
 export function wordsForGrade(grade: ContentGradeKey | null | undefined): LibraryWord[] {
@@ -641,6 +980,56 @@ export const QUESTION_LIBRARY: LibraryQuestion[] = [
   { id: 'b2-q8', grade: 'second_baccalaureate', skill: 'usage', prompt: 'Be ___ with spelling — one letter can change the meaning.', options: ['meticulous', 'ambiguous', 'reluctant', 'inevitable'], answer: 0, why: 'meticulous = دقيق جدًا.' },
   { id: 'b2-q9', grade: 'second_baccalaureate', skill: 'grammar', prompt: 'The meeting ___ until next Sunday.', options: ['has postponed', 'has been postponed', 'is postponing', 'postponed'], answer: 1, why: 'المبني للمجهول مع أثر حالي: has been + V3.' },
   { id: 'b2-q10', grade: 'second_baccalaureate', skill: 'usage', prompt: 'A good teacher is a ___ for change.', options: ['catalyst', 'consequence', 'threshold', 'nuance'], answer: 0, why: 'catalyst = عامل محفّز.' },
+
+  // ——— توسعة: ٥ أسئلة إضافية لكل صف (q11–q15) ———
+  // الأول الإعدادي
+  { id: 'p1-q11', grade: 'first_prep', skill: 'grammar', prompt: 'She ___ her homework every day.', options: ['do', 'does', 'did', 'doing'], answer: 1, why: 'مع she نستخدم does + مصدر في المضارع البسيط.' },
+  { id: 'p1-q12', grade: 'first_prep', skill: 'grammar', prompt: 'There ___ two cats in the garden.', options: ['is', 'are', 'am', 'be'], answer: 1, why: 'There are + جمع (two cats).' },
+  { id: 'p1-q13', grade: 'first_prep', skill: 'vocabulary', prompt: '"Borrow" means ___.', options: ['يبيع', 'يستعير', 'يُهدي', 'يكسر'], answer: 1, why: 'borrow = يستعير مؤقتًا.' },
+  { id: 'p1-q14', grade: 'first_prep', skill: 'usage', prompt: '___ you help me, please?', options: ['Can', 'Do', 'Are', 'Is'], answer: 0, why: 'الطلب المؤدب يبدأ بـ Can you … please?' },
+  { id: 'p1-q15', grade: 'first_prep', skill: 'reading', prompt: 'Ali goes to school by bus. He arrives at 8. When does Ali arrive?', options: ['At 7', 'At 8', 'At 9', 'At 10'], answer: 1, why: 'النص قال: He arrives at 8.' },
+  // الثاني الإعدادي
+  { id: 'p2-q11', grade: 'second_prep', skill: 'grammar', prompt: 'We ___ to Luxor last year.', options: ['travel', 'travelled', 'travelling', 'travels'], answer: 1, why: 'last year يدل على الماضي البسيط: travelled.' },
+  { id: 'p2-q12', grade: 'second_prep', skill: 'grammar', prompt: 'He is ___ than his brother.', options: ['tall', 'taller', 'tallest', 'more tall'], answer: 1, why: 'المقارنة بين اتنين: taller than.' },
+  { id: 'p2-q13', grade: 'second_prep', skill: 'vocabulary', prompt: '"Journey" means ___.', options: ['رحلة', 'تذكرة', 'محطة', 'خريطة'], answer: 0, why: 'journey = رحلة.' },
+  { id: 'p2-q14', grade: 'second_prep', skill: 'usage', prompt: 'You should ___ healthy food.', options: ['eat', 'eating', 'to eat', 'eats'], answer: 0, why: 'should يتبعها المصدر المجرد: eat.' },
+  { id: 'p2-q15', grade: 'second_prep', skill: 'vocabulary', prompt: '"Treatment" means ___.', options: ['مرض', 'علاج', 'طبيب', 'دواء فقط'], answer: 1, why: 'treatment = علاج.' },
+  // الثالث الإعدادي
+  { id: 'p3-q11', grade: 'third_prep', skill: 'grammar', prompt: 'I have lived here ___ 2020.', options: ['for', 'since', 'from', 'at'], answer: 1, why: 'since + نقطة بداية زمنية (2020).' },
+  { id: 'p3-q12', grade: 'third_prep', skill: 'grammar', prompt: 'The room ___ every day.', options: ['cleans', 'is cleaned', 'clean', 'is cleaning'], answer: 1, why: 'المبني للمجهول في المضارع البسيط: is cleaned.' },
+  { id: 'p3-q13', grade: 'third_prep', skill: 'vocabulary', prompt: '"Recycle" means ___.', options: ['يرمي', 'يعيد التدوير', 'يشتري', 'يحرق'], answer: 1, why: 'recycle = يعيد تدوير الخامات.' },
+  { id: 'p3-q14', grade: 'third_prep', skill: 'usage', prompt: 'If it rains tomorrow, we ___ at home.', options: ['stays', 'will stay', 'stayed', 'stay'], answer: 1, why: 'الشرطية الأولى: حال بسيط + will + مصدر.' },
+  { id: 'p3-q15', grade: 'third_prep', skill: 'grammar', prompt: 'She ___ her keys yesterday, so she could not open the door.', options: ['has lost', 'lost', 'loses', 'had lose'], answer: 1, why: 'yesterday وقت محدد انتهى → ماضٍ بسيط.' },
+  // الأول الثانوي
+  { id: 's1-q11', grade: 'first_secondary', skill: 'grammar', prompt: 'The bridge ___ in 1990.', options: ['built', 'was built', 'builds', 'has build'], answer: 1, why: 'المبني للمجهول في الماضي: was built.' },
+  { id: 's1-q12', grade: 'first_secondary', skill: 'grammar', prompt: 'He used to ___ football every Friday.', options: ['plays', 'play', 'played', 'playing'], answer: 1, why: 'used to يتبعها المصدر المجرد.' },
+  { id: 's1-q13', grade: 'first_secondary', skill: 'vocabulary', prompt: '"Citizen" means ___.', options: ['زائر', 'مواطن', 'حاكم', 'عامل'], answer: 1, why: 'citizen = مواطن.' },
+  { id: 's1-q14', grade: 'first_secondary', skill: 'usage', prompt: 'The bag is ___ heavy for me to carry.', options: ['too', 'so', 'very', 'enough'], answer: 0, why: 'too + صفة + to inf = أكثر من اللازم.' },
+  { id: 's1-q15', grade: 'first_secondary', skill: 'grammar', prompt: 'She told me that she ___ busy that day.', options: ['is', 'was', 'am', 'be'], answer: 1, why: 'في الكلام المنقول يرجع المضارع إلى الماضي.' },
+  // الثاني الثانوي
+  { id: 's2-q11', grade: 'second_secondary', skill: 'grammar', prompt: 'If I were rich, I ___ a school in my village.', options: ['build', 'will build', 'would build', 'built'], answer: 2, why: 'الشرطية الثانية: would + مصدر في النتيجة.' },
+  { id: 's2-q12', grade: 'second_secondary', skill: 'grammar', prompt: 'The letter ___ yesterday.', options: ['has sent', 'was sent', 'send', 'sent to'], answer: 1, why: 'المبني للمجهول أمس: was sent.' },
+  { id: 's2-q13', grade: 'second_secondary', skill: 'vocabulary', prompt: '"Deadline" means ___.', options: ['بداية', 'موعد نهائي', 'توقيع', 'اجتماع'], answer: 1, why: 'deadline = آخر موعد للتسليم.' },
+  { id: 's2-q14', grade: 'second_secondary', skill: 'usage', prompt: 'This exercise is ___ easy that even beginners can do it.', options: ['such', 'so', 'too', 'enough'], answer: 1, why: 'so + صفة + that للنتيجة.' },
+  { id: 's2-q15', grade: 'second_secondary', skill: 'grammar', prompt: 'He suggested ___ the trip until Friday.', options: ['postpone', 'postponing', 'to postponing', 'postponed'], answer: 1, why: 'suggest يتبعها gerund مباشرة.' },
+  // الثالث الثانوي
+  { id: 's3-q11', grade: 'third_secondary', skill: 'grammar', prompt: 'If she ___ harder, she would have passed.', options: ['studied', 'had studied', 'studies', 'study'], answer: 1, why: 'الشرطية الثالثة: had + V3 في الشرط وwould have + V3 في النتيجة.' },
+  { id: 's3-q12', grade: 'third_secondary', skill: 'usage', prompt: '___ the rain, the match continued.', options: ['Because', 'Despite', 'So', 'Although'], answer: 1, why: 'despite يتبعها اسم/gerund وتعني على الرغم من.' },
+  { id: 's3-q13', grade: 'third_secondary', skill: 'vocabulary', prompt: '"Significant" means ___.', options: ['بسيط', 'مهم وملحوظ', 'مؤقت', 'غامض'], answer: 1, why: 'significant = مهم وذو أثر واضح.' },
+  { id: 's3-q14', grade: 'third_secondary', skill: 'grammar', prompt: 'No sooner had we left ___ the phone rang.', options: ['when', 'than', 'then', 'after'], answer: 0, why: 'No sooner … when / Hardly … when هما التركيبان الصحيحان.' },
+  { id: 's3-q15', grade: 'third_secondary', skill: 'grammar', prompt: 'The thief was made ___ by the police.', options: ['to confess', 'confess', 'confessed', 'confesses'], answer: 0, why: 'was made + to + مصدر في المبني للمجهول.' },
+  // البكالوريا ١
+  { id: 'b1-q11', grade: 'first_baccalaureate', skill: 'grammar', prompt: 'It was the teacher who ___ the difficult point.', options: ['explains', 'explained', 'explain', 'explaining'], answer: 1, why: 'جملة التركيز It was … who تحتفظ بزمن الفعل الأصلي.' },
+  { id: 'b1-q12', grade: 'first_baccalaureate', skill: 'grammar', prompt: 'Hardly had he sat down ___ the bell rang.', options: ['when', 'than', 'then', 'that'], answer: 0, why: 'Hardly … when تركيب ثابت مع past perfect.' },
+  { id: 'b1-q13', grade: 'first_baccalaureate', skill: 'vocabulary', prompt: '"Fundamental" is closest to ___.', options: ['secondary', 'basic', 'optional', 'temporary'], answer: 1, why: 'fundamental = أساسي (basic).' },
+  { id: 'b1-q14', grade: 'first_baccalaureate', skill: 'usage', prompt: 'The new system, ___, reduced waiting time.', options: ['consequently', 'nevertheless', 'whereas', 'in spite'], answer: 0, why: 'consequently = وبالتالي (نتيجة).' },
+  { id: 'b1-q15', grade: 'first_baccalaureate', skill: 'grammar', prompt: 'Passing the exam depends on ___ regularly.', options: ['revise', 'revising', 'revised', 'to revising'], answer: 1, why: 'depend on يتبعها gerund.' },
+  // البكالوريا ٢
+  { id: 'b2-q11', grade: 'second_baccalaureate', skill: 'grammar', prompt: 'Not only ___ late, but he also forgot the files.', options: ['he was', 'was he', 'he is', 'is he'], answer: 1, why: 'بعد Not only في البداية ينعكس الترتيب: was he.' },
+  { id: 'b2-q12', grade: 'second_baccalaureate', skill: 'grammar', prompt: 'The committee denied ___ the documents.', options: ['receive', 'receiving', 'received', 'to receive'], answer: 1, why: 'deny يتبعها gerund مباشرة.' },
+  { id: 'b2-q13', grade: 'second_baccalaureate', skill: 'vocabulary', prompt: '"Coherent" means ___.', options: ['متناقض', 'متماسك ومنطقي', 'سريع', 'صعب'], answer: 1, why: 'coherent = متماسك مترابط.' },
+  { id: 'b2-q14', grade: 'second_baccalaureate', skill: 'usage', prompt: '___ the deadline, she submitted everything early.', options: ['Despite', 'Because', 'So', 'Unless'], answer: 0, why: 'despite + اسم تعني على الرغم من.' },
+  { id: 'b2-q15', grade: 'second_baccalaureate', skill: 'grammar', prompt: 'By this time next year, we ___ the course.', options: ['finish', 'will finish', 'will have finished', 'finished'], answer: 2, why: 'حدث سيكون قد اكتمل عند زمن مستقبلي محدد: future perfect.' },
 ];
 
 export function questionsForGrade(grade: ContentGradeKey | null | undefined, skill?: LibraryQuestionSkill): LibraryQuestion[] {
@@ -742,6 +1131,87 @@ export const READING_LIBRARY: LibraryReading[] = [
       { id: 'read-b2-q3', grade: 'second_baccalaureate', skill: 'reading', prompt: 'The word "mitigated" is closest to ___.', options: ['زيادة', 'تخفيف', 'تجاهل', 'تكرار'], answer: 1, why: 'mitigate = يخفف.' },
     ],
   },
+  // ——— توسعة: قطعة ثانية لكل صف ———
+  {
+    id: 'read-p1b', grade: 'first_prep', title: 'At the Market',
+    passage:
+      'Every Friday, Sara goes to the market with her mother. The market is big and noisy. Her mother buys vegetables, fruit and cheese. Sara carries the basket and chooses red apples. In the fruit shop, an old man sells oranges for ten pounds a kilo. Sara likes the smell of fresh bread from the small bakery next door. Before they leave, her mother buys flowers for the dining table. Sara thinks the market is more interesting than the supermarket because she can talk to people and choose everything herself.',
+    questions: [
+      { id: 'read-p1b-q1', grade: 'first_prep', skill: 'reading', prompt: 'Why does Sara like the market?', options: ['It is quiet', 'She can talk to people and choose things herself', 'It is near her school', 'She buys toys there'], answer: 1, why: 'النص: more interesting… talk to people and choose everything herself.' },
+      { id: 'read-p1b-q2', grade: 'first_prep', skill: 'reading', prompt: 'What does Sara carry?', options: ['A bag of books', 'The basket', 'Flowers', 'Fresh bread'], answer: 1, why: 'Sara carries the basket.' },
+      { id: 'read-p1b-q3', grade: 'first_prep', skill: 'reading', prompt: 'The word noisy here means ___.', options: ['هادئ', 'صاخب', 'نظيف', 'ضيق'], answer: 1, why: 'noisy = صاخب ومزدحم بالأصوات.' },
+    ],
+  },
+  {
+    id: 'read-p2b', grade: 'second_prep', title: 'A Healthy Week',
+    passage:
+      'Last month, Youssef decided to change his habits. He used to stay up late and skip breakfast, so he often felt tired at school. First, he started sleeping at ten o\'clock. Then, he replaced cola with water and ate a proper breakfast every morning. During the week, he walked to school instead of taking the bus. After three weeks, his teacher noticed the difference: Youssef was more focused in class and his grades improved. He says that small daily changes are easier than one big decision.',
+    questions: [
+      { id: 'read-p2b-q1', grade: 'second_prep', skill: 'reading', prompt: 'Why did Youssef often feel tired at school?', options: ['He studied too much', 'He stayed up late and skipped breakfast', 'He walked to school', 'He drank water'], answer: 1, why: 'النص: stay up late and skip breakfast فكان متعبًا.' },
+      { id: 'read-p2b-q2', grade: 'second_prep', skill: 'reading', prompt: 'What is the main lesson of the story?', options: ['Big decisions only', 'Small daily changes are easier', 'Breakfast does not matter', 'Sleep is a waste of time'], answer: 1, why: 'small daily changes are easier than one big decision.' },
+      { id: 'read-p2b-q3', grade: 'second_prep', skill: 'reading', prompt: 'The word noticed is closest to ___.', options: ['forgot', 'saw clearly', 'decided', 'complained'], answer: 1, why: 'noticed = لاحظ بوضوح.' },
+    ],
+  },
+  {
+    id: 'read-p3b', grade: 'third_prep', title: 'Saving Water at Home',
+    passage:
+      'Water is precious in Egypt, yet many families waste it every day. A dripping tap can waste fifteen litres of water in a single day. To save water, we can fix leaks immediately, turn off the tap while brushing our teeth and water the plants early in the morning when evaporation is low. In schools, students can put signs near the taps to remind others. If every family saves even ten litres a day, thousands of litres will remain for farms and factories. Saving water is the responsibility of everyone, not only the government.',
+    questions: [
+      { id: 'read-p3b-q1', grade: 'third_prep', skill: 'reading', prompt: 'How much water can a dripping tap waste in a day?', options: ['One litre', 'Fifteen litres', 'A hundred litres', 'Two litres'], answer: 1, why: 'النص: waste fifteen litres … in a single day.' },
+      { id: 'read-p3b-q2', grade: 'third_prep', skill: 'reading', prompt: 'When should we water the plants?', options: ['At noon', 'Early in the morning', 'At midnight', 'Only in winter'], answer: 1, why: 'water the plants early in the morning تبخر أقل.' },
+      { id: 'read-p3b-q3', grade: 'third_prep', skill: 'reading', prompt: 'The writer main point is that ___.', options: ['water is only the government responsibility', 'saving water is everyone responsibility', 'Egypt has plenty of water', 'signs near taps are useless'], answer: 1, why: 'responsibility of everyone, not only the government.' },
+    ],
+  },
+  {
+    id: 'read-s1b', grade: 'first_secondary', title: 'How the Internet Changed Study',
+    passage:
+      'Twenty years ago, students depended on printed books and their teachers\' notes. Today, a student with a phone can watch a grammar lesson, download past papers and join a discussion group within minutes. However, unlimited access has a price: distractions. Notifications interrupt revision, and copying answers from the internet can destroy real learning. The wise student uses the internet as a library, not as a shortcut. He searches, compares sources, writes summaries in his own words and only then checks the answers.',
+    questions: [
+      { id: 'read-s1b-q1', grade: 'first_secondary', skill: 'reading', prompt: 'What problem does unlimited access cause?', options: ['More distractions', 'Automatic high marks', 'Less homework', 'Free printed books'], answer: 0, why: 'unlimited access has a price: distractions.' },
+      { id: 'read-s1b-q2', grade: 'first_secondary', skill: 'reading', prompt: 'How should a wise student use the internet?', options: ['Copy answers quickly', 'As a library, writing summaries in his own words', 'Watch videos all day', 'Avoid it completely'], answer: 1, why: 'uses the internet as a library … writes summaries in his own words.' },
+      { id: 'read-s1b-q3', grade: 'first_secondary', skill: 'reading', prompt: 'The word shortcut is closest to ___.', options: ['طريق مختصر', 'كتاب مرجعي', 'امتحان سريع', 'مدرس خصوصي'], answer: 0, why: 'shortcut = طريق مختصر للوصول للنتيجة.' },
+    ],
+  },
+  {
+    id: 'read-s2b', grade: 'second_secondary', title: 'Choosing a Career',
+    passage:
+      'Choosing a career is one of the most important decisions a young person makes. Some students follow their parents\' advice without thinking, while others choose only subjects with high salaries. A wiser approach combines three elements: your abilities, your interests and the needs of the job market. Editing videos, for example, was once a hobby, but today it is a growing profession. Before you decide, experts advise you to research the field, talk to people who work in it and try a small project. A career built on both passion and planning is more likely to succeed.',
+    questions: [
+      { id: 'read-s2b-q1', grade: 'second_secondary', skill: 'reading', prompt: 'What three elements should a career choice combine?', options: ['Money, fame and power', 'Abilities, interests and market needs', 'Parents, teachers and luck', 'Speed, strength and height'], answer: 1, why: 'combines three elements: abilities, interests and market needs.' },
+      { id: 'read-s2b-q2', grade: 'second_secondary', skill: 'reading', prompt: 'What do experts advise before a student decides?', options: ['Choose the highest salary only', 'Research the field and try a small project', 'Follow friends only', 'Stop studying'], answer: 1, why: 'research the field … try a small project.' },
+      { id: 'read-s2b-q3', grade: 'second_secondary', skill: 'reading', prompt: 'The word field here means ___.', options: ['حقل زراعي', 'مجال عمل', 'ملعب رياضي', 'سؤال امتحان'], answer: 1, why: 'research the field = ابحث في مجال العمل.' },
+    ],
+  },
+  {
+    id: 'read-s3b', grade: 'third_secondary', title: 'Climate and Our Future',
+    passage:
+      'Climate change is no longer a distant warning; its effects are visible in hotter summers, irregular rainfall and rising seas. Although renewable energy has become cheaper, fossil fuels still dominate because infrastructure changes slowly. Scientists argue that delaying action makes adaptation far more expensive: every year of inaction locks in more emissions. Nevertheless, individual choices matter alongside policy. When millions of people reduce waste, save energy and support clean transport, markets shift. The future will be shaped by decisions made this decade.',
+    questions: [
+      { id: 'read-s3b-q1', grade: 'third_secondary', skill: 'reading', prompt: 'Why do fossil fuels still dominate?', options: ['They are cleaner', 'Infrastructure changes slowly', 'People refuse solar energy', 'Scientists support them'], answer: 1, why: 'fossil fuels still dominate because infrastructure changes slowly.' },
+      { id: 'read-s3b-q2', grade: 'third_secondary', skill: 'reading', prompt: 'What happens if action is delayed?', options: ['Nothing changes', 'Adaptation becomes far more expensive', 'Seas fall quickly', 'Rain becomes regular'], answer: 1, why: 'delaying action makes adaptation far more expensive.' },
+      { id: 'read-s3b-q3', grade: 'third_secondary', skill: 'reading', prompt: 'Locks in is closest to ___.', options: ['يثبّت ويصعّب التراجع عنه', 'يفتح الباب', 'يبيع', 'يحذف نهائيًا'], answer: 0, why: 'locks in more emissions = تثبيت الانبعاثات لسنوات قادمة.' },
+    ],
+  },
+  {
+    id: 'read-b1b', grade: 'first_baccalaureate', title: 'Education for All',
+    passage:
+      'Universal education is widely regarded as a fundamental right, yet access remains unequal. In remote villages, a shortage of qualified teachers still limits opportunity, whereas urban schools struggle with overcrowded classrooms. Technology offers a partial solution: recorded lessons can reach students anywhere, provided connectivity exists. Consequently, policy must address both hardware and human resources. Devices alone cannot demonstrate progress; sustained improvement requires trained teachers, relevant curricula and continuous feedback. Only then will education truly function as the catalyst of social mobility.',
+    questions: [
+      { id: 'read-b1b-q1', grade: 'first_baccalaureate', skill: 'reading', prompt: 'What limits opportunity in remote villages?', options: ['Overcrowded classrooms', 'A shortage of qualified teachers', 'Too many devices', 'Expensive uniforms'], answer: 1, why: 'a shortage of qualified teachers … limits opportunity.' },
+      { id: 'read-b1b-q2', grade: 'first_baccalaureate', skill: 'reading', prompt: 'What does technology need in order to work?', options: ['Private schools', 'Connectivity', 'Long holidays', 'Printed books only'], answer: 1, why: 'provided connectivity exists.' },
+      { id: 'read-b1b-q3', grade: 'first_baccalaureate', skill: 'reading', prompt: 'According to the writer, devices alone ___.', options: ['solve everything', 'cannot demonstrate progress', 'replace teachers', 'harm students'], answer: 1, why: 'Devices alone cannot demonstrate progress.' },
+    ],
+  },
+  {
+    id: 'read-b2b', grade: 'second_baccalaureate', title: 'The Power of Reading Habits',
+    passage:
+      'Reading habits formed early tend to persist, and their influence is more subtle than measurable. A student who reads for pleasure encounters richer vocabulary and more complex sentence structures without deliberate memorisation. Moreover, sustained reading trains concentration — a capacity that fragmented phone use steadily erodes. It is not nostalgia that makes educators defend books; rather, deep reading builds empathy by forcing the mind to inhabit unfamiliar perspectives. Hence, a pragmatic curriculum treats reading not as decoration but as infrastructure for thought.',
+    questions: [
+      { id: 'read-b2b-q1', grade: 'second_baccalaureate', skill: 'reading', prompt: 'How does reading for pleasure help vocabulary?', options: ['Through memorised lists', 'Through exposure to richer language', 'By skipping grammar completely', 'Through translation only'], answer: 1, why: 'encounters richer vocabulary … without deliberate memorisation.' },
+      { id: 'read-b2b-q2', grade: 'second_baccalaureate', skill: 'reading', prompt: 'What does deep reading build, according to the passage?', options: ['Speed only', 'Empathy', 'Forgetfulness', 'Noise'], answer: 1, why: 'deep reading builds empathy …' },
+      { id: 'read-b2b-q3', grade: 'second_baccalaureate', skill: 'reading', prompt: 'The writer defends books mainly because ___.', options: ['books are old-fashioned', 'deep reading builds empathy and concentration', 'phones are banned', 'exams prefer printed books'], answer: 1, why: 'educators defend books … deep reading builds empathy.' },
+    ],
+  },
 ];
 
 export function readingsForGrade(grade: ContentGradeKey | null | undefined): LibraryReading[] {
@@ -791,6 +1261,49 @@ export const WRITING_LIBRARY: LibraryWriting[] = [
       'Dear Mr. Principal,\n\nI am writing to request the creation of an English club at our school. Many students need a place to practise speaking outside the classroom. The club could meet once a week and organise simple activities such as debates and short presentations.\n\nI would be grateful if you could consider this suggestion. Thank you for your time.\n\nYours sincerely,\nA Student',
     tips: ['الافتتاحية والختام الرسمية إجباريان.', 'اكتب السبب بوضوح في أول جملة.', 'استخدم I am writing to… و I would be grateful if…'],
   },
+  // ——— توسعة: نموذجان إضافيان لكل مرحلة ———
+  {
+    id: 'write-letter-friend', stage: 'prep', title: 'رسالة قصيرة لصديق (A Letter to a Friend)',
+    task: 'اكتب رسالة قصيرة لصديقك تحكي له عن رحلتك الأخيرة في ٥ جمل.',
+    model:
+      'Dear Karim,\n\nHow are you? I hope you are well. Last Friday, my family and I went to Alexandria by train. The sea was beautiful, and we played on the beach all afternoon. I bought you a small souvenir. Write back soon and tell me about your news.\n\nYour friend,\nOmar',
+    tips: ['ابدأ بـ Dear + الاسم واختم باسمك.', 'استخدم الماضي البسيط للأحداث الماضية.', 'اسأل صديقك عن أخباره في آخر فقرة.'],
+  },
+  {
+    id: 'write-room', stage: 'prep', title: 'وصف غرفتي (Describing My Room)',
+    task: 'اوصف غرفتك في ٥ جمل باستخدام there is / there are.',
+    model:
+      'My room is small but comfortable. There is a bed near the window and a desk in the corner. There are books on the shelf and a poster on the wall. I keep my room tidy because I like studying in a clean place. My favourite part is the window because I can see the garden.',
+    tips: ['استخدم there is للمفرد و there are للجمع.', 'اذكر مكان كل شيء: near, on, in, next to.', 'اختم بجملة عن الجزء المفضل عندك.'],
+  },
+  {
+    id: 'write-story', stage: 'secondary', title: 'قصة قصيرة منظمة (A Short Story)',
+    task: 'اكتب قصة من ٦ جمل عن يوم بدأ بشكل سيئ وانتهى بشكل رائع.',
+    model:
+      'Last Tuesday started badly: I woke up late and missed the bus. I felt nervous because I had an important exam. Fortunately, my neighbour saw me running and offered me a lift. Not only did I arrive on time, but I also answered every question confidently. That morning taught me that a bad start does not decide the ending. Since then, I prepare my bag the night before.',
+    tips: ['ابدأ بوقت ومكان واضحين.', 'استخدم روابط تسلسل: Fortunately, Not only… but also.', 'اختم بالدرس المستفاد من القصة.'],
+  },
+  {
+    id: 'write-invitation', stage: 'secondary', title: 'خطاب دعوة رسمي (Formal Invitation)',
+    task: 'اكتب دعوة رسمية لأولياء الأمور لحضور معرض المدرسة السنوي.',
+    model:
+      'Dear Parents,\n\nWe are pleased to invite you to our annual school exhibition on Thursday, 10 April, at 11 a.m. in the school hall. Our students will display their projects in science, art and English. Your presence will encourage our children and strengthen the partnership between home and school.\n\nWe look forward to seeing you.\n\nThe School Administration',
+    tips: ['الجملة الافتتاحية الرسمية: We are pleased to invite you.', 'اذكر التاريخ والوقت والمكان بدقة.', 'الختام المهذب: We look forward to seeing you.'],
+  },
+  {
+    id: 'write-homework-essay', stage: 'bacc', title: 'مقال جدلي: العمل من المنزل (Working from Home)',
+    task: 'اكتب مقالًا من ٣ فقرات (١٢٠ كلمة) عن مزايا وعيوب العمل من المنزل.',
+    model:
+      'Working from home has become a permanent feature of modern employment. On the one hand, it saves commuting time and allows employees to balance family responsibilities more easily. Output often rises because distractions from the office disappear. On the other hand, isolation can reduce creativity, and new staff miss informal mentoring. Furthermore, constant connectivity blurs the boundary between work and rest. In conclusion, remote work is most effective when companies protect both productivity and human contact through deliberate team rituals.',
+    tips: ['فقرة للمزايا وفقرة للعيوب ثم خاتمة متوازنة.', 'استخدم روابط: On the one hand / Furthermore / In conclusion.', 'أعطِ مثالًا واحدًا على الأقل لكل جانب.'],
+  },
+  {
+    id: 'write-summary', stage: 'bacc', title: 'تلخيص نص (Summarising a Text)',
+    task: 'لخّص أي نص في حوالي ثلث حجمه بجملك الخاصة دون نسخ عبارات طويلة.',
+    model:
+      'The passage argues that technology alone cannot improve education. Recorded lessons help remote students, but progress depends on trained teachers, relevant curricula and continuous feedback. In short, devices are tools; only skilled human guidance turns them into real learning.',
+    tips: ['اقرأ النص مرتين قبل ما تكتب أي كلمة.', 'احذف الأمثلة والتفاصيل غير الضرورية.', 'اكتب الفكرة الرئيسية + أقوى دليل فقط، بجملك الخاصة.'],
+  },
 ];
 
 export function writingForStage(stage: ContentStage): LibraryWriting[] {
@@ -825,11 +1338,153 @@ export const TRANSLATION_LIBRARY: LibraryTranslation[] = [
   { id: 'tr-b1-2', grade: 'first_baccalaureate', ar: 'على الرغم من التعب، أكمل العمل.', en: 'Despite being tired, he completed the work.' },
   { id: 'tr-b2-1', grade: 'second_baccalaureate', ar: 'بحلول الوقت الذي تصل فيه، سيكونون قد غادروا.', en: 'By the time you arrive, they will have left.' },
   { id: 'tr-b2-2', grade: 'second_baccalaureate', ar: 'نادرًا ما يبدأ الطلاب المراجعة مبكرًا.', en: 'Rarely do students start revising early.' },
+  // ——— توسعة: جملتان إضافيتان لكل صف ———
+  { id: 'tr-p1-3', grade: 'first_prep', ar: 'أنا أحب القراءة في المكتبة.', en: 'I like reading in the library.' },
+  { id: 'tr-p1-4', grade: 'first_prep', ar: 'هل تستطيع مساعدتي من فضلك؟', en: 'Can you help me, please?' },
+  { id: 'tr-p2-3', grade: 'second_prep', ar: 'زرنا المتحف المصري العام الماضي.', en: 'We visited the Egyptian Museum last year.' },
+  { id: 'tr-p2-4', grade: 'second_prep', ar: 'يجب أن تأكل طعامًا صحيًا.', en: 'You should eat healthy food.' },
+  { id: 'tr-p3-3', grade: 'third_prep', ar: 'إنها تمطر منذ الصباح.', en: 'It has been raining since morning.' },
+  { id: 'tr-p3-4', grade: 'third_prep', ar: 'تم إصلاح الطريق أمس.', en: 'The road was repaired yesterday.' },
+  { id: 'tr-s1-3', grade: 'first_secondary', ar: 'أتمنى أن أجد وظيفة جيدة.', en: 'I hope to find a good job.' },
+  { id: 'tr-s1-4', grade: 'first_secondary', ar: 'نصحني أخي أن أذاكر كل يوم.', en: 'My brother advised me to study every day.' },
+  { id: 'tr-s2-3', grade: 'second_secondary', ar: 'تم إرسال الدعوات قبل أسبوع.', en: 'The invitations were sent a week ago.' },
+  { id: 'tr-s2-4', grade: 'second_secondary', ar: 'كلما تدربت أكثر، تحسّنت أسرع.', en: 'The more you practise, the faster you improve.' },
+  { id: 'tr-s3-3', grade: 'third_secondary', ar: 'لولا الدعم لما نجحت.', en: 'But for the support, I would not have succeeded.' },
+  { id: 'tr-s3-4', grade: 'third_secondary', ar: 'من النادر أن ترى المدينة فارغة هكذا.', en: 'Rarely do you see the city this empty.' },
+  { id: 'tr-b1-3', grade: 'first_baccalaureate', ar: 'على الرغم من قلة الموارد، حقق الفريق نتائج مذهلة.', en: 'Despite the lack of resources, the team achieved amazing results.' },
+  { id: 'tr-b1-4', grade: 'first_baccalaureate', ar: 'إن ما يميز التعليم الجيد هو المعلم الملهم.', en: 'What distinguishes good education is the inspiring teacher.' },
+  { id: 'tr-b2-3', grade: 'second_baccalaureate', ar: 'بحلول عام 2030، سيكون الإنترنت قد تغيّر تمامًا.', en: 'By 2030, the internet will have changed completely.' },
+  { id: 'tr-b2-4', grade: 'second_baccalaureate', ar: 'ما لم نتحرك بسرعة، ستتفاقم المشكلة.', en: 'Unless we act quickly, the problem will worsen.' },
 ];
 
 export function translationsForGrade(grade: ContentGradeKey | null | undefined): LibraryTranslation[] {
   if (!grade) return TRANSLATION_LIBRARY;
   return TRANSLATION_LIBRARY.filter((row) => row.grade === grade);
+}
+
+// ————————————————————————————————————————————————————————————————
+// العبارات الشائعة — Everyday Expressions
+// ————————————————————————————————————————————————————————————————
+
+export type LibraryPhrase = {
+  id: string;
+  theme: string;
+  grades: ContentGradeKey[];
+  en: string;
+  ar: string;
+  example: { en: string; ar: string };
+};
+
+const ALL_PHRASE_GRADES: ContentGradeKey[] = CONTENT_GRADES.map((grade) => grade.key);
+const OLDER_PHRASE_GRADES: ContentGradeKey[] = CONTENT_GRADES.filter((grade) => grade.key === 'third_prep' || grade.stage !== 'prep').map((grade) => grade.key);
+
+export const PHRASE_THEMES: { id: string; ar: string; emoji: string }[] = [
+  { id: 'greetings', ar: 'التحيات والتعارف', emoji: '👋' },
+  { id: 'classroom', ar: 'في الفصل', emoji: '🎒' },
+  { id: 'home', ar: 'في البيت', emoji: '🏠' },
+  { id: 'feelings', ar: 'المشاعر', emoji: '💚' },
+  { id: 'shopping', ar: 'التسوق', emoji: '🛍️' },
+  { id: 'travel', ar: 'السفر والمواصلات', emoji: '✈️' },
+  { id: 'food', ar: 'الأكل', emoji: '🍞' },
+  { id: 'polite', ar: 'عبارات مهذبة', emoji: '🙏' },
+  { id: 'study', ar: 'المذاكرة والامتحان', emoji: '📚' },
+];
+
+export const PHRASES_LIBRARY: LibraryPhrase[] = [
+  // التحيات والتعارف
+  { id: 'ph-greet-1', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'Nice to meet you.', ar: 'سعيد بلقائك.', example: { en: 'Nice to meet you too, Mr Adel.', ar: 'سعيد بلقائك أيضًا يا مستر عادل.' } },
+  { id: 'ph-greet-2', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'How are you doing?', ar: 'عامل إيه؟', example: { en: 'How are you doing today?', ar: 'عامل إيه النهاردة؟' } },
+  { id: 'ph-greet-3', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'I am doing well, thanks.', ar: 'أنا بخير، شكرًا.', example: { en: 'I am doing well, thanks for asking.', ar: 'أنا بخير، شكرًا على السؤال.' } },
+  { id: 'ph-greet-4', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'Long time no see!', ar: 'من زمان ما شوفتكش!', example: { en: 'Long time no see! How is your family?', ar: 'من زمان ما شوفتكش! أخبار أسرتك إيه؟' } },
+  { id: 'ph-greet-5', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'See you later!', ar: 'أشوفك بعدين!', example: { en: 'We have football after school. See you later!', ar: 'عندنا كورة بعد المدرسة. أشوفك بعدين!' } },
+  { id: 'ph-greet-6', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'Have a nice day!', ar: 'يومك سعيد!', example: { en: 'Thanks for the book. Have a nice day!', ar: 'شكرًا على الكتاب. يومك سعيد!' } },
+  { id: 'ph-greet-7', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'Welcome back!', ar: 'حمد الله على السلامة!', example: { en: 'Welcome back! We missed you in class.', ar: 'حمد الله على السلامة! وحشتنا في الفصل.' } },
+  { id: 'ph-greet-8', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'How is it going?', ar: 'الدنيا ماشية إزاي؟', example: { en: 'How is it going with your revision?', ar: 'الدنيا ماشية إزاي مع المراجعة؟' } },
+  { id: 'ph-greet-9', theme: 'greetings', grades: ALL_PHRASE_GRADES, en: 'Take care!', ar: 'خلي بالك من نفسك!', example: { en: 'The roads are busy today. Take care!', ar: 'الشوارع زحمة النهاردة. خلي بالك من نفسك!' } },
+  // في الفصل
+  { id: 'ph-class-1', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'Can I go out, please?', ar: 'ممكن أخرج من فضلك؟', example: { en: 'Can I go out, please? I need some water.', ar: 'ممكن أخرج من فضلك؟ محتاج مية.' } },
+  { id: 'ph-class-2', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'I do not understand.', ar: 'مش فاهم.', example: { en: 'I do not understand this point. Can you repeat it?', ar: 'مش فاهم النقطة دي. ممكن تعيدها؟' } },
+  { id: 'ph-class-3', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'Could you repeat that, please?', ar: 'ممكن تعيد اللي قولته من فضلك؟', example: { en: 'Could you repeat that, please? I did not hear you.', ar: 'ممكن تعيد اللي قولته من فضلك؟ ما سمعتكش.' } },
+  { id: 'ph-class-4', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'How do you spell it?', ar: 'بتتكتب إزاي؟', example: { en: 'How do you spell necessary?', ar: 'كلمة necessary بتتكتب إزاي؟' } },
+  { id: 'ph-class-5', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'What does it mean?', ar: 'معناها إيه؟', example: { en: 'What does brave mean?', ar: 'معنى brave إيه؟' } },
+  { id: 'ph-class-6', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'I have finished.', ar: 'أنا خلّصت.', example: { en: 'I have finished the exercise.', ar: 'أنا خلّصت التمرين.' } },
+  { id: 'ph-class-7', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'Can you help me with this question?', ar: 'ممكن تساعدني في السؤال ده؟', example: { en: 'Can you help me with this question, please?', ar: 'ممكن تساعدني في السؤال ده من فضلك؟' } },
+  { id: 'ph-class-8', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'May I borrow your notebook?', ar: 'ممكن أستلف الدفتر بتاعك؟', example: { en: 'May I borrow your notebook for a moment?', ar: 'ممكن أستلف الدفتر بتاعك لحظة؟' } },
+  { id: 'ph-class-9', theme: 'classroom', grades: ALL_PHRASE_GRADES, en: 'I am ready to answer.', ar: 'أنا جاهز أجاوب.', example: { en: 'I am ready to answer the question now.', ar: 'أنا جاهز أجاوب على السؤال دلوقتي.' } },
+  // في البيت
+  { id: 'ph-home-1', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'I am home!', ar: 'أنا رجعت البيت!', example: { en: 'I am home! Mum, I have good news.', ar: 'أنا رجعت! يا ماما عندي خبر حلو.' } },
+  { id: 'ph-home-2', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'What is for lunch today?', ar: 'أكلنا إيه النهاردة؟', example: { en: 'What is for lunch today, Mum?', ar: 'أكلنا إيه النهاردة يا ماما؟' } },
+  { id: 'ph-home-3', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'Can I watch TV for a while?', ar: 'ممكن أتفرج على التليفزيون شوية؟', example: { en: 'Can I watch TV for a while after homework?', ar: 'ممكن أتفرج على التليفزيون شوية بعد الواجب؟' } },
+  { id: 'ph-home-4', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'I need to finish my homework first.', ar: 'لازم أخلص الواجب الأول.', example: { en: 'Sorry, I need to finish my homework first.', ar: 'آسف، لازم أخلص الواجب الأول.' } },
+  { id: 'ph-home-5', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'Could you pass the salt, please?', ar: 'ممكن تعدّي الملح من فضلك؟', example: { en: 'Could you pass the salt, please?', ar: 'ممكن تعدّي الملح من فضلك؟' } },
+  { id: 'ph-home-6', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'Dinner is ready.', ar: 'العشا جاهز.', example: { en: 'Dinner is ready. Come and wash your hands.', ar: 'العشا جاهز. تعال اغسل إيدك.' } },
+  { id: 'ph-home-7', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'Let me help you with the washing-up.', ar: 'سيبني أساعدك في غسيل الأطباق.', example: { en: 'Let me help you with the washing-up today.', ar: 'سيبني أساعدك في غسيل الأطباق النهاردة.' } },
+  { id: 'ph-home-8', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'I feel sleepy.', ar: 'أنا نعسان.', example: { en: 'I feel sleepy after studying all evening.', ar: 'أنا نعسان بعد مذاكرة طول المساء.' } },
+  { id: 'ph-home-9', theme: 'home', grades: ALL_PHRASE_GRADES, en: 'Good night, see you in the morning.', ar: 'تصبح على خير، أشوفك الصبح.', example: { en: 'Good night, Dad. See you in the morning.', ar: 'تصبح على خير يا بابا. أشوفك الصبح.' } },
+  // المشاعر
+  { id: 'ph-feel-1', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'I am excited about the trip!', ar: 'أنا متحمس للرحلة أوي!', example: { en: 'I am excited about the trip to Alexandria.', ar: 'أنا متحمس لرحلة إسكندرية أوي!' } },
+  { id: 'ph-feel-2', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'Do not worry about it.', ar: 'ما تشيلش هم.', example: { en: 'Do not worry about the exam; you prepared well.', ar: 'ما تشيلش هم الامتحان؛ أنت ذاكرت كويس.' } },
+  { id: 'ph-feel-3', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'I am proud of you.', ar: 'أنا فخور بيك.', example: { en: 'I am proud of you because you never gave up.', ar: 'أنا فخور بيك لأنك ما استسلمتش أبدًا.' } },
+  { id: 'ph-feel-4', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'Take your time.', ar: 'خد وقتك.', example: { en: 'Take your time and read the question again.', ar: 'خد وقتك واقرأ السؤال تاني.' } },
+  { id: 'ph-feel-5', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'I am a bit nervous before the exam.', ar: 'أنا متوتر شوية قبل الامتحان.', example: { en: 'I am a bit nervous before the exam today.', ar: 'أنا متوتر شوية قبل امتحان النهاردة.' } },
+  { id: 'ph-feel-6', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'Cheer up!', ar: 'فكّ عن نفسك شوية!', example: { en: 'Cheer up! Tomorrow is a new day.', ar: 'فكّ عن نفسك! بكرة يوم جديد.' } },
+  { id: 'ph-feel-7', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'I cannot believe it!', ar: 'مش مصدق والله!', example: { en: 'I cannot believe we won the match!', ar: 'مش مصدق إننا كسبنا الماتش!' } },
+  { id: 'ph-feel-8', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'That makes me happy.', ar: 'ده بيبسطني أوي.', example: { en: 'Helping others makes me happy.', ar: 'مساعدة الناس بتبسطني أوي.' } },
+  { id: 'ph-feel-9', theme: 'feelings', grades: ALL_PHRASE_GRADES, en: 'I am sorry to hear that.', ar: 'زعلت لما سمعت كده.', example: { en: 'I am sorry to hear that you are ill.', ar: 'زعلت لما سمعت إنك تعبان.' } },
+  // التسوق
+  { id: 'ph-shop-1', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'How much is this?', ar: 'دي بكام؟', example: { en: 'How much is this notebook?', ar: 'الدفتر ده بكام؟' } },
+  { id: 'ph-shop-2', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'Have you got a smaller size?', ar: 'عندك مقاس أصغر؟', example: { en: 'Have you got a smaller size in blue?', ar: 'عندك مقاس أصغر بلون لبني؟' } },
+  { id: 'ph-shop-3', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'I am just looking, thank you.', ar: 'أنا بتفرج بس، شكرًا.', example: { en: 'No thanks, I am just looking.', ar: 'لا شكرًا، أنا بتفرج بس.' } },
+  { id: 'ph-shop-4', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'That is too expensive for me.', ar: 'دي غالية عليّا أوي.', example: { en: 'That bag is too expensive for me.', ar: 'الشنطة دي غالية عليّا أوي.' } },
+  { id: 'ph-shop-5', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'Do you have it in blue?', ar: 'موجودة بلون لبني؟', example: { en: 'Do you have this shirt in blue?', ar: 'القميص ده موجود بلون لبني؟' } },
+  { id: 'ph-shop-6', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'I will take it.', ar: 'هاخدها.', example: { en: 'This bag is nice. I will take it.', ar: 'الشنطة دي حلوة. هاخدها.' } },
+  { id: 'ph-shop-7', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'Can I pay by card?', ar: 'ممكن أدفع بالكارت؟', example: { en: 'Can I pay by card, please?', ar: 'ممكن أدفع بالكارت من فضلك؟' } },
+  { id: 'ph-shop-8', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'Where can I find notebooks?', ar: 'ألاقي الدفاتر فين؟', example: { en: 'Excuse me, where can I find notebooks?', ar: 'لو سمحت، ألاقي الدفاتر فين؟' } },
+  { id: 'ph-shop-9', theme: 'shopping', grades: ALL_PHRASE_GRADES, en: 'Is there a discount today?', ar: 'في خصم النهاردة؟', example: { en: 'Is there a discount on school bags today?', ar: 'في خصم على شنط المدرسة النهاردة؟' } },
+  // السفر والمواصلات
+  { id: 'ph-travel-1', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'How can I get to the station?', ar: 'أوصل المحطة إزاي؟', example: { en: 'Excuse me, how can I get to the station?', ar: 'لو سمحت، أوصل المحطة إزاي؟' } },
+  { id: 'ph-travel-2', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'I would like a ticket to Alexandria, please.', ar: 'عايز تذكرة لإسكندرية من فضلك.', example: { en: 'I would like two tickets to Aswan, please.', ar: 'عايز تذكرتين لأسوان من فضلك.' } },
+  { id: 'ph-travel-3', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'Is this seat free?', ar: 'المكان ده فاضي؟', example: { en: 'Is this seat free next to the window?', ar: 'المكان ده فاضي جنب الشباك؟' } },
+  { id: 'ph-travel-4', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'When does the train leave?', ar: 'القطر بيتحرك إمتى؟', example: { en: 'When does the train to Cairo leave?', ar: 'قطر القاهرة بيتحرك إمتى؟' } },
+  { id: 'ph-travel-5', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'We need to hurry up.', ar: 'لازم نسرع شوية.', example: { en: 'We need to hurry up or we will miss the train.', ar: 'لازم نسرع شوية وإلا القطر هيفوتنا.' } },
+  { id: 'ph-travel-6', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'Have a good trip!', ar: 'رحلة سعيدة!', example: { en: 'Have a good trip to Luxor!', ar: 'رحلة سعيدة للأقصر!' } },
+  { id: 'ph-travel-7', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'Can you show me on the map?', ar: 'ممكن توريني على الخريطة؟', example: { en: 'Can you show me the station on the map?', ar: 'ممكن توريني المحطة على الخريطة؟' } },
+  { id: 'ph-travel-8', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'We arrived safely.', ar: 'وصلنا بالسلامة.', example: { en: 'We arrived safely at eleven.', ar: 'وصلنا بالسلامة الساعة حداشر.' } },
+  { id: 'ph-travel-9', theme: 'travel', grades: ALL_PHRASE_GRADES, en: 'I am afraid we are lost.', ar: 'أنا خايف إننا توهنا.', example: { en: 'I am afraid we are lost; let us ask someone.', ar: 'أنا خايف إننا توهنا؛ نسأل حد.' } },
+  // الأكل
+  { id: 'ph-food-1', theme: 'food', grades: ALL_PHRASE_GRADES, en: 'Would you like some tea?', ar: 'تحب تشرب شاي؟', example: { en: 'Would you like some tea after lunch?', ar: 'تحب تشرب شاي بعد الغدا؟' } },
+  { id: 'ph-food-2', theme: 'food', grades: ALL_PHRASE_GRADES, en: 'Let us grab a sandwich before class.', ar: 'نجيب سندوتش سريع قبل الحصة.', example: { en: 'Let us grab a sandwich before class.', ar: 'نجيب سندوتش سريع قبل الحصة.' } },
+  { id: 'ph-food-3', theme: 'food', grades: ALL_PHRASE_GRADES, en: 'I am still hungry.', ar: 'أنا لسه جعان.', example: { en: 'I am still hungry after two sandwiches.', ar: 'أنا لسه جعان بعد سندوتشين.' } },
+  { id: 'ph-food-4', theme: 'food', grades: ALL_PHRASE_GRADES, en: 'Help yourself to some fruit.', ar: 'خد براحتك من الفاكهة.', example: { en: 'Help yourself to some fruit on the table.', ar: 'خد براحتك من الفاكهة اللي على الترابيزة.' } },
+  { id: 'ph-food-5', theme: 'food', grades: ALL_PHRASE_GRADES, en: 'Breakfast is the most important meal.', ar: 'الفطار أهم وجبة في اليوم.', example: { en: 'Do not skip breakfast; it is the most important meal.', ar: 'ما تفوّتش الفطار؛ هو أهم وجبة في اليوم.' } },
+  // عبارات مهذبة
+  { id: 'ph-polite-1', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'Thank you very much.', ar: 'متشكر أوي.', example: { en: 'Thank you very much for your help.', ar: 'متشكر أوي على مساعدتك.' } },
+  { id: 'ph-polite-2', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'You are welcome.', ar: 'العفو، على الرحب والسعة.', example: { en: 'You are welcome. Anytime.', ar: 'العفو، في أي وقت.' } },
+  { id: 'ph-polite-3', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'Excuse me, where is the library?', ar: 'لو سمحت، المكتبة فين؟', example: { en: 'Excuse me, where is the nearest pharmacy?', ar: 'لو سمحت، أقرب صيدلية فين؟' } },
+  { id: 'ph-polite-4', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'I am sorry, I did not mean to interrupt.', ar: 'آسف، ما كانش قصدي أقاطع.', example: { en: 'I am sorry, I did not mean to interrupt you.', ar: 'آسف، ما كانش قصدي أقاطعك.' } },
+  { id: 'ph-polite-5', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'Could you speak more slowly, please?', ar: 'ممكن تتكلم أبطأ من فضلك؟', example: { en: 'Could you speak more slowly, please? I am still learning.', ar: 'ممكن تتكلم أبطأ من فضلك؟ أنا لسه بتعلم.' } },
+  { id: 'ph-polite-6', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'No problem at all.', ar: 'مفيش مشكلة خالص.', example: { en: 'No problem at all. Happy to help.', ar: 'مفيش مشكلة خالص، تحت أمرك.' } },
+  { id: 'ph-polite-7', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'Please let me know if you need anything.', ar: 'قولي لو احتجت أي حاجة.', example: { en: 'Please let me know if you need anything else.', ar: 'قولي لو احتجت أي حاجة تانية.' } },
+  { id: 'ph-polite-8', theme: 'polite', grades: ALL_PHRASE_GRADES, en: 'I really appreciate your help.', ar: 'أنا مقدّر مساعدتك جدًا.', example: { en: 'I really appreciate your help with the homework.', ar: 'أنا مقدّر مساعدتك في الواجب جدًا.' } },
+  // المذاكرة والامتحان (ثالثة إعدادي فما فوق)
+  { id: 'ph-study-1', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'I need to revise my notes.', ar: 'لازم أراجع الملاحظات بتاعتي.', example: { en: 'I need to revise my notes before the exam.', ar: 'لازم أراجع ملاحظاتي قبل الامتحان.' } },
+  { id: 'ph-study-2', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Let us summarise this lesson together.', ar: 'نلخّص الدرس ده مع بعض.', example: { en: 'Let us summarise this lesson together in five lines.', ar: 'نلخّص الدرس ده مع بعض في خمس سطور.' } },
+  { id: 'ph-study-3', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Take it step by step.', ar: 'امشي خطوة خطوة.', example: { en: 'Do not panic; take it step by step.', ar: 'ما تتوترش؛ امشي خطوة خطوة.' } },
+  { id: 'ph-study-4', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Practice makes perfect.', ar: 'التمرين اليومي بيوصّل للكمال.', example: { en: 'Remember: practice makes perfect.', ar: 'افتكر دايمًا: التمرين اليومي بيوصّل للكمال.' } },
+  { id: 'ph-study-5', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Time is running out.', ar: 'الوقت بيجري بسرعة.', example: { en: 'Hurry up; time is running out.', ar: 'اسرع؛ الوقت بيجري بسرعة.' } },
+  { id: 'ph-study-6', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Focus on the main idea.', ar: 'ركّز على الفكرة الرئيسية.', example: { en: 'Focus on the main idea of the passage.', ar: 'ركّز على الفكرة الرئيسية في النص.' } },
+  { id: 'ph-study-7', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Do not cram the night before the exam.', ar: 'ما تذاكرش في ليلة الامتحان بس.', example: { en: 'Do not cram the night before the exam; revise daily.', ar: 'ما تذاكرش في ليلة الامتحان بس؛ راجع كل يوم.' } },
+  { id: 'ph-study-8', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Mark the key words in the passage.', ar: 'علّم على الكلمات المفتاحية في النص.', example: { en: 'Mark the key words in the passage first.', ar: 'علّم على الكلمات المفتاحية في النص الأول.' } },
+  { id: 'ph-study-9', theme: 'study', grades: OLDER_PHRASE_GRADES, en: 'Learn from your mistakes.', ar: 'اتعلم من غلطاتك.', example: { en: 'Always learn from your mistakes in the notebook.', ar: 'دايمًا اتعلم من غلطاتك في الدفتر.' } },
+];
+
+export function phrasesForGrade(grade: ContentGradeKey | null | undefined): LibraryPhrase[] {
+  if (!grade) return PHRASES_LIBRARY;
+  return PHRASES_LIBRARY.filter((phrase) => phrase.grades.includes(grade));
+}
+
+export function phrasesByTheme(theme: string): LibraryPhrase[] {
+  return PHRASES_LIBRARY.filter((phrase) => phrase.theme === theme);
 }
 
 // ————————————————————————————————————————————————————————————————
@@ -854,6 +1509,8 @@ export function curriculumGuide(grade?: string | null): string {
     const full = CONTENT_GRADES.find((gradeRow) => gradeRow.key === key)?.fullLabel || gradeLabel(key);
     lines.push(`مرحلة الطالب: ${gradeLabel(key)} (${full}) — القواعد المطلوبة هذا العام: ${rules}.`);
     lines.push(`موضوعات المفردات لهذه المرحلة: ${themes}.`);
+    const phraseSamples = phrasesForGrade(key).slice(0, 6).map((phrase) => `${phrase.en} = ${phrase.ar}`).join(' · ');
+    lines.push(`عبارات شائعة لهذه المرحلة (استخدمها في الشرح والمحادثة والتدريب): ${phraseSamples}.`);
   }
   lines.push('اعتمد على هذه المكتبة في الشرح والأمثلة، واذكر دائمًا سبب صحة الإجابة بلغة بسيطة مناسبة لمرحلة الطالب.');
   return lines.join('\n');
@@ -906,6 +1563,17 @@ export function libraryAsKnowledgeRows(): KnowledgeLikeRow[] {
       title: `مفردات ${grade.label}`,
       kind: 'vocabulary',
       content: words.map((word) => `${word.en} = ${word.ar} (مثال: ${word.example})`).join('\n'),
+    });
+  }
+  const phraseThemes = [...new Set(PHRASES_LIBRARY.map((phrase) => phrase.theme))];
+  for (const theme of phraseThemes) {
+    const items = PHRASES_LIBRARY.filter((phrase) => phrase.theme === theme);
+    if (!items.length) continue;
+    rows.push({
+      id: `lib-phrases-${theme}`,
+      title: `عبارات جاهزة للمواقف — ${theme}`,
+      kind: 'vocabulary',
+      content: items.map((phrase) => `${phrase.en} = ${phrase.ar} (مثال: ${phrase.example.en} — ${phrase.example.ar})`).join('\n'),
     });
   }
   return rows;

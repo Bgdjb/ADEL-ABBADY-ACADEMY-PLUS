@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { retrieveKnowledge, withKnowledge } from '../lib/knowledgeBase';
-import { libraryAsKnowledgeRows } from '../data/academyContentLibrary';
+import { libraryAsKnowledgeRows, phrasesForGrade } from '../data/academyContentLibrary';
 import type { FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Activity, Award, BookOpen, Bot, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, GraduationCap, Lightbulb, Play, Rocket, Send, ShieldCheck, Sparkles, Target, Trophy, Users, WandSparkles, Zap } from 'lucide-react';
@@ -9,7 +9,7 @@ import { cumulativePlan, dailyImprovement, essayFeedback, extractKeyPoints, gene
 import { aiHealthSummary, checkAiHealth, type AiHealth } from '../lib/aiHealth';
 
 type Props = { supabase: SupabaseClient; userId: string; role?: 'admin'|'teacher'|'student'; onError: (message:string)=>void; onMessage: (message:string)=>void };
-type Agent = { id: string; name: string; detail: string; action: 'simplify-teacher'|'simplify-student'|'questions'|'grade'|'essay'|'extract'|'prioritize'|'cumulative' };
+type Agent = { id: string; name: string; detail: string; action: 'simplify-teacher'|'simplify-student'|'questions'|'grade'|'essay'|'extract'|'prioritize'|'cumulative'|'phrases' };
 type ChatMessage = { role: 'user' | 'model'; text: string; source?: 'ai' | 'local' };
 
 const agents: Agent[] = [
@@ -23,6 +23,7 @@ const agents: Agent[] = [
   { id:'cumulative-planner', name:'لمّ التراكم', detail:'خطة أسبوعية للمراجعة والتطبيق.', action:'cumulative' },
   { id:'grammar-coach', name:'مدرس القواعد', detail:'شرح القاعدة بمثال بسيط.', action:'simplify-student' },
   { id:'vocabulary-coach', name:'مدرب المفردات', detail:'كلمات ومعاني واستخدام.', action:'extract' },
+  { id:'phrase-coach', name:'مدرب العبارات الجاهزة', detail:'عبارات مواقف حقيقية على صفك + مثال ونطق.', action:'phrases' },
   { id:'reading-coach', name:'مدرب القراءة', detail:'فكرة رئيسية وتفاصيل.', action:'extract' },
   { id:'listening-coach', name:'مدرب الاستماع', detail:'تحويل النص لتدريب استماع.', action:'simplify-student' },
   { id:'writing-coach', name:'مدرب الكتابة', detail:'ملاحظات على المقال والجمل.', action:'essay' },
@@ -51,6 +52,17 @@ const gradeOptions = [
   ['first_baccalaureate','أولى بكالوريا'],['second_baccalaureate','تانية بكالوريا'],
 ];
 
+function phraseCoachText(grade: string) {
+  const list = phrasesForGrade(grade as Parameters<typeof phrasesForGrade>[0]);
+  const seed = [...grade].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  const picks = list.filter((_, i) => (i + seed) % 2 === 0).slice(0, 8);
+  const lines = picks.map((phrase) => `- ${phrase.en} = ${phrase.ar}\n  مثال: ${phrase.example.en} (${phrase.example.ar})`);
+  return {
+    title: 'مدرب العبارات الجاهزة',
+    output: `عبارات تنفع في المواقف الحقيقية على صفك (${list.length} عبارة في بنك العبارات لصفك):\n\n${lines.join('\n')}\n\n🎯 مهمتك دلوقتي:\n1) اختار 3 عبارات وقولهم بصوت عالي 3 مرات.\n2) كوّن جملة من عندك بكل عبارة.\n3) اسمع نطقهم من «مدرب النطق» وكرر وراهم.\n\nكل عبارة جاهزة للاستخدام في المحادثة والامتحان الشفوي والكتابة.`,
+  };
+}
+
 function AvengersGallery() {
   const entries = Object.entries(chibiHeroIndexes);
   return <div className="avengers-gallery" aria-label="كل أبطال الأكاديمية">{entries.map(([name, index]) => <ChibiHeroIcon key={name} index={index} label={name} />)}</div>;
@@ -72,6 +84,7 @@ function localBotAnswer(message: string, grade: string, seed: number) {
   if (/لخص|تلخيص|نقاط|أهم/i.test(message)) return extractKeyPoints(message);
   if (/رتب|أولويات|مهام/i.test(message)) return prioritizeTasks(message);
   if (/أسئلة|سؤال|تدريب|اختبار/i.test(message) && message.length > 80) return generatePractice(message, grade, seed);
+  if (/عبارات|مواقف|محادثة|اتكلم|قول جملة/i.test(message)) return phraseCoachText(grade);
   return simplifyText(message, 'student');
 }
 
@@ -123,6 +136,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       else if (active.action === 'essay') next = essayFeedback(input);
       else if (active.action === 'extract') next = extractKeyPoints(input);
       else if (active.action === 'prioritize') next = prioritizeTasks(input);
+      else if (active.action === 'phrases') next = phraseCoachText(grade);
       else next = cumulativePlan(grade);
       setResult(next);
       const payload = { source: 'academy-local-automation', grade, input: input.slice(0, 500) };

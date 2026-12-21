@@ -1,5 +1,5 @@
 import { dictionaryWords, type DictWord, type WordLevel } from '../data/academyDictionary';
-import { questionsForGrade, type ContentGradeKey } from '../data/academyContentLibrary';
+import { phrasesForGrade, questionsForGrade, type ContentGradeKey } from '../data/academyContentLibrary';
 
 export type SkillId = 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'writing' | 'speaking';
 
@@ -210,11 +210,39 @@ const libraryItems: BankItem[] = questionsForGrade(null).map((question) => ({
 const libraryFor = (skill: 'grammar' | 'reading'): BankItem[] =>
   libraryItems.filter((question) => question.skill === skill);
 
+// ——— عبارات شائعة: معنى بالعربي (مفردات) + اختيار العبارة الصحيحة لموقف (محادثة) ———
+const phrasePool = phrasesForGrade(null);
+const phraseRng = mulberry32(20261221);
+const phraseMeaningItems: BankItem[] = phrasePool.map((phrase, index) => {
+  const distractors = [1, 2, 3].map((offset) => phrasePool[(index + offset) % phrasePool.length].ar);
+  const options = shuffle([phrase.ar, ...distractors], phraseRng);
+  return {
+    skill: 'vocabulary',
+    level: GRADE_LEVEL[phrase.grades[0] || 'first_prep'],
+    prompt: `ما معنى العبارة بالإنجليزية: "${phrase.en}"؟`,
+    options,
+    answer: options.indexOf(phrase.ar),
+    why: `"${phrase.en}" معناها بالعربي: ${phrase.ar}.`,
+  };
+});
+const phraseSpeakingItems: BankItem[] = phrasePool.map((phrase, index) => {
+  const distractors = [1, 2, 3].map((offset) => phrasePool[(index + offset) % phrasePool.length].en);
+  const options = shuffle([phrase.en, ...distractors], phraseRng);
+  return {
+    skill: 'speaking',
+    level: GRADE_LEVEL[phrase.grades[0] || 'first_prep'],
+    prompt: `عايز تقول بالعربي: «${phrase.ar}» — هتقولها إزاي بالإنجليزية؟`,
+    options,
+    answer: options.indexOf(phrase.en),
+    why: `العبارة الصحيحة: "${phrase.en}" = ${phrase.ar}. وتتقال في جملة زي: ${phrase.example.en}`,
+  };
+});
+
 const staticBanks: Record<string, BankItem[]> = {
   grammar: [...grammar, ...libraryFor('grammar')],
   reading: [...reading, ...libraryFor('reading')],
   writing,
-  speaking,
+  speaking: [...speaking, ...phraseSpeakingItems],
 };
 
 /**
@@ -229,7 +257,8 @@ export function generateQuestions(options: GenerateOptions = {}): GeneratedQuest
   skills.forEach((skill) => {
     if (skill === 'vocabulary') {
       const libVocab = libraryItems.filter((q) => q.skill === 'vocabulary' && (level === 'all' || q.level === level));
-      perSkill.vocabulary = shuffle([...buildVocabularyPool(level, count, rng), ...libVocab], rng);
+      const phraseVocab = phraseMeaningItems.filter((q) => level === 'all' || q.level === level);
+      perSkill.vocabulary = shuffle([...buildVocabularyPool(level, count, rng), ...libVocab, ...phraseVocab], rng);
     }
     else if (skill === 'listening') {
       const words = level === 'all' ? dictionaryWords : dictionaryWords.filter((w) => w.level === level);

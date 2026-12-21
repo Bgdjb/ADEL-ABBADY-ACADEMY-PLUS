@@ -7749,3 +7749,48 @@ html[data-menu-position="left"] .side-edge-toggle{right:auto;left:0;border-right
 .app[data-theme="dark"] .freeplan-block h3,.app[data-theme="dark"] .freeplan-card b,.app[data-theme="dark"] .freeplan-head b{color:#e6fbf7}
 .app[data-theme="dark"] .freeplan-note{background:#10242c;color:#a7c6c2}
 .app[data-theme="dark"] .freeplan-link input{background:#10242c;border-color:#1d4d4a;color:#e6fbf7}
+
+/* ── تظبيط اسم الطالب والقائمة اللي فوق — الهوية البصرية ── */
+html body .app .sidebar .sidebar-account{gap:11px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#152740,#1e3a5c);border:1px solid #2e4d7a;box-shadow:0 8px 20px rgba(2,10,24,.35)}
+html body .app .sidebar .sidebar-account-avatar{border-radius:12px;background:linear-gradient(145deg,#0f766e,#0b4f4a);color:#d9fff3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+html body .app .sidebar .sidebar-account-copy b{background:linear-gradient(92deg,#ffd166,#8be9c9 55%,#6fd3e7);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-size:12.5px;font-weight:800;letter-spacing:.2px}
+html body .app[data-theme="light"] .sidebar .sidebar-account-copy b{background:linear-gradient(92deg,#b97e10,#0f766e 55%,#0e7490);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html body .app .sidebar .sidebar-account-copy small{justify-self:start;background:rgba(20,184,166,.15);border:1px solid rgba(45,212,191,.4);color:#7ef0d4;border-radius:999px;padding:2px 9px;font-size:9.5px;font-weight:700;line-height:1.6}
+html body .app[data-theme="light"] .sidebar .sidebar-account-copy small{background:rgba(15,118,110,.12);border-color:rgba(15,118,110,.35);color:#0f766e}
+html body .app .sidebar .brand-word b{background:linear-gradient(92deg,#ffd166,#8be9c9);-webkit-background-clip:text;background-clip:text;color:transparent!important;letter-spacing:.6px}
+html body .app .sidebar .nav-search{border-radius:12px}
+html body .app .sidebar .nav-level-row{border-radius:12px}
+
+/* ===== بطاقات كورسات مدمجة + زر «عرض المزيد» في الرئيسية + كلمات قصص قابلة للضغط ===== */
+.course-grid{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.course-cover{height:94px}
+.course-cover-art{min-height:94px}
+.course-body{padding:10px 12px 12px}
+.course-body h4{font-size:15px;margin:4px 0 5px}
+.course-body p{font-size:12.5px;line-height:1.55;margin:0 0 8px}
+.public-courses-grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.public-course-card .pcc-body b{font-size:14px}
+.public-courses-more{display:block;margin:16px auto 0;padding:10px 28px;border-radius:999px;border:1px solid #0b7c8c;background:linear-gradient(135deg,#0b7c8c,#12a3a3);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 8px 20px rgba(11,124,140,.25);transition:transform .18s ease}
+.public-courses-more:hover{transform:translateY(-1px)}
+.story-word{background:transparent;border:0;border-bottom:2px dotted #7c9bb5;color:inherit;font:inherit;padding:0 1px;cursor:pointer;border-radius:4px}
+.story-word:hover{background:#e6f4f8}
+.story-key{color:#0b7c8c;font-weight:900;border-bottom:2px solid #f2b234}
+.story-tip{display:flex;align-items:center;gap:7px;background:#eef7f9;border:1px dashed #0b7c8c;border-radius:12px;padding:9px 13px;font-size:13.5px;margin:10px 0}
+.story-translation{margin-top:14px;border:2px solid #0b7c8c;border-radius:16px;padding:12px 14px;background:#f4fbfc}
+.story-translation-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.story-translation-word{font-size:22px;color:#0b4f5c}
+.story-translation-actions{display:inline-flex;gap:6px;flex-wrap:wrap}
+.story-translation p{margin:5px 0;font-size:15px}
+.story-translation-tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:900;margin-inline-end:6px}
+.story-tag-fusha{background:#e5eefc;color:#16457e}
+.story-tag-colloq{background:#fdeeda;color:#92580a}
+.story-learned{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* ===== قصة كلمات المنهج: لوحة اختيار الصف والبارت + النسخة الإنجليزية ===== */
+.story-curric-panel{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#fff8ec;border:1px solid #f2b234;border-radius:14px;padding:10px 14px;margin:10px 0}
+.story-curric-panel label{font-weight:800;font-size:13.5px;display:flex;gap:6px;align-items:center}
+.story-curric-panel select{padding:7px 10px;border-radius:10px;border:1px solid #d9c08a;font-weight:700;font-family:inherit;background:#fff}
+.story-curric-count{font-size:13px;color:#7a5a12}
+.story-en-version{margin-top:12px;border-top:1px dashed #b9d4de;padding-top:10px;font-size:14px}
+.story-en-version ol{margin:6px 0 0;padding-inline-start:22px}
+.story-en-version li{margin:4px 0}
