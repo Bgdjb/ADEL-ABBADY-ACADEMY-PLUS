@@ -2,15 +2,14 @@ import {useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {BookOpen,ClipboardList,Target,Sparkles,LayoutGrid,Palette,Settings2,ArrowUpLeft} from 'lucide-react';
 
-type WidgetKey='courses'|'assignments'|'quick-actions'|'focus'|'app-center';
+type WidgetKey='courses'|'assignments'|'quick-actions'|'focus';
 const definitions:{id:WidgetKey;title:string;description:string}[]=[
  {id:'courses',title:'ملخص الكورسات',description:'عدد الكورسات المنشورة والمتاحة لك.'},
  {id:'assignments',title:'ملخص الواجبات',description:'عدد الواجبات والاختبارات المنشورة.'},
  {id:'quick-actions',title:'اختصارات سريعة',description:'روابط مباشرة لأهم أقسام المنصة.'},
  {id:'focus',title:'هدف المذاكرة',description:'بطاقة تشجيعية لبدء جلسة تركيز.'},
- {id:'app-center',title:'تطبيقاتي',description:'اختصار لمركز التطبيقات الموحّد.'}
 ];
-const defaults:Record<WidgetKey,boolean>={courses:true,assignments:true,'quick-actions':true,focus:true,'app-center':true};
+const defaults:Record<WidgetKey,boolean>={courses:true,assignments:true,'quick-actions':true,focus:true};
 async function readWidgets(userId:string){
  let local:Partial<Record<WidgetKey,boolean>>={};
  try{const raw=localStorage.getItem('adel-widgets-'+userId);if(raw)local=JSON.parse(raw)}catch{}
@@ -48,6 +47,5 @@ export default function AcademyWidgets({userId,courseCount,assignmentCount,onNav
   {value.assignments&&<button className="academy-widget-card" onClick={()=>onNavigate('assignments')}><span className="academy-widget-icon"><ClipboardList size={19}/></span><span><b>الواجبات المنشورة</b><strong>{assignmentCount}</strong><small>تابع تدريباتك القادمة</small></span></button>}
   {value['quick-actions']&&<button className="academy-widget-card" onClick={()=>onNavigate('study-plan')}><span className="academy-widget-icon"><Target size={19}/></span><span><b>ابدأ جلسة تركيز</b><strong>25:00</strong><small>خطوة صغيرة نحو هدفك</small></span></button>}
   {value.focus&&<button className="academy-widget-card" onClick={()=>onNavigate('practice')}><span className="academy-widget-icon"><Sparkles size={19}/></span><span><b>رسالة اليوم</b><strong>ابدأ الآن</strong><small>التقدم يأتي من الاستمرار</small></span></button>}
-  {value['app-center']&&<button className="academy-widget-card" onClick={()=>onNavigate('unified-apps')}><span className="academy-widget-icon"><LayoutGrid size={19}/></span><span><b>مركز تطبيقاتي</b><strong>افتح أدواتك</strong><small>MEMO · BOOK GENIUS · MIND OS</small></span><ArrowUpLeft size={15}/></button>}
  </section>;
 }
