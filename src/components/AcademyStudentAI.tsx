@@ -14,7 +14,7 @@ type ToolId='doctor'|'summary'|'level'|'plan'|'worksheet'|'speech'|'quiz'|'cards
 const tools:{id:ToolId;title:string;desc:string;icon:typeof PenLine;art:AiMotif}[]=[
  {id:'grammar',title:'مدرّس القواعد الشامل',desc:'كل قواعد الإنجليزي عربي + إنجليزي، بصورة مجمعة لكل قاعدة.',icon:BookOpen,art:'grammar'},
  {id:'coach',title:'مدرّب المحادثة',desc:'حوار حقيقي مع تصحيح فوري لكل جملة تكتبها.',icon:Speech,art:'coach'},
- {id:'story',title:'مصنع القصص القصيرة',desc:'قصة على مستواك وموضوعك + نطق + أسئلة فهم.',icon:FileText,art:'story'},
+ {id:'story',title:'مصنع القصص القصيرة',desc:'من كلمات منهجك مرتبة بالبارتات: حكاية عربية بكلمات إنجليزية + ترجمة فصحى وعامية + نطق وأسئلة فهم.',icon:FileText,art:'story'},
  {id:'quiz',title:'ولّد أسئلة من نصّك',desc:'حوّل أي نص لأسئلة اختيار من متعدد على طول.',icon:CheckCircle2,art:'quiz'},
  {id:'cards',title:'بطاقات كلمات',desc:'بطاقات تقليب مع النطق — مراجعة سريعة قبل الامتحان.',icon:BookOpen,art:'cards'},
  {id:'lookup',title:'قاموس لحظي',desc:'اكتب كلمة وتلاقي معناها ونطقها فورًا.',icon:BookOpen,art:'lookup'},

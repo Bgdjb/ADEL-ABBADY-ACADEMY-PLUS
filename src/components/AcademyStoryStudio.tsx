@@ -3,6 +3,8 @@ import { BookOpen, Heart, Languages, Plus, RefreshCw, Sparkles, Volume2 } from '
 import { speak } from '../lib/speech';
 import { dictionaryWords } from '../data/academyDictionary';
 import { searchBundledDictionary } from '../lib/bundledDictionary';
+import { CONTENT_GRADES, wordsForGrade, type ContentGradeKey } from '../data/academyContentLibrary';
+import { buildCurriculumStory, chunkWords } from '../lib/curriculumStory';
 
 type Level='A1'|'A2'|'B1';
 type Theme={id:string;label:string;emoji:string;hero:string;heroAr:string;place:string;placeAr:string;goal:string;goalAr:string;helper:string;helperAr:string;obstacle:string;obstacleAr:string;word:string;keyWord:{en:string;fusha:string;colloq:string}};
@@ -70,7 +72,7 @@ const STATIC_WORDS:Record<string,{f:string;c:string}> = {
 const DICT_SET = new Set(dictionaryWords.map((w) => w.en.toLowerCase()));
 
 type WordInfo = { word: string; fusha: string; colloq: string };
-type Mode = 'en' | 'ar';
+type Mode = 'en' | 'ar' | 'curric';
 
 function cleanWord(raw: string): string {
  return raw.toLowerCase().replace(/^[^a-z']+|[^a-z'-]+$/g, '');
@@ -90,9 +92,19 @@ export default function AcademyStoryStudio() {
  const [draft, setDraft] = useState('');
  const [selected, setSelected] = useState<WordInfo | null>(null);
  const [learned, setLearned] = useState<string[]>([]);
+ const [currGradeKey, setCurrGradeKey] = useState<ContentGradeKey>('third_secondary');
+ const [currPart, setCurrPart] = useState(0);
+ const currParts = useMemo(() => chunkWords(wordsForGrade(currGradeKey).map((w) => ({ en: w.en, ar: w.ar })), 10), [currGradeKey]);
+ const safePart = Math.min(currPart, Math.max(0, currParts.length - 1));
+ const currWords = currParts[safePart] || [];
+ const currStory = useMemo(() => buildCurriculumStory(currWords, { heroAr: theme.heroAr, heroEn: theme.hero, placeAr: theme.placeAr, placeEn: theme.place }, safePart), [currWords, theme, safePart]);
+ const chunkLookup = useMemo(() => new Map(currWords.map((w) => [w.en.toLowerCase(), w.ar])), [currWords]);
+ const currQuestions = currWords.slice(0, 3).map((w) => `What does the word "${w.en}" mean?`);
 
  function lookupLocal(clean: string): WordInfo | null {
   if (!clean) return null;
+  const chunkAr = chunkLookup.get(clean);
+  if (chunkAr) return { word: clean, fusha: chunkAr, colloq: STATIC_WORDS[clean]?.c || '' };
   if (theme.keyWord.en === clean) return { word: clean, fusha: theme.keyWord.fusha, colloq: theme.keyWord.colloq };
   const stat = STATIC_WORDS[clean];
   if (stat) return { word: clean, fusha: stat.f, colloq: stat.c };
@@ -111,7 +123,7 @@ export default function AcademyStoryStudio() {
  function isKnown(raw: string): boolean {
   const clean = cleanWord(raw);
   if (!clean) return false;
-  return theme.keyWord.en === clean || !!STATIC_WORDS[clean] || DICT_SET.has(clean);
+  return chunkLookup.has(clean) || theme.keyWord.en === clean || !!STATIC_WORDS[clean] || DICT_SET.has(clean);
  }
 
  function pickWord(raw: string) {
@@ -156,7 +168,7 @@ export default function AcademyStoryStudio() {
    <div><span className="eyebrow">STORY STUDIO · READ · LISTEN · WRITE</span><h3>مصنع القصص القصيرة</h3>
     <p>قصص على مستواك بمواضيع بتحبها — اقرأ بالإنجليزي أو اسمع الحكاية بالعربي والكلمات المهمة بالإنجليزي، ودوس على أي كلمة عشان تعرف معناها بالفصحى والعامية.</p></div>
    <div className="story-controls">
-    <div className="story-seg"><button type="button" className={mode === 'en' ? 'active' : ''} onClick={() => setMode('en')}>📖 بالإنجليزي</button><button type="button" className={mode === 'ar' ? 'active' : ''} onClick={() => setMode('ar')}>🗣️ حكاية بالعربي + كلمات إنجليزي</button></div>
+    <div className="story-seg"><button type="button" className={mode === 'en' ? 'active' : ''} onClick={() => setMode('en')}>📖 بالإنجليزي</button><button type="button" className={mode === 'ar' ? 'active' : ''} onClick={() => setMode('ar')}>🗣️ حكاية بالعربي + كلمات إنجليزي</button><button type="button" className={mode === 'curric' ? 'active' : ''} onClick={() => setMode('curric')}>📚 قصة كلمات منهجي</button></div>
     <div className="story-seg">{(['A1', 'A2', 'B1'] as Level[]).map((l) => <button type="button" key={l} className={l === level ? 'active' : ''} onClick={() => setLevel(l)}>{l}</button>)}</div>
     <button type="button" className="ws-action" onClick={() => { setSeed((s) => s + 1); setRevealed([]); setSelected(null); speak(lines.join(' ')); }}><RefreshCw size={15} /> قصة جديدة + نطق</button>
    </div>
@@ -166,13 +178,22 @@ export default function AcademyStoryStudio() {
 
   <p className="story-tip"><Languages size={15} /> 💡 دوس على أي كلمة إنجليزي في القصة عشان تشوف معناها <b>بالفصحى</b> و<b>بالعامية</b> — والكلمات المهمة ملوّنة ومختلفة.</p>
 
+{mode === 'curric' && <div className="story-curric-panel">
+   <label>الصف الدراسي <select value={currGradeKey} onChange={(e) => { setCurrGradeKey(e.target.value as ContentGradeKey); setCurrPart(0); setSelected(null); }}>{CONTENT_GRADES.map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}</select></label>
+   <label>البارت <select value={safePart} onChange={(e) => { setCurrPart(Number(e.target.value)); setSelected(null); }}>{currParts.map((part, i) => <option key={i} value={i}>بارت {i + 1} — كلمات {i * 10 + 1}–{i * 10 + part.length} ({part.length} كلمة)</option>)}</select></label>
+   <span className="story-curric-count">📖 الكلمات مرتبة بنفس ترتيب منهجك — اختار البارت واعمل منه قصة.</span>
+  </div>}
+
   <div className="story-grid">
    <article className="story-paper">
-    <header><BookOpen size={17} /><b>{theme.hero} &amp; {theme.label}</b><small>{level} · {mode === 'en' ? lines.length : arLines.length} sentences</small></header>
+    <header><BookOpen size={17} /><b>{theme.hero} &amp; {theme.label}</b><small>{mode === 'curric' ? `${currWords.length} كلمة من منهجك — بارت ${safePart + 1} من ${currParts.length}` : `${level} · ${mode === 'en' ? lines.length : arLines.length} sentences`}</small></header>
     {mode === 'en'
      ? <ol>{lines.map((l, i) => <li key={l + i}><span dir="ltr">{renderEnglishLine(l)}</span><button type="button" onClick={() => speak(l)} aria-label="اسمع الجملة"><Volume2 size={13} /></button></li>)}</ol>
-     : <ol>{arLines.map((l, i) => <li key={l + i}>{renderArabicLine(l, i)}<button type="button" onClick={() => speak(l)} aria-label="اسمع الجملة"><Volume2 size={13} /></button></li>)}</ol>}
-    <button type="button" className="story-listen" onClick={() => speak(mode === 'en' ? lines.join(' ') : arLines.join(' '))}><Volume2 size={15} /> {mode === 'en' ? 'اسمع القصة كلها' : 'اسمع الحكاية كلها'}</button>
+     : mode === 'curric'
+      ? <ol>{currStory.arLines.map((l, i) => <li key={l + i}>{renderArabicLine(l, i)}<button type="button" onClick={() => speak(l)} aria-label="اسمع الجملة"><Volume2 size={13} /></button></li>)}</ol>
+      : <ol>{arLines.map((l, i) => <li key={l + i}>{renderArabicLine(l, i)}<button type="button" onClick={() => speak(l)} aria-label="اسمع الجملة"><Volume2 size={13} /></button></li>)}</ol>}
+    {mode === 'curric' && <div className="story-en-version" dir="ltr"><b>English version — same words, same order</b><ol>{currStory.enLines.map((l, i) => <li key={l + i}>{renderEnglishLine(l)}<button type="button" onClick={() => speak(l)} aria-label="Listen"><Volume2 size={12} /></button></li>)}</ol></div>}
+    <button type="button" className="story-listen" onClick={() => speak(mode === 'en' ? lines.join(' ') : mode === 'curric' ? currStory.arLines.join(' ') : arLines.join(' '))}><Volume2 size={15} /> {mode === 'en' ? 'اسمع القصة كلها' : mode === 'curric' ? 'اسمع قصة كلماتي' : 'اسمع الحكاية كلها'}</button>
 
     {selected && <div className="story-translation" role="status">
      <div className="story-translation-head"><b dir="ltr" className="story-translation-word">{selected.word}</b>
@@ -189,7 +210,7 @@ export default function AcademyStoryStudio() {
 
    <article className="story-side">
     <div className="story-block"><b><Sparkles size={15} /> أسئلة الفهم</b>
-     <ul>{questions.map((q, i) => <li key={q}><span>{i + 1}. {q}</span>{revealed.includes(i) ? <small className="story-answer">جوابك في القصة — اقرأ السطر اللي فيه المعلومة واكتبها بإنجليزيتك.</small> : <button type="button" className="ws-action" onClick={() => setRevealed((r) => [...r, i])}>شوف التلميح</button>}</li>)}</ul>
+     <ul>{(mode === 'curric' ? currQuestions : questions).map((q, i) => <li key={q}><span>{i + 1}. {q}</span>{revealed.includes(i) ? <small className="story-answer">جوابك في القصة — اقرأ السطر اللي فيه المعلومة واكتبها بإنجليزيتك.</small> : <button type="button" className="ws-action" onClick={() => setRevealed((r) => [...r, i])}>شوف التلميح</button>}</li>)}</ul>
     </div>
     <div className="story-block"><b>اكتب نهايتك الخاصة</b>
      <div className="story-write"><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSentence(); } }} placeholder="In the end, ..." dir="ltr" /><button type="button" className="ws-action" onClick={addSentence}><Plus size={15} /> ضيف</button></div>

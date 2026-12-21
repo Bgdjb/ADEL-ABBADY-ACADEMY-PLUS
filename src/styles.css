@@ -7785,3 +7785,12 @@ html body .app .sidebar .nav-level-row{border-radius:12px}
 .story-tag-fusha{background:#e5eefc;color:#16457e}
 .story-tag-colloq{background:#fdeeda;color:#92580a}
 .story-learned{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* ===== قصة كلمات المنهج: لوحة اختيار الصف والبارت + النسخة الإنجليزية ===== */
+.story-curric-panel{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#fff8ec;border:1px solid #f2b234;border-radius:14px;padding:10px 14px;margin:10px 0}
+.story-curric-panel label{font-weight:800;font-size:13.5px;display:flex;gap:6px;align-items:center}
+.story-curric-panel select{padding:7px 10px;border-radius:10px;border:1px solid #d9c08a;font-weight:700;font-family:inherit;background:#fff}
+.story-curric-count{font-size:13px;color:#7a5a12}
+.story-en-version{margin-top:12px;border-top:1px dashed #b9d4de;padding-top:10px;font-size:14px}
+.story-en-version ol{margin:6px 0 0;padding-inline-start:22px}
+.story-en-version li{margin:4px 0}
