@@ -153,33 +153,124 @@ function Scene({ scene, palette }: { scene: ComicSpec['scene']; palette: ComicPa
   );
 }
 
-function Hero({ x = 0, y = 0, scale = 1, palette, flip = false }: { x?: number; y?: number; scale?: number; palette: ComicPalette; flip?: boolean }) {
+function starPoints(cx: number, cy: number, spikes: number, outer: number, inner: number) {
+  return Array.from({ length: spikes * 2 }).map((_, i) => {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+    return `${cx + Math.cos(a) * r},${cy + Math.sin(a) * r}`;
+  }).join(' ');
+}
+
+function HeroKid({ x = 0, y = 0, s = 1, palette, flip = false, punch = false, pencil = false, mood = 'grin' }: {
+  x?: number; y?: number; s?: number; palette: ComicPalette; flip?: boolean; punch?: boolean; pencil?: boolean; mood?: 'grin' | 'wow' | 'proud';
+}) {
+  const ink = palette.ink;
   return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}>
-      <path d="M-16 6 Q -46 34 -30 74 Q -6 52 4 20 Z" fill={palette.accent} fillOpacity="0.9" stroke={palette.ink} strokeWidth="2.4" />
-      <circle cx="0" cy="-22" r="15" fill={palette.paper} stroke={palette.ink} strokeWidth="3" />
-      <path d="M-13 -30 Q 0 -46 13 -30" fill="none" stroke={palette.ink} strokeWidth="3" />
-      <path d="M-8 -20 h5 M3 -20 h5" stroke={palette.ink} strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M-12 -4 Q 0 12 12 -4 L 16 52 L -16 52 Z" fill={palette.accent} stroke={palette.ink} strokeWidth="3" />
-      <path d="M-16 12 L-34 34 M16 12 L34 30" stroke={palette.ink} strokeWidth="4" strokeLinecap="round" />
-      <path d="M-9 52 L-14 78 M9 52 L14 78" stroke={palette.ink} strokeWidth="5" strokeLinecap="round" />
-      <path d="M-1 -4 l4 9 l9 1 l-6 7 l2 9 l-9 -5 l-9 5 l2 -9 l-6 -7 l9 -1 Z" fill={palette.paper} stroke={palette.ink} strokeWidth="1.4" />
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <path className="cc2-cape" d="M-9 4 Q-40 26 -33 68 Q-13 54 -3 16 Z" fill={palette.accent} fillOpacity="0.95" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M-7 42 L-12 66 M8 42 L13 66" stroke={ink} strokeWidth="6.5" strokeLinecap="round" fill="none" />
+      <ellipse cx="-13" cy="68" rx="8" ry="4.5" fill={palette.accent} stroke={ink} strokeWidth="2" />
+      <ellipse cx="14" cy="68" rx="8" ry="4.5" fill={palette.accent} stroke={ink} strokeWidth="2" />
+      <path d="M-15 0 Q0 11 15 0 L18 44 L-18 44 Z" fill={palette.base} stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+      <rect x="-17" y="36" width="34" height="8" rx="4" fill={palette.accent} stroke={ink} strokeWidth="2" />
+      <path d="M0 12 l3.2 6.4 7 .9 -5.2 4.8 1.4 7 -6.4-3.6 -6.4 3.6 1.4-7 -5.2-4.8 7-.9 Z" fill={palette.paper} stroke={ink} strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M-14 10 L-27 27" stroke={ink} strokeWidth="6.5" strokeLinecap="round" fill="none" />
+      <circle cx="-28" cy="30" r="6" fill="#ffd9b3" stroke={ink} strokeWidth="2.2" />
+      {punch ? (
+        <g className="cc2-punch">
+          <path d="M14 10 L38 4" stroke={ink} strokeWidth="6.5" strokeLinecap="round" fill="none" />
+          <circle cx="42" cy="3" r="7.5" fill="#ffd9b3" stroke={ink} strokeWidth="2.4" />
+        </g>
+      ) : (
+        <g>
+          <path d="M14 10 L25 -9" stroke={ink} strokeWidth="6.5" strokeLinecap="round" fill="none" />
+          <circle cx="26" cy="-13" r="7" fill="#ffd9b3" stroke={ink} strokeWidth="2.4" />
+          {pencil && <g transform="rotate(38 26 -13)"><rect x="22.5" y="-34" width="7" height="22" rx="2" fill={palette.accent} stroke={ink} strokeWidth="2" /><path d="M22.5 -34 L26 -42 L29.5 -34 Z" fill={palette.paper} stroke={ink} strokeWidth="1.6" /><rect x="22.5" y="-16" width="7" height="4" fill="#ff8c9e" stroke={ink} strokeWidth="1.4" /></g>}
+        </g>
+      )}
+      <circle cx="0" cy="-17" r="16.5" fill="#ffd9b3" stroke={ink} strokeWidth="3" />
+      <path d="M-16 -23 Q-8 -38 4 -35 Q17 -32 16 -21 Q8 -28 -1 -26 Q-11 -24 -16 -23 Z" fill={ink} strokeLinejoin="round" />
+      {mood === 'wow' ? (
+        <g stroke={ink} strokeWidth="2.4" strokeLinecap="round" fill="none">
+          <circle cx="-6" cy="-16" r="2.6" fill={ink} stroke="none" />
+          <circle cx="6" cy="-16" r="2.6" fill={ink} stroke="none" />
+          <circle cx="0" cy="-7" r="3.2" />
+        </g>
+      ) : (
+        <g stroke={ink} strokeWidth="2.4" strokeLinecap="round" fill="none">
+          <path d="M-10 -16 q4 -3.4 8 0 M2 -16 q4 -3.4 8 0" />
+          <path d={mood === 'proud' ? 'M-6 -8 Q0 -11 6 -8' : 'M-6 -9 Q0 -3.5 6 -9'} />
+        </g>
+      )}
+      <circle cx="-11" cy="-9" r="3" fill="#ff9db0" fillOpacity="0.55" />
+      <circle cx="11" cy="-9" r="3" fill="#ff9db0" fillOpacity="0.55" />
     </g>
   );
 }
 
-function Monster({ x = 0, y = 0, scale = 1, palette }: { x?: number; y?: number; scale?: number; palette: ComicPalette }) {
+function BookBoss({ x = 0, y = 0, s = 1, palette, tilt = 0, sweat = false }: { x?: number; y?: number; s?: number; palette: ComicPalette; tilt?: number; sweat?: boolean }) {
+  const ink = palette.ink;
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path d="M-34 -18 Q -46 -52 -22 -44 Q -14 -62 0 -48 Q 14 -62 22 -44 Q 46 -52 34 -18 Z" fill={palette.ink} stroke={palette.accent} strokeWidth="2.4" />
-      <circle cx="0" cy="-4" r="30" fill={palette.deep} stroke={palette.ink} strokeWidth="3" />
-      <circle cx="-11" cy="-9" r="5.4" fill={palette.accent} />
-      <circle cx="11" cy="-9" r="5.4" fill={palette.accent} />
-      <circle cx="-11" cy="-9" r="2" fill={palette.ink} />
-      <circle cx="11" cy="-9" r="2" fill={palette.ink} />
-      <path d="M-12 8 Q 0 20 12 8" fill="none" stroke={palette.accent} strokeWidth="3" strokeLinecap="round" />
-      <path d="M-9 6 l1 8 M0 8 l0 9 M9 6 l-1 8" stroke={palette.paper} strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M-26 24 L-42 52 M26 24 L42 50" stroke={palette.ink} strokeWidth="6" strokeLinecap="round" />
+    <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
+      <path d="M-16 38 L-20 58 M16 38 L20 58" stroke={ink} strokeWidth="6" strokeLinecap="round" fill="none" />
+      <ellipse cx="-21" cy="60" rx="8" ry="4.5" fill={palette.accent} stroke={ink} strokeWidth="2" />
+      <ellipse cx="21" cy="60" rx="8" ry="4.5" fill={palette.accent} stroke={ink} strokeWidth="2" />
+      <g className="cc2-wobble">
+        <path d="M-30 8 L-46 -8" stroke={ink} strokeWidth="6.5" strokeLinecap="round" fill="none" />
+        <circle cx="-48" cy="-11" r="6" fill={palette.paper} stroke={ink} strokeWidth="2.2" />
+        <rect x="-33" y="-40" width="66" height="80" rx="8" fill={palette.deep} stroke={ink} strokeWidth="3.5" />
+        <rect x="-33" y="-40" width="12" height="80" rx="6" fill={palette.base} stroke={ink} strokeWidth="2.5" />
+        <rect x="-16" y="-33" width="42" height="17" rx="4" fill={palette.accent} stroke={ink} strokeWidth="2" />
+        <text x="5" y="-21" textAnchor="middle" fontSize="10.5" fontWeight="900" fill={ink} fontFamily="system-ui">GRAMMAR</text>
+        <path d="M-6 -4 l2.4 7 M4 -4 l2.4 7" stroke={palette.paper} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+        <circle cx="-8" cy="3" r="4.6" fill={palette.paper} stroke={ink} strokeWidth="2" />
+        <circle cx="10" cy="3" r="4.6" fill={palette.paper} stroke={ink} strokeWidth="2" />
+        <circle cx="-9.4" cy="3.6" r="2" fill={ink} />
+        <circle cx="8.6" cy="3.6" r="2" fill={ink} />
+        <path d="M-16 14 L-9 24 L-3 15 L3 24 L9 15 L16 23" fill={palette.paper} stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+      </g>
+      {sweat && <g className="cc2-sweat" fill="#7dd3fc" stroke={ink} strokeWidth="1.6"><path d="M34 -26 q5 7 0 11 q-5 -4 0 -11 Z" /><path d="M-40 -18 q4.4 6 0 9.6 q-4.4 -3.6 0 -9.6 Z" /></g>}
+    </g>
+  );
+}
+
+function ExamDragon({ x = 0, y = 0, s = 1, palette }: { x?: number; y?: number; s?: number; palette: ComicPalette }) {
+  const ink = palette.ink;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <g className="cc2-flutter">
+        <path d="M-52 6 Q-84 -10 -66 -26 Q-52 -8 -44 -2 Z" fill={palette.paper} stroke={ink} strokeWidth="2.6" strokeLinejoin="round" />
+        <path d="M-30 -34 L-24 -52 L-14 -36 Z" fill={palette.accent} stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M14 -36 L22 -54 L30 -34 Z" fill={palette.accent} stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
+        <path className="cc2-flame" d="M-18 -32 Q-12 -46 -6 -34 Q0 -48 6 -34 Q12 -46 18 -32 Q8 -26 -18 -32 Z" fill="#ff8c42" stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+        <rect x="-46" y="-34" width="92" height="72" rx="9" fill={palette.paper} stroke={ink} strokeWidth="3.5" transform="rotate(-3)" />
+        <g stroke="#9db4c6" strokeWidth="3" strokeLinecap="round">
+          <line x1="-32" y1="-12" x2="6" y2="-12" />
+          <line x1="-32" y1="-2" x2="16" y2="-2" />
+          <line x1="-32" y1="24" x2="2" y2="24" />
+        </g>
+        <text x="24" y="16" textAnchor="middle" fontSize="30" fontWeight="900" fill={palette.accent} stroke={ink} strokeWidth="1.2" fontFamily="system-ui">?</text>
+        <text x="0" y="-22" textAnchor="middle" fontSize="13" fontWeight="900" fill={ink} fontFamily="system-ui">EXAM</text>
+        <circle cx="-18" cy="6" r="6" fill="#fff" stroke={ink} strokeWidth="2.4" />
+        <circle cx="2" cy="6" r="6" fill="#fff" stroke={ink} strokeWidth="2.4" />
+        <circle cx="-16.6" cy="7" r="2.6" fill={ink} />
+        <circle cx="3.4" cy="7" r="2.6" fill={ink} />
+        <path d="M-24 32 L-16 42 L-8 33 L0 42 L8 33 L16 41 L24 32 L30 40" fill="none" stroke={ink} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+        <path d="M40 26 Q64 22 70 40" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+        <path d="M66 34 L78 46 L64 48 Z" fill={palette.accent} stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+      </g>
+      <path d="M-24 38 L-30 58 M22 38 L28 58" stroke={ink} strokeWidth="6" strokeLinecap="round" fill="none" />
+    </g>
+  );
+}
+
+function SfxWord({ x, y, word, palette, rotate = -8, size = 17 }: { x: number; y: number; word: string; palette: ComicPalette; rotate?: number; size?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rotate})`}>
+      <g className="cc2-sfx">
+        <polygon points={starPoints(0, 0, 10, 34, 24)} fill={palette.accent} stroke={palette.ink} strokeWidth="2.6" strokeLinejoin="round" />
+        <text x="0" y="5" textAnchor="middle" fontSize={size} fontWeight="900" fill={palette.ink} fontFamily="system-ui">{word}</text>
+      </g>
     </g>
   );
 }
@@ -203,40 +294,49 @@ function Duel({ palette }: { palette: ComicPalette }) {
   return (
     <g>
       <SpeedLines palette={palette} count={12} />
-      <g className="cca-float"><Hero x={92} y={104} scale={0.85} palette={palette} /></g>
-      <g className="cca-float-rev"><Monster x={228} y={96} scale={0.78} palette={palette} /></g>
-      <path d="M150 74 L166 96 L154 100 L172 126" className="cca-bolt" fill="none" stroke={palette.accent} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
-      <text x="160" y="70" textAnchor="middle" fontSize="17" fontWeight="900" fill={palette.paper} stroke={palette.ink} strokeWidth="1" fontFamily="system-ui">VS</text>
+      <BookBoss x={86} y={102} s={0.95} palette={palette} tilt={-7} sweat />
+      <g className="cc2-bob"><HeroKid x={224} y={108} s={0.98} palette={palette} flip punch /></g>
+      <polygon className="cc2-star" points={starPoints(158, 88, 8, 17, 8)} fill={palette.accent} stroke={palette.ink} strokeWidth="2.4" strokeLinejoin="round" />
+      <SfxWord x={160} y={56} word="طاخ!" palette={palette} />
+      <circle cx="160" cy="122" r="15" fill={palette.paper} stroke={palette.ink} strokeWidth="3" className="cc2-sfx" />
+      <text x="160" y="128" textAnchor="middle" fontSize="12" fontWeight="900" fill={palette.ink} fontFamily="system-ui">VS</text>
     </g>
   );
 }
 
 function HeroShot({ spec, palette }: { spec: ComicSpec; palette: ComicPalette }) {
+  const letters: Array<[string, number, number, number]> = [['A', 62, 52, 22], ['B', 252, 44, 18], ['C', 268, 122, 20], ['!', 48, 118, 24], ['?', 96, 30, 18]];
   return (
     <g>
-      <SpeedLines palette={palette} count={18} />
-      <g className="cca-float"><Hero x={160} y={100} scale={1.15} palette={palette} /></g>
-      <g className="cca-spark" fill={palette.accent}>
-        <circle cx="52" cy="46" r="4" />
-        <circle cx="256" cy="118" r="3.2" />
-        <circle cx="98" cy="140" r="2.6" />
-        <circle cx="230" cy="40" r="2.2" />
-      </g>
+      <SpeedLines palette={palette} count={16} />
+      {letters.map(([ch, lx, ly, fs], i) => (
+        <text key={ch + lx} className="cc2-drift" style={{ animationDelay: `${i * 0.7}s` }} x={lx} y={ly} fontSize={fs} fontWeight="900" fill={i % 2 ? palette.accent : palette.paper} stroke={palette.ink} strokeWidth="0.7" fontFamily="system-ui">{ch}</text>
+      ))}
+      <polygon className="cc2-star" points={starPoints(240, 86, 6, 12, 5.5)} fill={palette.accent} stroke={palette.ink} strokeWidth="2" strokeLinejoin="round" />
+      <polygon className="cc2-star" style={{ animationDelay: '.8s' }} points={starPoints(78, 88, 6, 10, 4.6)} fill={palette.paper} stroke={palette.ink} strokeWidth="2" strokeLinejoin="round" />
+      <g className="cc2-bob"><HeroKid x={160} y={106} s={1.22} palette={palette} mood="proud" /></g>
     </g>
   );
 }
 
 function BurstShot({ spec, palette }: { spec: ComicSpec; palette: ComicPalette }) {
-  const points = Array.from({ length: 22 }).map((_, index) => {
-    const angle = (index / 22) * Math.PI * 2;
-    const radius = index % 2 === 0 ? 78 : 52;
-    return `${160 + Math.cos(angle) * radius * 1.25},${92 + Math.sin(angle) * radius}`;
+  const points = Array.from({ length: 24 }).map((_, index) => {
+    const angle = (index / 24) * Math.PI * 2;
+    const radius = index % 2 === 0 ? 84 : 56;
+    return `${160 + Math.cos(angle) * radius * 1.3},${92 + Math.sin(angle) * radius}`;
   }).join(' ');
+  const words = spec.action.split(' ');
+  const mid = Math.ceil(words.length / 2);
+  const line1 = words.slice(0, mid).join(' ');
+  const line2 = words.slice(mid).join(' ');
   return (
     <g>
-      <polygon className="cca-burst" points={points} fill={palette.accent} fillOpacity="0.92" stroke={palette.ink} strokeWidth="4" />
-      <text x="160" y="82" textAnchor="middle" fontSize="26" fontWeight="900" fill={palette.ink} fontFamily="system-ui" className="cca-burst-text">{spec.emoji}</text>
-      <SpeedLines palette={palette} count={10} />
+      <polygon className="cca-burst" points={points} fill={palette.accent} fillOpacity="0.95" stroke={palette.ink} strokeWidth="4" strokeLinejoin="round" />
+      <text x="160" y="70" textAnchor="middle" fontSize="30" fontFamily="system-ui" className="cca-burst-text">{spec.emoji}</text>
+      <text x="160" y="104" textAnchor="middle" fontSize="19" fontWeight="900" fill={palette.ink} fontFamily="system-ui">{line1}</text>
+      {line2 && <text x="160" y="126" textAnchor="middle" fontSize="19" fontWeight="900" fill={palette.ink} fontFamily="system-ui">{line2}</text>}
+      <SfxWord x={276} y={36} word="بوم!" palette={palette} rotate={10} size={15} />
+      <g className="cc2-bob"><HeroKid x={46} y={138} s={0.66} palette={palette} punch /></g>
     </g>
   );
 }
@@ -244,30 +344,51 @@ function BurstShot({ spec, palette }: { spec: ComicSpec; palette: ComicPalette }
 function SpotlightShot({ palette }: { palette: ComicPalette }) {
   return (
     <g>
-      <rect width="320" height="180" fill={palette.ink} fillOpacity="0.55" />
-      <ellipse cx="160" cy="118" rx="104" ry="76" fill={palette.glow} fillOpacity="0.35" className="cca-glow" />
-      <g className="cca-float"><Hero x={160} y={102} scale={1.05} palette={palette} /></g>
-      <rect width="320" height="180" fill={`url(#cca-halftone-${palette.id})`} opacity="0.5" />
+      <rect width="320" height="180" fill={palette.ink} fillOpacity="0.6" />
+      <polygon points="118,0 202,0 258,180 62,180" fill={palette.accent} fillOpacity="0.16" className="cca-glow" />
+      <ellipse cx="160" cy="132" rx="96" ry="34" fill={palette.glow} fillOpacity="0.4" className="cca-glow" />
+      <g className="cc2-bob"><HeroKid x={146} y={108} s={1.1} palette={palette} mood="proud" /></g>
+      <BookBoss x={308} y={112} s={0.72} palette={palette} tilt={16} />
+      <polygon className="cc2-star" points={starPoints(232, 48, 6, 11, 5)} fill={palette.accent} stroke={palette.ink} strokeWidth="2" strokeLinejoin="round" />
+      <polygon className="cc2-star" style={{ animationDelay: '.6s' }} points={starPoints(66, 60, 6, 9, 4.2)} fill={palette.paper} stroke={palette.ink} strokeWidth="2" strokeLinejoin="round" />
     </g>
   );
 }
 
 function PanelsShot({ palette }: { palette: ComicPalette }) {
   const panels = [
-    { x: 14, emoji: '📚' },
-    { x: 120, emoji: '💥' },
-    { x: 218, emoji: '🏆' },
+    { x: 14, label: 'بذاكر..', mood: 'proud' as const },
+    { x: 120, label: 'إيه ده؟!', mood: 'wow' as const },
+    { x: 218, label: 'خلصت!', mood: 'grin' as const },
   ];
   return (
     <g>
       {panels.map((panel, index) => (
         <g key={panel.x} className="cca-panel" style={{ animationDelay: `${index * 0.35}s` }}>
-          <rect x={panel.x} y="16" width="88" height="104" rx="6" fill={palette.paper} fillOpacity="0.92" stroke={palette.ink} strokeWidth="3.5" />
-          <circle cx={panel.x + 44} cy="62" r="26" fill={palette.base} fillOpacity="0.9" />
-          <text x={panel.x + 44} y="74" textAnchor="middle" fontSize="28" fontFamily="system-ui">{panel.emoji}</text>
+          <rect x={panel.x} y="14" width="88" height="108" rx="7" fill={palette.paper} fillOpacity="0.95" stroke={palette.ink} strokeWidth="3.5" />
+          {index === 1 ? (
+            <g>
+              <HeroKid x={panel.x + 44} y={66} s={0.58} palette={palette} mood={panel.mood} />
+              <text x={panel.x + 72} y={44} fontSize="24" fontWeight="900" fill={palette.accent} stroke={palette.ink} strokeWidth="0.8" fontFamily="system-ui">؟</text>
+            </g>
+          ) : index === 2 ? (
+            <g>
+              <BookBoss x={panel.x + 34} y={64} s={0.52} palette={palette} tilt={10} />
+              <HeroKid x={panel.x + 66} y={70} s={0.55} palette={palette} punch />
+              <polygon points={starPoints(panel.x + 50, 44, 6, 9, 4.2)} fill={palette.accent} stroke={palette.ink} strokeWidth="1.8" strokeLinejoin="round" />
+            </g>
+          ) : (
+            <g>
+              <HeroKid x={panel.x + 44} y={68} s={0.58} palette={palette} mood={panel.mood} />
+              <rect x={panel.x + 30} y="66" width="28" height="20" rx="3" fill={palette.deep} stroke={palette.ink} strokeWidth="2.4" transform={`rotate(-8 ${panel.x + 44} 76)`} />
+              <rect x={panel.x + 36} y="70" width="16" height="4" rx="2" fill={palette.accent} />
+            </g>
+          )}
+          <text x={panel.x + 44} y="112" textAnchor="middle" fontSize="12.5" fontWeight="900" fill={palette.ink} fontFamily="system-ui">{panel.label}</text>
         </g>
       ))}
       <rect x="14" y="130" width="292" height="34" rx="6" fill={palette.ink} fillOpacity="0.55" stroke={palette.paper} strokeOpacity="0.35" />
+      <SfxWord x={160} y={147} word="يلّا!" palette={palette} rotate={-4} size={14} />
     </g>
   );
 }
@@ -275,10 +396,12 @@ function PanelsShot({ palette }: { palette: ComicPalette }) {
 function VillainShot({ spec, palette }: { spec: ComicSpec; palette: ComicPalette }) {
   return (
     <g>
-      <SpeedLines palette={palette} count={14} />
-      <g className="cca-float-rev"><Monster x={110} y={96} scale={1.15} palette={palette} /></g>
-      <g className="cca-float"><Hero x={248} y={116} scale={0.7} palette={palette} flip /></g>
-      <path d="M176 62 L192 84 L180 90 L198 116" className="cca-bolt" fill="none" stroke={palette.accent} strokeWidth="4" strokeLinejoin="round" />
+      <SpeedLines palette={palette} count={12} />
+      <g className="cc2-bob"><ExamDragon x={196} y={86} s={1.02} palette={palette} /></g>
+      <g className="cc2-bob"><HeroKid x={62} y={126} s={0.72} palette={palette} pencil /></g>
+      <SfxWord x={128} y={52} word="هوب!" palette={palette} rotate={-10} />
+      <text className="cc2-drift" x="262" y="40" fontSize="20" fontWeight="900" fill={palette.paper} stroke={palette.ink} strokeWidth="0.7" fontFamily="system-ui">?</text>
+      <text className="cc2-drift" style={{ animationDelay: '.9s' }} x="40" y="48" fontSize="16" fontWeight="900" fill={palette.accent} stroke={palette.ink} strokeWidth="0.7" fontFamily="system-ui">!</text>
     </g>
   );
 }
