@@ -1,14 +1,17 @@
 /**
  * 🧠🏛️ مجلس تطوير المنصة — ٣٤ وكيل ذكاء اصطناعي متخصص.
  *
- * القاعدة الذهبية (قرار المستر عبادي): الوكلاء **يفحصون ويقترحون فقط** —
- * ممنوع أي تغيير مباشر. كل مقترح بيتبعت للمدير الأول، وما بيتنفذ
- * إلا بعد موافقة صريحة. الملف ده نقي (بدون استيرادات) عشان يتشغل ويتختبر لوحده:
+ * القاعدة الذهبية المحدثة (قرار المستر عبادي): التطوير والإضافات وتدريب الذكاء
+ * الاصطناعي **تلقائية أسبوعياً** من غير انتظار موافقة — لكن أي حذف أو إزالة أو
+ * تعديل في شكل المنصة بيتبعت للمدير الأول للتأكيد قبل التنفيذ. الملف ده نقي
+ * (بدون استيرادات) عشان يتشغل ويتختبر لوحده:
  * بياخد أرقام حقيقية من المنصة (تعليقات، تذاكر، استخدام البوت، تغطية المناهج...)
  * ويرجع لكل وكيل: حالته + نتائجه + مقترحاته القابلة للموافقة.
  */
 
 export type ProposalPriority = 'عالية' | 'متوسطة' | 'منخفضة';
+
+export type ProposalActionLevel = 'auto' | 'confirm';
 
 export type ProposalDraft = {
   agentId: string;
@@ -20,6 +23,8 @@ export type ProposalDraft = {
   effort: string;
   impact: string;
   evidence: string;
+  /** auto = تطوير/إضافة بيتنفذ تلقائياً · confirm = حذف أو تغيير شكل بيستنى تأكيد المدير الأول */
+  actionLevel: ProposalActionLevel;
 };
 
 export type AgentStatus = 'ok' | 'attention' | 'proposal';
@@ -108,10 +113,11 @@ const AGENT_BY_ID = new Map(COUNCIL_AGENTS.map((a) => [a.id, a]));
 export type InnovationIdea = {
   id: string; agentId: string; title: string; detail: string; area: string;
   priority: ProposalPriority; effort: string; impact: string;
+  actionLevel: ProposalActionLevel;
 };
 
 const idea = (id: string, agentId: string, title: string, area: string, priority: ProposalPriority, effort: string, impact: string, detail: string): InnovationIdea =>
-  ({ id, agentId, title, area, priority, effort, impact, detail });
+  ({ id, agentId, title, area, priority, effort, impact, detail, actionLevel: 'auto' });
 
 export const INNOVATION_IDEAS: InnovationIdea[] = [
   // كودنج وبنية المنصة
@@ -155,14 +161,20 @@ export const INNOVATION_IDEAS: InnovationIdea[] = [
   idea('smart-bulk-import', 'librarian', 'استيراد جماعي ذكي للمجلدات والملفات', 'إدارة وتحليلات المدير', 'متوسطة', 'كبير — أسبوع', 'رفع مكتبة كاملة في دقائق بدل ملف ملف يدوياً', 'سحب وإفلات مجلد كامل: النظام يصنّف الملفات (PDF وأسئلة وصور) ويستخرج العناوين والصفوف ويجهّزها كلها للمراجعة قبل النشر.'),
   idea('certificate-designer', 'certificates-officer', 'مصمم شهادات بقوالب جاهزة وطباعة جماعية', 'إدارة وتحليلات المدير', 'منخفضة', 'متوسط — ٤ أيام', 'شهادات شيك لكل المتفوقين في مرة واحدة', 'مكتبة قوالب شهادات جاهزة مع إضافة الاسم والدرجة والتاريخ تلقائياً وتوقيع المدير، وتصدير جماعي PDF للاحتفاليات.'),
   idea('targeted-announcements', 'course-manager', 'إعلانات موجّهة لشرائح محددة من الطلاب', 'إدارة وتحليلات المدير', 'متوسطة', 'صغير — يومان', 'الرسالة توصل للي محتاجها بالظبط مش للكل', 'إرسال إعلان أو إشعار لشريحة محددة (صف معين، مستوى متقدم، طلاب لم يذاكروا هذا الأسبوع) مع متابعة نسبة القراءة.'),
+  idea('ministry-material-pack', 'curriculum-researcher', 'استنباط ماتيريال الوزارة وتدريب أدوات الذكاء تلقائياً', 'ذكاء اصطناعي وقصص', 'عالية', 'متوسط — يومان ثم تلقائي أسبوعياً', 'البوت وأدوات الذكاء بتتدرب على ماتيريال الوزارة الحقيقي كل أسبوع من غير تدخل يدوي', 'كل أسبوع النظام بيستنبط ملخصات معرفة جديدة من بنية منهج الوزارة (مفردات وقواعد كل صف وجزء وأسلوب الامتحان) وبيضيفها لمعرفة أدوات الذكاء تلقائياً مع تحديث القديم — تنفيذ مباشر في قاعدة البيانات من غير انتظار موافقة.'),
+  idea('weekly-auto-refresh', 'weekly-planner', 'ريفريش أسبوعي تلقائي شامل للمنصة', 'كودنج وبنية المنصة', 'عالية', 'صغير — مرة واحدة للإعداد ثم تلقائي أسبوعياً', 'البيانات والمعرفة والمقترحات محدّثة دايماً من غير ما حد يفتح أو يدوس حاجة', 'تشغيل أسبوعي تلقائي على السيرفر: فحص كل محاور المنصة، تحديث معرفة الذكاء الاصطناعي من المكتبة وماتيريال الوزارة، وإرسال ملخص الأسبوع للمدير — التطوير بيتنفذ فوراً، والحذف وتغيير شكل المنصة بس اللي بيستنى تأكيدك.'),
 ];
+
+/** أفكار بتغيّر شكل/مظهر المنصة — حسب قرار المدير بتستنى تأكيده الأول قبل أي تنفيذ، عكس باقي التطوير التلقائي. */
+const CONFIRM_IDEA_IDS = new Set(['dark-mode', 'reading-settings', 'big-touch-targets', 'calm-exam-mode']);
+for (const item of INNOVATION_IDEAS) if (CONFIRM_IDEA_IDS.has(item.id)) item.actionLevel = 'confirm';
 
 export function innovationIdeaDraft(item: InnovationIdea): ProposalDraft {
   const agent = AGENT_BY_ID.get(item.agentId);
   return {
     agentId: item.agentId, agentName: agent ? agent.name : item.agentId,
     title: item.title, detail: item.detail, area: item.area, priority: item.priority,
-    effort: item.effort, impact: item.impact,
+    effort: item.effort, impact: item.impact, actionLevel: item.actionLevel,
     evidence: `فكرة تطوير من كتالوج المجلس (${INNOVATION_IDEAS.length} فكرة في كل مجالات المنصة) — بتتعرض على المدير للموافقة قبل أي تنفيذ`,
   };
 }
@@ -190,6 +202,12 @@ function flagshipIdea(id: string): ProposalDraft[] {
   return found ? [innovationIdeaDraft(found)] : [];
 }
 
+/** تصنيف مستوى التنفيذ: التطوير والإضافات تلقائية، والحذف وتغيير شكل المنصة يحتاج تأكيد المدير الأول. */
+export function classifyActionLevel(text: string): ProposalActionLevel {
+  const confirmWords = ['حذف', 'إزالة', 'استبدال', 'إخفاء', 'تغيير الشكل', 'تعديل الشكل', 'شكل المنصة', 'إعادة تصميم', 'تعديل التصميم', 'تغيير مظهر', 'مظهر المنصة', 'أرشفة وحذف', 'مسح البيانات'];
+  return confirmWords.some((w) => text.includes(w)) ? 'confirm' : 'auto';
+}
+
 function prop(
   agentId: string,
   title: string,
@@ -200,7 +218,7 @@ function prop(
   evidence: string,
 ): ProposalDraft {
   const agent = AGENT_BY_ID.get(agentId)!;
-  return { agentId, agentName: agent.name, title, detail, area: agent.area, priority, effort, impact, evidence };
+  return { agentId, agentName: agent.name, title, detail, area: agent.area, priority, effort, impact, evidence, actionLevel: classifyActionLevel(title + ' ' + detail) };
 }
 
 export function weekKeyOf(date = new Date()): string {
@@ -219,6 +237,7 @@ export type CouncilReport = {
     scannedAreas: number;
     totalProposals: number;
     highPriority: number;
+    awaitingConfirm: number;
     topTitles: string[];
   };
 };
@@ -505,9 +524,10 @@ export function runCouncil(stats: CouncilStats): CouncilReport {
 
   // 33) المخطط الأسبوعي (بيتكون بعد تجميع مقترحات الباقين)
   const highCount = proposals.filter((p) => p.priority === 'عالية').length;
+  const confirmCount = proposals.filter((p) => p.actionLevel === 'confirm').length;
   add('weekly-planner', proposals.length ? 'proposal' : 'ok', [
     proposals.length
-      ? `هذا الأسبوع المجلس جهّز ${proposals.length} مقترح تطوير (${highCount} بأولوية عالية) — كلها بانتظار موافقة حضرتك.`
+      ? `هذا الأسبوع المجلس جهّز ${proposals.length} مقترح تطوير (${highCount} بأولوية عالية) — ${confirmCount} منها حذف/تغيير شكل مستني تأكيدك، والباقي تطوير بيتنفذ تلقائياً.`
       : 'هذا الأسبوع لا مقترحات جديدة — المنصة مستقرة في كل المحاور المفحوصة.',
   ]);
 
@@ -518,7 +538,7 @@ export function runCouncil(stats: CouncilStats): CouncilReport {
   });
   add('council-coordinator', proposals.length ? 'proposal' : 'ok', [
     proposals.length
-      ? `الملخص جاهز للإرسال للمستر عبادي: ${proposals.length} مقترحاً — الأعلى أولوية: «${sorted[0]?.title || ''}». لا شيء سيتغير قبل الموافقة.`
+      ? `الملخص جاهز للإرسال للمستر عبادي: ${proposals.length} مقترحاً — الأعلى أولوية: «${sorted[0]?.title || ''}». التطوير التلقائي هيتنفذ لوحده أسبوعياً، ومقترحات الحذف وتغيير الشكل (${confirmCount}) مستنية تأكيدك على المنصة.`
       : 'الملخص: لا تغييرات مطلوبة هذا الأسبوع — المجلس سيعيد الفحص الأسبوع القادم.',
   ]);
 
@@ -529,6 +549,7 @@ export function runCouncil(stats: CouncilStats): CouncilReport {
       scannedAreas: new Set(results.map((r) => r.area)).size,
       totalProposals: proposals.length,
       highPriority: highCount,
+      awaitingConfirm: confirmCount,
       topTitles: sorted.slice(0, 3).map((p) => p.title),
     },
   };

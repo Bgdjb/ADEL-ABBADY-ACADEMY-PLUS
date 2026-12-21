@@ -46,7 +46,13 @@ test('مقترحات المجلس الأسبوعية بتتبعت إشعاراً
   assert.match(councilComponent, /notification_type: 'council'/);
   assert.match(councilComponent, /innovationProposalsForWeek\(wk, 8\)/);
   assert.match(councilComponent, /select\('title'\)\.limit\(1000\)/);
-  assert.match(councilComponent, /status: 'pending'/);
+  assert.match(councilComponent, /action_level: p.actionLevel/);
+  assert.match(councilComponent, /executeAutoKnowledge/);
+  assert.match(councilComponent, /__COUNCIL_CATALOG_V1__/);
+  assert.match(councilComponent, /published: false/);
+  assert.match(councilComponent, /يحتاج تأكيدك الأول/);
+  assert.match(councilComponent, /معتمد تلقائياً/);
+  assert.match(councilComponent, /ألغي الاعتماد التلقائي/);
   assert.match(councilComponent, /٣٤ وكيل/);
 });
 

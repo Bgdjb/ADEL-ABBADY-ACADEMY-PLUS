@@ -107,3 +107,19 @@ test('أفكار الأسبوع: حتمية لنفس الأسبوع ومتغير
   for (const p of a) assert.ok(p.evidence.includes('كتالوج'), p.title);
   assert.equal(new Set(a.map((p) => p.title)).size, 8);
 });
+
+test('التصنيف: الحذف وتغيير الشكل يحتاج تأكيد المدير، والتطوير والتدريب تلقائي', () => {
+  assert.equal(council.classifyActionLevel('حذف الملفات القديمة من المنصة'), 'confirm');
+  assert.equal(council.classifyActionLevel('تغيير شكل المنصة الرئيسي'), 'confirm');
+  assert.equal(council.classifyActionLevel('استبدال كود الصفحة بالكامل'), 'confirm');
+  assert.equal(council.classifyActionLevel('إضافة ميزة جديدة للطلاب وتدريب البوت على المنهج'), 'auto');
+  const byId = Object.fromEntries(council.INNOVATION_IDEAS.map((i) => [i.id, i.actionLevel]));
+  for (const id of ['dark-mode', 'reading-settings', 'big-touch-targets', 'calm-exam-mode']) assert.equal(byId[id], 'confirm', id);
+  assert.equal(byId['ministry-material-pack'], 'auto');
+  assert.equal(byId['weekly-auto-refresh'], 'auto');
+  assert.equal(byId['drag-match'], 'auto');
+  const report = council.runCouncil(healthy);
+  assert.ok(report.proposals.every((p) => p.actionLevel === 'auto' || p.actionLevel === 'confirm'));
+  assert.equal(report.summary.awaitingConfirm, report.proposals.filter((p) => p.actionLevel === 'confirm').length);
+  assert.ok(report.agents.some((a) => a.findings.some((f) => f.includes('تلقائياً'))), 'ملخص المخطط بيشرح السياسة التلقائية');
+});
