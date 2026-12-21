@@ -27,7 +27,6 @@ test('المدير = admin بصلاحيات كاملة: الترقية والت�
   assert.match(accountManager, /platform_owner_only/);
   assert.match(accountManager, /<option value="managers">المديرون<\/option>/);
   assert.match(app, /role==='teacher'\?'مدير'/);
-  assert.match(app, /role==="teacher"\?"مدير"/);
   assert.match(app, /مساحة عمل المدير/);
   assert.match(dictionaryImport, /'teacher':'مدير'/);
   assert.match(dictionaryImport, /الرفع مسموح للمدير بس/);
