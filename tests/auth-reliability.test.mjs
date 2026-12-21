@@ -23,7 +23,7 @@ test('public navigation exposes learning pages but excludes private account and 
 });
 
 test('account header exposes the signed-in identity and sign-out moved to the sidebar bottom', () => {
-  assert.match(app, /profile\?\.full_name\|\|"زائر الأكاديمية"/);
+  assert.match(app, /profile\?\.full_name\|\|'زائر الأكاديمية'/);
   // الخروج بقى في آخر القوائم تحت مش فوق
   assert.equal(/className="account-logout"/.test(app), false);
   assert.match(app, /className="sidebar-logout-full" onClick=\{signout\}/);
