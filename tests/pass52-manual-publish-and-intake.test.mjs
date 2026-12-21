@@ -28,6 +28,7 @@ const intake = await read('src/components/AcademyQuestionIntake.tsx');
 const embed = await read('src/components/AcademyMediaEmbed.tsx');
 const ocr = await read('supabase/functions/academy-ocr/index.ts');
 const styles = await read('src/styles.css');
+const fileStorage = await read('src/lib/fileStorage.ts');
 
 const migrations = (await readdir(new URL('supabase/migrations', root))).filter((file) => file.endsWith('.sql'));
 const pass52Migration = await read('supabase/migrations/20261217230000_pass52_manual_publish_and_mcq_intake.sql');
@@ -89,7 +90,8 @@ test('pass52: كل حقول المرفقات اختيارية والكورس ب�
 test('pass52: المرفقات بقت PDF وبتترفع من التليفون أكتر من ملف مرة واحدة', () => {
   assert.match(editor, /accept="application\/pdf,image\/\*"\s+multiple/);
   assert.match(editor, /setUploadedFiles|uploadFiles\(event\.target\.files\)/);
-  assert.match(editor, /storage\.from\('academy-assets'\)\.upload/);
+  assert.match(editor, /uploadCourseAsset\(supabase, file, path\)/);
+  assert.match(fileStorage, /storage\.from\(ASSETS_BUCKET\)\.upload/);
   assert.match(wizard, /accept="application\/pdf,image\/\*" multiple/);
   assert.match(wizard, /setUploadedFiles/);
   assert.match(contents, /<b>PDF<\/b>/);

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { craftCoursePrompt, craftLessonPrompt, craftCourseDescription, craftRichDescription, craftLessonDescription, craftTranscriptStub, craftQualityNotes, parseLessonLink } from '../lib/smartCourse';
 import { cycleIdentity } from '../lib/courseIdentity';
+import { removeCourseAsset, resolveAssetUrl, uploadCourseAsset } from '../lib/fileStorage';
 import { parseExamQuestions } from './AcademyCourseWizard';
 import { formatArabicDate, friendlyFileName, fromLocalInput, parseMediaUrl, resourceKindOf, toLocalInput, windowStateFor } from '../lib/media';
 import { safeFileName } from '../lib/security';
@@ -243,17 +244,17 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
     setBusy(true);
     let added = 0;
     for (const file of files) {
-      if (file.size > 50 * 1024 * 1024) { onError(`«${file.name}» أكبر من ٥٠ ميجا.`); continue; }
       const kind = resourceKindOf(file.name, file.type);
       if (!['pdf', 'image'].includes(kind)) { onError(`«${file.name}»: ارفع PDF أو صور بس.`); continue; }
       const path = `${profileId}/${courseId}/${Date.now()}-${safeFileName(file.name)}`;
-      const upload = await supabase.storage.from('academy-assets').upload(path, file, { contentType: file.type || 'application/pdf', upsert: false });
-      if (upload.error) { onError(`«${file.name}»: ${upload.error.message}`); continue; }
+      let storedPath: string;
+      try { storedPath = (await uploadCourseAsset(supabase, file, path)).storedPath; }
+      catch (uploadErr) { onError(`«${file.name}»: ${uploadErr instanceof Error ? uploadErr.message : 'تعذر رفع الملف.'}`); continue; }
       const { error } = await supabase.from('course_resources').insert({
         course_id: courseId,
         title: friendlyFileName(file.name),
         resource_type: kind,
-        storage_path: path,
+        storage_path: storedPath,
         created_by: profileId,
       });
       if (error) { onError('الملف: ' + error.message); break; }
@@ -293,16 +294,16 @@ export default function AcademyCourseEditor({ supabase, courseId, profileId, onM
     if (!supabase) return;
     if (resource.external_url) { window.open(resource.external_url, '_blank', 'noopener'); return; }
     if (!resource.storage_path) { onError('الملف مش موجود في المخزن.'); return; }
-    const { data, error } = await supabase.storage.from('academy-assets').createSignedUrl(resource.storage_path, 3600);
-    if (error || !data?.signedUrl) { onError(error?.message || 'مش قادر أفتح الملف.'); return; }
-    window.open(data.signedUrl, '_blank', 'noopener');
+    const signedUrl = await resolveAssetUrl(supabase, resource.storage_path);
+    if (!signedUrl) { onError('مش قادر أفتح الملف.'); return; }
+    window.open(signedUrl, '_blank', 'noopener');
   }
 
   async function removeResource(resource: Resource) {
     if (!supabase) return;
     const { error } = await supabase.from('course_resources').delete().eq('id', resource.id);
     if (error) { onError(error.message); return; }
-    if (resource.storage_path) await supabase.storage.from('academy-assets').remove([resource.storage_path]);
+    if (resource.storage_path) await removeCourseAsset(supabase, resource.storage_path);
     setResources((current) => current.filter((row) => row.id !== resource.id));
     onChanged();
   }
