@@ -10,3 +10,6 @@ coverage/
 
 # تقرير الأسبوع بيتولد في الـ workflow
 weekly-reports.json
+# Dictionary data is generated at build/deploy time from public/dictionary/letter-*.json
+public/funny/dictionary-data.json
+public/dictionary/dictionary-data.json

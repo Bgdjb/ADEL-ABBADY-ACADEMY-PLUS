@@ -5,6 +5,13 @@
 
 const KEY = 'adel-course-watched-v1';
 
+/** إشعار مزامنة التقدم — progressSync بيسمع الحدث ده ويرفع للسحابة. */
+function notifyProgressChanged() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('adel-progress-changed'));
+  }
+}
+
 type Store = Record<string, Record<string, boolean>>;
 
 function read(): Store {
@@ -23,6 +30,7 @@ function write(store: Store) {
   } catch {
     /* التخزين مقفول */
   }
+  notifyProgressChanged();
 }
 
 export function isLessonWatched(courseId: string, lessonId: string): boolean {

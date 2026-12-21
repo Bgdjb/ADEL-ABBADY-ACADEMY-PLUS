@@ -196,7 +196,7 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
     setSaving(false);
     setForm(emptyForm);
     await load();
-    if (onMessage) onMessage(saved ? 'تم حفظ السؤال وظهوره في بنك الطلبة ✅' : 'تم حفظ السؤال على هذا الجهاز ✅');
+    if (onMessage) onMessage(saved ? 'تم حفظ السؤال وظهوره في بنك الطلبة ✅' : 'اتحفظ السؤال على الجهاز ده بس ⚠️ — مش هيبان للطلبة غير لما الحفظ في السحابة ينجح. جرّب تاني.');
   }
 
   async function importLines() {
@@ -205,6 +205,7 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
       .map((line) => line.trim())
       .filter(Boolean);
     let saved = 0;
+    let failed = 0;
     for (const line of lines) {
       const parts = line.split('|').map((part) => part.trim());
       if (parts.length < 6) continue;
@@ -216,19 +217,20 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
         skill: SKILLS.includes(parts[7] || '') ? (parts[7] as string) : 'قواعد',
       };
       const ok = await saveQuestion(question);
-      if (!ok) saveOnDevice(question);
-      saved += 1;
+      if (ok) saved += 1;
+      else { saveOnDevice(question); failed++; }
     }
     setImportText('');
     setImportOpen(false);
     await load();
-    if (onMessage) onMessage(`تمت إضافة ${saved} سؤال ✅`);
+    if (onMessage) onMessage(`تمت إضافة ${saved} سؤال ✅${failed ? ` — و${failed} سؤال اتحفظوا على الجهاز بس لحد ما الحفظ في السحابة ينجح ⚠️` : ''}`);
   }
 
   async function importFromImage(list: OcrQuestion[]) {
     if (!list.length) return;
     setSaving(true);
     let saved = 0;
+    let failed = 0;
     for (const row of list) {
       const options = row.options.slice(0, 4);
       while (options.length < 4) options.push('');
@@ -242,12 +244,12 @@ export default function AcademyExamStudio({ supabase, userId, onMessage, onError
         difficulty: 2,
       };
       const ok = await saveQuestion(question);
-      if (!ok) saveOnDevice(question);
-      saved += 1;
+      if (ok) saved += 1;
+      else { saveOnDevice(question); failed++; }
     }
     setSaving(false);
     await load();
-    if (onMessage) onMessage(`تمت إضافة ${saved} سؤال من الصورة — راجعهم قبل النشر ✅`);
+    if (onMessage) onMessage(`تمت إضافة ${saved} سؤال من الصورة — راجعهم قبل النشر ✅${failed ? ` — و${failed} سؤال اتحفظوا على الجهاز بس لحد ما الحفظ في السحابة ينجح ⚠️` : ''}`);
   }
 
   async function remove(row: Row) {

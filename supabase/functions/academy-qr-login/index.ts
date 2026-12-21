@@ -14,17 +14,28 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } });
 }
 
+function randomInt(max: number): number {
+  // rejection sampling — بدون bias زي ما byte % max بيعمل
+  const limit = 256 - (256 % max);
+  const bytes = new Uint8Array(1);
+  for (;;) {
+    crypto.getRandomValues(bytes);
+    if (bytes[0] < limit) return bytes[0] % max;
+  }
+}
+
 function randomCode(length: number) {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes).map((byte) => alphabet[byte % alphabet.length]).join("");
+  return Array.from({ length }, () => alphabet[randomInt(alphabet.length)]).join("");
 }
 
 function randomPin() {
-  const bytes = new Uint8Array(6);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes).map((byte) => String(byte % 10)).join("");
+  return Array.from({ length: 6 }, () => String(randomInt(10))).join("");
+}
+
+async function hash(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 const TTL_MINUTES = 5;
@@ -80,8 +91,17 @@ Deno.serve(async (req) => {
 
       // نلغي أي أكواد قديمة لنفس المستخدم عشان يبقى في كود واحد فعّال
       await admin.from("academy_login_codes").update({ active: false }).eq("login_email", targetEmail);
+      // مفتاح المستخدم الحقيقي لازم يوصل من auth.users — مانحطش UUID عشوائي.
+      let resolvedUserId = targetId;
+      if (!resolvedUserId) {
+        const { data: ownerLink, error: ownerError } = await admin.auth.admin.generateLink({ type: "magiclink", email: targetEmail });
+        if (ownerError || !ownerLink?.user?.id) {
+          return json({ error: "الحساب المختار مش موجود في auth.users." }, 404);
+        }
+        resolvedUserId = String(ownerLink.user.id);
+      }
       const { error: insertError } = await admin.from("academy_login_codes").insert({
-        user_id: targetId || crypto.randomUUID(),
+        user_id: resolvedUserId,
         code,
         pin,
         login_email: targetEmail,
@@ -107,6 +127,20 @@ Deno.serve(async (req) => {
       const code = String(parts[0] ?? "").trim().toUpperCase();
       const pin = String(parts[1] ?? "").trim();
       if (!code || !pin) return json({ error: "الكود مش مكتمل — امسح الـQR تاني أو اكتب الكود والـPIN." }, 400);
+
+      // حد محاولات لكل كود + لكل IP (منع تخمين الـPIN) عبر نفس مسجل محاولات التسجيل.
+      const ip = (req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "unknown").split(",")[0].trim();
+      const { data: attemptAllowed, error: attemptError } = await admin.rpc("record_academy_signup_attempt", {
+        p_phone_hash: await hash("qr:" + code),
+        p_ip_hash: await hash(ip + "|adel-qr-redeem"),
+      });
+      if (attemptError) {
+        console.error("QR redeem rate limit could not be recorded.", attemptError);
+        return json({ error: "تعذر التحقق من الكود دلوقتي." }, 503);
+      }
+      if (attemptAllowed !== true) {
+        return json({ error: "محاولات كثيرة على الكود ده. استنى شوية واطلب كود جديد لو لزم." }, 429);
+      }
 
       const { data: rows, error } = await admin
         .from("academy_login_codes")

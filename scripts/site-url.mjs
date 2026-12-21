@@ -61,7 +61,6 @@ const targets = [
   'public/sitemap.xml',
   'public/learn',
   'src/components/AcademyQR.tsx',
-  'src/lib/academyLinks.ts',
 ];
 
 function rewrite(file) {

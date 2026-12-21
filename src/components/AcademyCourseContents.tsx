@@ -123,6 +123,33 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
   const [examAnswers, setExamAnswers] = useState<Record<string, string>>({});
   const [examResult, setExamResult] = useState<{ percent?: number; percentage?: number; score?: number; max_score?: number } | null>(null);
   const [examBusy, setExamBusy] = useState(false);
+
+  // ——— حفظ إجابات الامتحان أثناء الحل (مش بتضيع مع تحديث الصفحة) ———
+  useEffect(() => {
+    if (!courseId || examResult) return;
+    try {
+      const raw = localStorage.getItem(`adel-course-quiz-draft-v1:${courseId}`);
+      const saved = raw ? JSON.parse(raw) : null;
+      setExamAnswers(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {});
+    } catch {
+      setExamAnswers({});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courseId]);
+  useEffect(() => {
+    if (!courseId || examResult || !Object.keys(examAnswers).length) return;
+    try {
+      localStorage.setItem(`adel-course-quiz-draft-v1:${courseId}`, JSON.stringify(examAnswers));
+    } catch {
+      /* التخزين مقفول */
+    }
+  }, [examAnswers, courseId, examResult]);
+
+  function retryExam() {
+    setExamResult(null);
+    setExamAnswers({});
+    try { localStorage.removeItem(`adel-course-quiz-draft-v1:${courseId}`); } catch { /* التخزين مقفول */ }
+  }
   const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
   const [openWindows, setOpenWindows] = useState<Record<string, { state: string; expires_at?: string | null; message?: string }>>({});
   const [openingId, setOpeningId] = useState('');
@@ -321,6 +348,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
 
   async function submitExamInline() {
     if (!supabase || !courseQuestions.length) { onError?.('مفيش أسئلة امتحان على الكورس ده لسه.'); return; }
+    const quizDraftKey = `adel-course-quiz-draft-v1:${courseId}`;
     const answers: Record<string, string> = {};
     for (const question of courseQuestions) {
       const value = (examAnswers[question.id] || '').trim();
@@ -334,6 +362,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
     const payload = (Array.isArray(result.data) ? result.data[0] : result.data) as { percent?: number; percentage?: number; score?: number; max_score?: number } | null;
     const percent = Math.round(Number(payload?.percent ?? payload?.percentage ?? (Number(payload?.score || 0) / Math.max(1, Number(payload?.max_score || courseQuestions.length))) * 100) || 0);
     setExamResult({ percent, score: Number(payload?.score || 0), max_score: Number(payload?.max_score || courseQuestions.length) });
+    try { localStorage.removeItem(quizDraftKey); } catch { /* التخزين مقفول */ }
     recordGate(courseId, 'exam', percent);
     addXp(percent >= 60 ? 50 : 10, 'exam');
     onMessage?.(percent >= 60 ? '🎉 نجحت في امتحان الكورس!' : 'سلّمت الامتحان — تحت ٦٠٪، جرّب تاني.');
@@ -934,7 +963,7 @@ export default function AcademyCourseContents({ supabase, studentGrade, onNaviga
                         <p className="cc-exam-result">
                           نتيجتك: <b>{Math.round(Number(examResult.percent || 0))}%</b> ({Number(examResult.score || 0)} من {Number(examResult.max_score || courseQuestions.length)})
                           {Number(examResult.percent || 0) >= 60 ? ' — نجحت 🎉' : ' — محتاج ٦٠٪، جرّب تاني 💪'}
-                          <button type="button" className="ws-action" onClick={() => { setExamResult(null); setExamAnswers({}); }}>🔁 جرّب تاني</button>
+                          <button type="button" className="ws-action" onClick={retryExam}>🔁 جرّب تاني</button>
                         </p>
                       ) : (
                         <button type="button" className="primary" disabled={examBusy} onClick={() => { void submitExamInline(); }}>

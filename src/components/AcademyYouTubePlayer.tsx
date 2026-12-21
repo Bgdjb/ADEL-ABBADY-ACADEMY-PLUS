@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, ListVideo, Maximize2, Pause, Play, Youtube } from 'lucide-react';
 import { safeUrl } from '../lib/security';
+import { noteProgressChanged } from '../lib/progressSync';
 
 /**
  * مشغّل فيديو الكورس ▶️ — بيشغّل فيديو يوتيوب جوه المنصة بكل خصائص يوتيوب
@@ -137,6 +138,7 @@ export default function AcademyYouTubePlayer({
         const store = raw ? JSON.parse(raw) : {};
         store[videoId] = next;
         localStorage.setItem('adel-chapter-done-v1', JSON.stringify(store));
+        noteProgressChanged();
       } catch {
         /* التخزين مقفول */
       }
@@ -152,6 +154,7 @@ export default function AcademyYouTubePlayer({
       const store = raw ? JSON.parse(raw) : {};
       store[videoId] = seconds;
       localStorage.setItem('adel-video-mark-v1', JSON.stringify(store));
+      noteProgressChanged();
     } catch {
       /* التخزين مقفول */
     }

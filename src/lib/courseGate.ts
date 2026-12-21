@@ -7,6 +7,13 @@
  * - كورس من غير أي محتوى → مفيش حاجة تتقفل عليه.
  */
 
+/** إشعار مزامنة التقدم — progressSync بيسمع الحدث ده ويرفع للسحابة. */
+function notifyProgressChanged() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('adel-progress-changed'));
+  }
+}
+
 export const GATE_KEY = 'adel-course-gate-v1';
 export const PASS_PERCENT = 60;
 
@@ -34,6 +41,7 @@ function writeStore(store: GateStore) {
   } catch {
     /* التخزين مقفول */
   }
+  notifyProgressChanged();
 }
 
 export function getGate(courseId: string): GateRecord {

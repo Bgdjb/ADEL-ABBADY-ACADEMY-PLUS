@@ -1,4 +1,5 @@
 import { dictionaryWords, type DictWord, type WordLevel } from '../data/academyDictionary';
+import { questionsForGrade, type ContentGradeKey } from '../data/academyContentLibrary';
 
 export type SkillId = 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'writing' | 'speaking';
 
@@ -190,7 +191,31 @@ function buildVocabularyPool(level: WordLevel | 'all', count: number, rng: () =>
   return built;
 }
 
-const staticBanks: Record<string, BankItem[]> = { grammar, reading, writing, speaking };
+/** أسئلة مكتبة المحتوى المركزية (كل الصفوف) محوّلة لبنك التدريب — محتوى أصلي. */
+const GRADE_LEVEL: Record<ContentGradeKey, WordLevel> = {
+  first_prep: 'A1', second_prep: 'A2', third_prep: 'A2',
+  first_secondary: 'B1', second_secondary: 'B1', third_secondary: 'B2',
+  first_baccalaureate: 'B2', second_baccalaureate: 'C1',
+};
+
+const libraryItems: BankItem[] = questionsForGrade(null).map((question) => ({
+  skill: question.skill === 'vocabulary' ? 'vocabulary' : question.skill === 'reading' ? 'reading' : 'grammar',
+  level: GRADE_LEVEL[question.grade],
+  prompt: question.prompt,
+  options: [...question.options],
+  answer: question.answer,
+  why: question.why,
+}));
+
+const libraryFor = (skill: 'grammar' | 'reading'): BankItem[] =>
+  libraryItems.filter((question) => question.skill === skill);
+
+const staticBanks: Record<string, BankItem[]> = {
+  grammar: [...grammar, ...libraryFor('grammar')],
+  reading: [...reading, ...libraryFor('reading')],
+  writing,
+  speaking,
+};
 
 /**
  * Builds a fresh, never-repeating set of questions fully offline.
@@ -202,7 +227,10 @@ export function generateQuestions(options: GenerateOptions = {}): GeneratedQuest
   const perSkill: Record<string, BankItem[]> = {};
 
   skills.forEach((skill) => {
-    if (skill === 'vocabulary') perSkill.vocabulary = buildVocabularyPool(level, count, rng);
+    if (skill === 'vocabulary') {
+      const libVocab = libraryItems.filter((q) => q.skill === 'vocabulary' && (level === 'all' || q.level === level));
+      perSkill.vocabulary = shuffle([...buildVocabularyPool(level, count, rng), ...libVocab], rng);
+    }
     else if (skill === 'listening') {
       const words = level === 'all' ? dictionaryWords : dictionaryWords.filter((w) => w.level === level);
       const pool = words.length >= 8 ? words : dictionaryWords;

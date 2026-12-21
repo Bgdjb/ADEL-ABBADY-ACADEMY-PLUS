@@ -40,7 +40,7 @@ test('students pull real teacher questions and the server grades them', () => {
   assert.match(exam, /from\('academy_exam_public'\)/);
   assert.match(exam, /rpc\('academy_exam_grade', \{ p_answers: payload \}\)/);
   assert.match(exam, /a: -1/);
-  assert.match(exam, /setGrades\(nextGrades\)/);
+  assert.match(exam, /setGrades\(outcome\.grades\)/);
   assert.match(exam, /toSkill/);
 });
 
