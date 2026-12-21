@@ -6,6 +6,7 @@
 import { dictionaryWords } from '../data/academyDictionary';
 import { generateQuestions } from './aiPractice';
 import { buildQuestionSet } from './studyStudio';
+import { gradeFromLabel, wordsForGrade, type ContentGradeKey } from '../data/academyContentLibrary';
 
 export type HwType = 'mcq' | 'choose' | 'spelling' | 'translate_ar_en' | 'translate_en_ar' | 'match' | 'fill' | 'rewrite';
 export type HomeworkSource = 'grade' | 'grammar' | 'lesson' | 'words';
@@ -162,7 +163,13 @@ export function generateHomework(input: GenerateHomeworkInput): HwQuestion[] {
   const types = (input.types && input.types.length ? input.types : HW_TYPES.map((item) => item.id)) as HwType[];
 
   const teacherWords = parseWordPairs(input.wordsText || '');
-  const wordPool = teacherWords.length ? teacherWords : input.source === 'words' ? defaultWords(count, seed) : [];
+  const libraryGrade: ContentGradeKey | null = gradeFromLabel(input.grade);
+  const gradeWords = libraryGrade ? wordsForGrade(libraryGrade).map((word) => ({ en: word.en, ar: word.ar })) : [];
+  const wordPool = teacherWords.length
+    ? teacherWords
+    : input.source === 'words'
+      ? (gradeWords.length ? gradeWords.slice(0, Math.max(count * 2, 12)) : defaultWords(count, seed))
+      : [];
   const hasArabic = wordPool.filter((pair) => pair.ar.trim().length > 0);
 
   const built: HwQuestion[] = [];

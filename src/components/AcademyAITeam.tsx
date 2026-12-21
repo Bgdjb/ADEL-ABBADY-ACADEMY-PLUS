@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { retrieveKnowledge, withKnowledge } from '../lib/knowledgeBase';
+import { libraryAsKnowledgeRows } from '../data/academyContentLibrary';
 import type { FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Activity, Award, BookOpen, Bot, Brain, CalendarClock, CheckCircle2, ClipboardCheck, FileText, GraduationCap, Lightbulb, Play, Rocket, Send, ShieldCheck, Sparkles, Target, Trophy, Users, WandSparkles, Zap } from 'lucide-react';
@@ -152,7 +153,7 @@ export default function AcademyAITeam({ supabase, userId, role = 'teacher', onEr
       try {
         const knowledge = await supabase.from('academy_knowledge').select('id,title,content').limit(200);
         if (!knowledge.error) {
-          const chunks = retrieveKnowledge((knowledge.data || []) as any[], message, 3);
+          const chunks = retrieveKnowledge([...libraryAsKnowledgeRows(), ...((knowledge.data || []) as any[])], message, 3);
           if (chunks.length) {
             augmented = withKnowledge(message, chunks);
             setKnowledgeNote(`📗 استخدمت ${chunks.length} جزء من شرح المستر في الإجابة.`);

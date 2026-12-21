@@ -2,10 +2,11 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {ArrowLeft,BookOpen,Brain,CheckCircle2,Cloud,CloudOff,ExternalLink,Gamepad2,RefreshCw,RotateCcw,Sparkles,Star,Trophy,Volume2,WifiOff,X,Zap} from 'lucide-react';
 import {dictionaryWords,themeLabelEmoji,type DictWord} from '../data/academyDictionary';
+import {gradeFromLabel,wordsForGrade} from '../data/academyContentLibrary';
 import {speak} from '../lib/speech';
 import AcademyWordGames from './AcademyWordGames';
 
-type Props={profile?:{id:string}|null;supabase?:SupabaseClient|null;onNavigate?:(tab:string)=>void};
+type Props={profile?:{id:string;grade_level?:string|null}|null;supabase?:SupabaseClient|null;onNavigate?:(tab:string)=>void};
 type Word={en:string;ar:string;group:string;status?:string;reviews?:number;[key:string]:unknown};
 type Payload={words:Word[];stats:{xp:number;correct:number;wrong:number};groups:string[];known:string[];bank:string[]};
 type Mode='menu'|'quiz'|'match'|'spell'|'cards'|'dictionary';
@@ -29,9 +30,10 @@ function shuffle<T>(list:T[]):T[]{
  return copy;
 }
 function sample<T>(list:T[],n:number):T[]{return shuffle(list).slice(0,n)}
-function pickWords(count:number,theme='all'):DictWord[]{
- const pool=theme==='all'?dictionaryWords:dictionaryWords.filter(w=>w.theme===theme);
- return sample(pool.length>=count?pool:dictionaryWords,count);
+function pickWords(count:number,theme='all',extra:DictWord[]=[]):DictWord[]{
+ const all=[...extra,...dictionaryWords.filter(d=>!extra.some(e=>e.en===d.en))];
+ const pool=theme==='all'?all:all.filter(w=>w.theme===theme);
+ return sample(pool.length>=count?pool:all,count);
 }
 
 export default function ElAbbadyFunny({profile=null,supabase=null,onNavigate}:Props){
@@ -110,18 +112,23 @@ const bankWords=useMemo(()=>payload.bank.map(en=>dictionaryWords.find(w=>w.en===
  const bankSet=useMemo(()=>new Set(payload.bank),[payload.bank]);
  const toggleBank=useCallback((en:string)=>{setPayload(current=>{const has=current.bank.includes(en);return {...current,bank:has?current.bank.filter(w=>w!==en):[...current.bank,en].slice(0,400)}})},[]);
  const [bankQuiz,setBankQuiz]=useState(false);
+ // كلمات منهج الصف من مكتبة المحتوى المركزية — بتتضاف لألعاب «العبادي فاني».
+ const gradeWords=useMemo(()=>{
+  const key=gradeFromLabel(profile?.grade_level);
+  return wordsForGrade(key).map((word)=>({en:word.en,ar:word.ar,level:'B1' as const,theme:word.theme,example:word.example}));
+ },[profile?.grade_level]);
  const pool=useMemo(()=>{
-  const base=pickWords(30,theme);
+  const base=pickWords(30,theme,gradeWords);
   const mine=bankWords.filter(w=>theme==='all'||w.theme===theme);
   if(!mine.length)return base;
   return [...mine,...base.filter(w=>!mine.some(m=>m.en===w.en))].slice(0,30);
- },[round,theme]);
+ },[round,theme,gradeWords]);
  const quizWords=useMemo(()=>bankQuiz&&bankWords.length>=4?bankWords.slice(0,10):pool.slice(0,8),[pool,bankQuiz,bankWords]);
  const matchWords=useMemo(()=>pool.slice(8,13),[pool]);
  const spellWords=useMemo(()=>pool.slice(13,18),[pool]);
  const cardsWords=useMemo(()=>pool.slice(18,28),[pool]);
  const quickWords=useMemo(()=>pool.slice(0,12),[pool]);
- const themes=useMemo(()=>[...new Set(dictionaryWords.map(w=>w.theme))],[]);
+ const themes=useMemo(()=>[...new Set([...dictionaryWords,...gradeWords].map(w=>w.theme))],[gradeWords]);
  const nextRound=(target:Mode)=>{setBankQuiz(false);setRound(r=>r+1);setMode(target)};
  const accuracy=payload.stats.correct+payload.stats.wrong?Math.round(payload.stats.correct/(payload.stats.correct+payload.stats.wrong)*100):0;
  const funnySrc=typeof window==='undefined'?'':new URL('funny/index.html',new URL(import.meta.env.BASE_URL,window.location.origin)).toString();

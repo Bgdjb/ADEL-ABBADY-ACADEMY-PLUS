@@ -3,6 +3,13 @@
  * كل درس/واجب/امتحان بيضيف نقاط، والنقاط بتفتح مستويات وشارات.
  */
 
+/** إشعار مزامنة التقدم — progressSync بيسمع الحدث ده ويرفع للسحابة. */
+function notifyProgressChanged() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('adel-progress-changed'));
+  }
+}
+
 const KEY = 'adel-student-xp-v1';
 const XP_PER_LEVEL = 200;
 
@@ -65,6 +72,7 @@ function write(state: XpState) {
   } catch {
     /* التخزين مقفول */
   }
+  notifyProgressChanged();
 }
 
 function emit(detail: { xp: number; gained: number; reason?: string; levelUp?: boolean; newBadges?: string[] }) {

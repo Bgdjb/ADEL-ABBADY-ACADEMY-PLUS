@@ -1,7 +1,7 @@
 name: Academy quality checks
 on:
   push:
-    branches: [main, design/premium-academy-refresh]
+    branches: [main]
   pull_request:
     branches: [main]
   schedule:
@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Audit dependencies
         run: npm audit --audit-level=high
       - name: Run regression tests

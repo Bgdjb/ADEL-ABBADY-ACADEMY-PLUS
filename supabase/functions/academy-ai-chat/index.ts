@@ -57,6 +57,46 @@ const explain = (status: number, raw: string) => {
   return raw.slice(0, 220) || "سبب غير معروف.";
 };
 
+/** دليل المنهج المصري المضغوط — بيتحط في system prompt عشان البوت يشرح على المنهج مش إجابات عامة. */
+function curriculumGuideText(grade: string): string {
+  const map: Record<string, string> = {
+    "الصف الأول الإعدادي": "قواعد: verb to be، المضارع البسيط، الجمع، الملكية، there is/are، can. مفردات: مدرسة وعائلة ومنزل.",
+    "الصف الثاني الإعدادي": "قواعد: الماضي البسيط والأفعال الشاذة، المستقبل will/going to، ظروف التكرار، المقارنة. مفردات: سفر وصحة ومدينة.",
+    "الصف الثالث الإعدادي": "قواعد: المضارع التام، الشرطية الأولى، أدوات الربط. مفردات: بيئة وتقنية ومجتمع.",
+    "الصف الأول الثانوي": "قواعد: الماضي المستمر مقابل الماضي البسيط، الكلام المنقول (إثبات)، أدوات الكمية. مفردات: عمل ومهارات ودراسة.",
+    "الصف الثاني الثانوي": "قواعد: المبني للمجهول لكل الأزمنة، المنقول (أسئلة وأوامر)، gerund/infinitive. مفردات: علم وثقافة.",
+    "الصف الثالث الثانوي": "قواعد: الشرطية الثالثة، wish/if only، الماضي التام، القلب والتركيز. مفردات: مفردات الامتحان المتقدم.",
+    "الأول الثانوي بكالوريا": "قواعد: الشرطية المختلطة، جمل التركيز، التصريف الظرفي، المستقبل التام. مفردات: متقدمة.",
+    "الثاني الثانوي بكالوريا": "قواعد: مراجعة شاملة للأزمنة، القلب النحوي، تصحيح الأخطاء الشائعة، ترابط المقال.",
+  };
+  const head = "محتوى أكاديمية العبادي (أصلي ومطابق للمنهج المصري): قواعد + مفردات + أسئلة + قراءة + كتابة + ترجمة لكل صف.";
+  const line = Object.keys(map).find((key) => grade.includes(key));
+  return line
+    ? `${head}\nنطاق المرحلة (${line}): ${map[line]}\nاعتمد على هذا النطاق في الأمثلة والتدريبات، واذكر سبب صحة الإجابة ببساطة مناسبة للمرحلة.`
+    : head;
+}
+
+/** أدوار المساعدين داخل الأكاديمية — كل بوت متخصص في مهارة. */
+const AGENT_ROLES: Record<string, string> = {
+  grammar: "متخصص في القواعد: اشرح القاعدة بالقانون ثم مثالين ثم الخطأ الشائع، ثم تدريب قصير.",
+  vocabulary: "متخصص في المفردات: المعنى بالعربي، مثال، وترجمة، ومرادف أو عكس عند الحاجة.",
+  reading: "متخصص في القراءة: اشرح الفكرة العامة والتفاصيل والكلمات الجديدة، ودرّب على الاستنتاج.",
+  listening: "متخصص في الاستماع: قدّم نصوصًا قصيرة للتدريب مع أسئلة فهم ونصائح للنطق.",
+  writing: "متخصص في الكتابة: صحّح الفقرة، اقترح تحسينات، وبيّن بنية المقال والإيميل الرسمي.",
+  speaking: "متخصص في المحادثة: قدّم حوارًا قصيرًا مع تصحيح وبدائل تعبير طبيعية.",
+  exam: "متخصص في الامتحانات: أسئلة على نمط الامتحان المصري مع شرح الإجابة وتوزيع الدرجات.",
+  grader: "مصحّح: قيّم الإجابة بعدل واذكر سبب الدرجة بلغة تحفيزية، ولا تغيّر درجات محفوظة.",
+  student: "مدرس مساعد: اشرح خطوة بخطوة ولا تعطي الإجابة النهائية مباشرة قبل محاولة الطالب.",
+};
+
+/** كاش لفحص الصحة — الفحص بيصرف كوطة Gemini، فمنمنع تكراره كل شوية. */
+const HEALTH_TTL_MS = 10 * 60 * 1000;
+let healthCache: { at: number; report: unknown } | null = null;
+function cacheHealth(report: unknown) {
+  healthCache = { at: Date.now(), report };
+  return report;
+}
+
 /** الموديلات اللي المفتاح مسموح له بيها فعليًا (أدق من اسم محفوظ). */
 async function availableModels(key: string) {
   try {
@@ -109,6 +149,7 @@ async function generate(key: string, model: string, api: string, system: string,
 
 /** GET = فحص صحة المساعد الذكي (بدون أي بيانات حساسة، ولا بيكشف المفتاح). */
 async function health() {
+  if (healthCache && Date.now() - healthCache.at < HEALTH_TTL_MS) return healthCache.report;
   const key = (Deno.env.get("GEMINI_API_KEY") || "").trim();
   const report: any = {
     service: "academy-ai-chat",
@@ -125,7 +166,7 @@ async function health() {
   };
   if (!key) {
     report.reason = "المفتاح GEMINI_API_KEY مش متسجل في Supabase Secrets.";
-    return report;
+    return cacheHealth(report);
   }
   const list = await availableModels(key);
   report.listStatus = list.status;
@@ -136,7 +177,7 @@ async function health() {
   const order = list.models.length
     ? [...preferredModels().filter((model) => list.models.includes(model)), ...list.models]
     : preferredModels();
-  const queue = [...new Set(order)].slice(0, 6);
+  const queue = [...new Set(order)].slice(0, 3);
 
   for (const model of queue) {
     for (const api of ["v1beta", "v1"]) {
@@ -161,16 +202,16 @@ async function health() {
         report.workingModel = model;
         report.workingApi = api;
         report.reason = "";
-        return report;
+        return cacheHealth(report);
       }
       if (result.response.status !== 404) {
         report.reason = explain(result.response.status, message);
-        return report;
+        return cacheHealth(report);
       }
     }
   }
   if (!report.reason) report.reason = "مفيش موديل رد على الاختبار — جرّب مفتاح جديد من Google AI Studio.";
-  return report;
+  return cacheHealth(report);
 }
 
 Deno.serve(async (req) => {
@@ -208,9 +249,13 @@ Deno.serve(async (req) => {
       }, 503);
     }
 
+    const roleLine = AGENT_ROLES[agentId] || "";
+    const curriculum = curriculumGuideText(grade);
     const system = agentId === "help"
       ? "أنت مساعد دعم لمنصة تعليم إنجليزية عربية. أجب بالعربية المصرية البسيطة بخطوات آمنة ومحددة. لا تطلب كلمات مرور أو رموز استعادة أو بيانات دفع، ولا تدّع فحص الحساب أو الجهاز. إذا لم تكن الإجابة مؤكدة أو كانت المشكلة تحتاج وصولًا للحساب أو قاعدة البيانات، ابدأ الرد بالعبارة NEEDS_HUMAN_REVIEW فقط دون تخمين."
-      : `أنت «العبادي بوت»، مساعد تعليمي لمنصة ADEL ABBADY ENGLISH ACADEMY. ساعد الطالب في الفهم والتبسيط ولمّ التراكم والتدريب وترتيب المهام. أجب بالعربية المصرية الواضحة مع أمثلة إنجليزية عند الحاجة، وقسّم الشرح إلى خطوات قابلة للتنفيذ. ${grade ? `المرحلة الدراسية للطالب: ${grade}.` : ""} لا تخترع بيانات عن الطلاب ولا تدّع تنفيذ تغييرات أو فحص ملفات لم تُرسل. الدرجات والتصحيح والقرارات الإدارية تحتاج مراجعة بشرية.`;
+      : `أنت «العبادي بوت»، مساعد تعليمي لمنصة ADEL ABBADY ENGLISH ACADEMY. ${roleLine} ساعد الطالب في الفهم والتبسيط ولمّ التراكم والتدريب وترتيب المهام. أجب بالعربية المصرية الواضحة مع أمثلة إنجليزية عند الحاجة، وقسّم الشرح إلى خطوات قابلة للتنفيذ. ${grade ? `المرحلة الدراسية للطالب: ${grade}.` : ""}
+${curriculum}
+لا تخترع بيانات عن الطلاب ولا تدّع تنفيذ تغييرات أو فحص ملفات لم تُرسل. الدرجات والتصحيح والقرارات الإدارية تحتاج مراجعة بشرية.`;
 
     const attempts: any[] = [];
     const list = await availableModels(key);

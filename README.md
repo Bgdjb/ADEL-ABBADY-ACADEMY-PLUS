@@ -21,6 +21,9 @@ The GitHub Pages URL for this repository is `https://bgdjb.github.io/ADEL-ABBADY
 ## Current scope
 Authentication, role-aware portal shell, course browsing, teacher course creation, student enrollment, assignments/submissions, parent linked-student view, and admin overview use the existing Supabase schema. This is an initial working foundation, not a claim that all planned LMS capabilities are complete. No service-role key belongs in the browser. Staff roles must be assigned securely by an administrator; never trust a role selected in a public signup form.
 
+## Central content library (Arabic docs: `docs/CONTENT-LIBRARY_AR.md`)
+`src/data/academyContentLibrary.ts` holds original, Egyptian-curriculum-aligned content for all eight grades (1st prep → 2nd baccalaureate): grammar rules, vocabulary, MCQ banks, reading passages, writing models, and translation drills. It feeds the Grammar Coach, Exam Bank, homework generator, the El ABBADY FUNNY games, and the AI assistants (including offline knowledge rows). Never copy copyrighted book chapters into it — see the licensing policy in the Arabic doc.
+
 ## Help bot and technical support
 - `AcademyHelpBot` answers common academy questions locally, so basic help does not depend on an external AI key.
 - Unresolved or failed AI conversations can be escalated to a real row in `academy_support_tickets` through the validated, rate-limited `create_academy_support_ticket` RPC. Students can also request a human review explicitly.

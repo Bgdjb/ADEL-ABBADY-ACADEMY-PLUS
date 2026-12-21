@@ -18,6 +18,13 @@ export type CertificateData = {
 
 const KEY = 'adel-my-certificates-v1';
 
+/** إشعار مزامنة التقدم — progressSync بيسمع الحدث ده ويرفع للسحابة. */
+function notifyProgressChanged() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('adel-progress-changed'));
+  }
+}
+
 export function listCertificates(): CertificateData[] {
   try {
     const raw = localStorage.getItem(KEY);
@@ -63,6 +70,7 @@ export function addCertificate(input: {
   } catch {
     /* التخزين مقفول — الشهادة بتتعرض وما بتتحفظش */
   }
+  notifyProgressChanged();
   try {
     window.dispatchEvent(new CustomEvent('adel-certificate-added', { detail: record }));
   } catch {
@@ -77,4 +85,5 @@ export function clearCertificates() {
   } catch {
     /* التخزين مقفول */
   }
+  notifyProgressChanged();
 }

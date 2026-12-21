@@ -1,6 +1,7 @@
 import {useMemo,useRef,useState} from 'react';
 import {Download,Lightbulb,Search,Sparkles,Volume2} from 'lucide-react';
 import {speak} from '../lib/speech';
+import {GRAMMAR_LIBRARY} from '../data/academyContentLibrary';
 
 type Rule={
  id:string;ar:string;en:string;emoji:string;short:string;formula:string;
@@ -115,7 +116,9 @@ const RULES:Rule[]=[
   formula:'many + countable · much + uncountable · some/any للاتنين',
   examples:[['I have many friends.','عندي أصحاب كتير.'],['There is little water.','فيه مية قليلة.'],['She gave me some advice.','هي أدتني بعض النصايح.']],
   pitfalls:['advice / information / homework مابيتعدوش.'],
-  task:'اكتب ٣ حاجات معدودة و٣ غير معدودة عندك.'}
+  task:'اكتب ٣ حاجات معدودة و٣ غير معدودة عندك.'},
+  // قواعد مكتبة المحتوى المركزية لكل الصفوف (محتوى أصلي مطابق للمنهج المصري)
+  ...GRAMMAR_LIBRARY,
 ];
 
 function downloadSvg(svg:SVGSVGElement|null,filename:string){

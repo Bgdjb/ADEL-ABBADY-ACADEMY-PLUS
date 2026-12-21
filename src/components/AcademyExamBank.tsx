@@ -2,6 +2,7 @@
  * بنك الامتحانات 🏦 — امتحان من ١٠ أسئلة، تصحيح فوري بدرجة ونسبة،
  * مراجعة كل سؤال بشرحه، وشهادة قابلة للطباعة/الحفظ PDF لو نجح.
  * كل حاجة بتتخزن على الجهاز — مفيش بيانات بتطلع برّه.
+ * إجابات الطالب بتتحفظ أثناء الحل (مش بتضيع مع تحديث الصفحة) وبتتمسح بعد التسليم.
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -9,6 +10,15 @@ import { speak } from '../lib/speech';
 import { addCertificate } from '../lib/localCertificates';
 import { difficultyBand, difficultyLabel, difficultyMix, isJunkQuestion, rateDifficulty, spreadByDifficulty } from '../lib/examQuality';
 import { CURRICULUM, findLesson, gradeOf, lessonQuestions, lessonsByTerm } from '../lib/curriculum';
+import {
+  answerKeyOf,
+  combineGrading,
+  isPassing,
+  splitExam,
+  type ExamAnswers,
+  type GradableItem,
+} from '../lib/examGrading';
+import { gradeFromLabel, libraryExamItems, type ContentGradeKey } from '../data/academyContentLibrary';
 
 type Skill = 'قواعد' | 'مفردات' | 'استخدام';
 type Question = { q: string; options: [string, string, string, string]; a: number; why: string; skill: Skill };
@@ -73,6 +83,7 @@ const EXAM_SIZES = [10, 20, 30];
 const PASS = 60;
 const ATTEMPTS_KEY = 'adel-exam-attempts-v1';
 const LOCAL_QUESTIONS_KEY = 'adel-exam-questions-v1';
+const DRAFT_KEY = 'adel-exam-draft-v1';
 
 type Attempt = { date: string; skill: string; score: number; total: number };
 type GradedRow = { question_id: string; correct: boolean; answer_index: number; explanation: string | null };
@@ -123,11 +134,13 @@ function defaultLevel(grade?: string | null) {
   return 'all' as const;
 }
 
-export default function AcademyExamBank({ studentName, supabase, gradeLevel }: { studentName?: string; supabase?: SupabaseClient | null; gradeLevel?: string | null }) {
+export default function AcademyExamBank({ studentName, supabase, gradeLevel, grade }: { studentName?: string; supabase?: SupabaseClient | null; gradeLevel?: string | null; grade?: ContentGradeKey | null }) {
+  // مفتاح الصف للمكتبة المركزية — بييجي جاهز من الأب أو بيتحسب من وصف الصف.
+  const gradeKey = grade ?? gradeFromLabel(gradeLevel);
   const [skill, setSkill] = useState<'الكل' | Skill>('الكل');
   const [seed, setSeed] = useState(() => (Date.now() % 100000) + 1);
   const [size, setSize] = useState(10);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [answers, setAnswers] = useState<ExamAnswers>({});
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState(studentName || '');
   const [attempts, setAttempts] = useState<Attempt[]>([]);
@@ -325,12 +338,14 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
     }
     const cloud = fit(forSkill(remotePool));
     if (cloud.length >= size) return spreadByDifficulty(cloud, size, seed);
-    const local = fit(forSkill(BANK));
+    // أسئلة المكتبة المركزية لصف الطالب بتدخل في البول المحلي جنب أسئلة البنك.
+    const libraryItems: Item[] = libraryExamItems(gradeKey).map((question) => ({ ...question }));
+    const local = fit(forSkill([...BANK, ...libraryItems]));
     const combined = cloud.length ? [...cloud, ...local] : local;
-    return spreadByDifficulty(combined.length ? combined : forSkill(BANK), Math.min(size, combined.length || size), seed);
-  }, [skill, seed, remotePool, size, level, lessonPool]);
+    return spreadByDifficulty(combined.length ? combined : forSkill([...BANK, ...libraryItems]), Math.min(size, combined.length || size), seed);
+  }, [skill, seed, remotePool, size, level, lessonPool, gradeKey]);
 
-  const answered = Object.keys(answers).length;
+  const answered = exam.filter((question, position) => answers[answerKeyOf(question, position)] !== undefined).length;
   const correct = result?.correct ?? 0;
   const percent = result && result.total ? Math.round((result.correct / result.total) * 100) : 0;
   const passed = percent >= PASS;
@@ -338,7 +353,10 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
 
   function choose(position: number, option: number) {
     if (submitted) return;
-    setAnswers((current) => ({ ...current, [position]: option }));
+    const item = exam[position];
+    if (!item) return;
+    const key = answerKeyOf(item, position);
+    setAnswers((current) => ({ ...current, [key]: option }));
   }
 
   /** شهادة تلقائية من السيرفر أول ما ينجح — من غير ما يدوس زرار. */
@@ -349,6 +367,46 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
     if (error) { setCertNote('الشهادة على جهازك — والسحابة هتاخدها مع أول اتصال.'); return; }
     setCertNote(data ? `شهادتك اتسجلت في حسابك تلقائيًا ✅ (${title})` : 'شهادتك محفوظة على جهازك 🎓');
   }
+
+  // ——— حفظ الإجابات أثناء الحل (مش بتضيع مع تحديث الصفحة) ———
+  const draftKey = `exam:${skill}:${size}:${seed}`;
+  function clearDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      const store = raw ? JSON.parse(raw) : {};
+      delete store[draftKey];
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(store));
+    } catch {
+      /* التخزين مقفول */
+    }
+  }
+  useEffect(() => {
+    if (submitted) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      const store = raw ? JSON.parse(raw) : {};
+      const saved = store[draftKey]?.answers;
+      setAnswers(saved && typeof saved === 'object' ? saved : {});
+    } catch {
+      setAnswers({});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftKey]);
+  useEffect(() => {
+    if (submitted || !Object.keys(answers).length) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      const store = raw ? JSON.parse(raw) : {};
+      store[draftKey] = { answers, at: Date.now() };
+      Object.keys(store)
+        .sort((a, b) => (Number(store[b]?.at) || 0) - (Number(store[a]?.at) || 0))
+        .slice(6)
+        .forEach((key) => delete store[key]);
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(store));
+    } catch {
+      /* التخزين مقفول */
+    }
+  }, [answers, draftKey, submitted]);
 
   function saveAttempt(score: number, total: number) {
     const attempt: Attempt = {
@@ -369,54 +427,55 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
   async function submit() {
     if (answered < exam.length || grading) return;
     setGradingError('');
-    const remoteIds = exam.map((item) => item.id).filter(Boolean) as string[];
-    if (remoteIds.length === exam.length && supabase) {
+    const split = splitExam(exam);
+    if (split.ungradable.length) {
+      setGradingError('في أسئلة مش قادرين نصححها دلوقتي — اتأكد من الإنترنت وجرّب تاني. إجاباتك محفوظة.');
+      return;
+    }
+    let remoteRows: GradedRow[] | null = null;
+    if (split.remote.length) {
+      if (!supabase) {
+        setGradingError('التصحيح من السحابة مش متاح دلوقتي — سجّل الدخول وجرّب تاني. إجاباتك محفوظة.');
+        return;
+      }
       setGrading(true);
       const payload: Record<string, number> = {};
-      exam.forEach((item, position) => {
-        payload[item.id as string] = answers[position] ?? -1;
+      split.remote.forEach(({ item, position }) => {
+        payload[item.id as string] = answers[answerKeyOf(item, position)] ?? -1;
       });
       const { data, error } = await supabase.rpc('academy_exam_grade', { p_answers: payload });
       setGrading(false);
       if (error || !Array.isArray(data)) {
-        setGradingError('مش قادرين نصّحح من السحابة دلوقتي — اتأكد من الإنترنت وجرّب تاني.');
+        setGradingError('مش قادرين نصّحح من السحابة دلوقتي — اتأكد من الإنترنت وجرّب تاني. إجاباتك محفوظة.');
         return;
       }
-      const rows = data as GradedRow[];
-      const nextGrades: Record<string, { answer_index: number; explanation: string }> = {};
-      rows.forEach((row) => {
-        nextGrades[row.question_id] = { answer_index: Number(row.answer_index), explanation: row.explanation || '' };
-      });
-      setGrades(nextGrades);
-      const score = rows.filter((row) => row.correct).length;
-      setResult({ correct: score, total: exam.length });
-      setSubmitted(true);
-      saveAttempt(score, exam.length);
+      remoteRows = data as GradedRow[];
+    }
+    const outcome = combineGrading(split, answers, remoteRows, false);
+    if (!outcome.ok) {
+      setGradingError('مش قادرين نصّحح الامتحان دلوقتي — إجاباتك محفوظة، جرّب تاني.');
+      return;
+    }
+    setGrades(outcome.grades);
+    setResult({ correct: outcome.score, total: outcome.total });
+    setSubmitted(true);
+    saveAttempt(outcome.score, outcome.total);
+    clearDraft();
+    // الشهادة بتتشال في حالة النجاح فقط (٦٠٪) زي ما الواجهة بتقول.
+    if (isPassing(outcome.score, outcome.total, PASS)) {
       void addCertificate({
         student: name || studentName,
         kind: 'اجتياز امتحان',
         title: lessonTitle ? `امتحان درس · ${lessonTitle}` : `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
-        score,
-        total: exam.length,
+        score: outcome.score,
+        total: outcome.total,
       });
-      if (score >= exam.length * 0.6) void autoCertificate(score, exam.length);
-      return;
+      void autoCertificate(outcome.score, outcome.total);
     }
-    const score = exam.reduce((total, question, position) => total + (answers[position] === question.a ? 1 : 0), 0);
-    setResult({ correct: score, total: exam.length });
-    setSubmitted(true);
-    saveAttempt(score, exam.length);
-    void addCertificate({
-      student: name || studentName,
-      kind: 'اجتياز امتحان',
-      title: lessonTitle ? `امتحان درس · ${lessonTitle}` : `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
-      score,
-      total: exam.length,
-    });
-    if (score >= exam.length * 0.6) void autoCertificate(score, exam.length);
   }
 
   function restart(nextSkill: 'الكل' | Skill = skill) {
+    clearDraft();
     setSkill(nextSkill);
     setLessonPool(null);
     setLessonTitle('');
@@ -597,7 +656,7 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
 
       <ol className="ex-list">
         {exam.map((question, position) => {
-          const chosen = answers[position];
+          const chosen = answers[answerKeyOf(question, position)];
           const graded = question.id ? grades[question.id] : undefined;
           const correctIndex = submitted ? (graded ? graded.answer_index : question.a) : -2;
           const explain = graded?.explanation || question.why;
@@ -663,21 +722,24 @@ export default function AcademyExamBank({ studentName, supabase, gradeLevel }: {
             <button type="button" onClick={() => speak(exam[0]?.q || 'Good job')}>🔊 اسمع سؤال</button>
           </div>
 
-          <button
-            type="button"
-            className="primary"
-            onClick={() =>
-              void addCertificate({
-                student: name || studentName,
-                kind: 'اجتياز امتحان',
-                title: `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
-                score: correct,
-                total: exam.length,
-              })
-            }
-          >
-            🎓 اعرض شهادتي / اطبعها
-          </button>
+          {passed && (
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                void addCertificate({
+                  student: name || studentName,
+                  kind: 'اجتياز امتحان',
+                  title: `امتحان ${skill === 'الكل' ? 'شامل' : skill}`,
+                  score: correct,
+                  total: exam.length,
+                });
+                printCertificate();
+              }}
+            >
+              🎓 اعرض شهادتي / اطبعها
+            </button>
+          )}
         </section>
       )}
 
