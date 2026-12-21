@@ -1397,6 +1397,17 @@ export function libraryAsKnowledgeRows(): KnowledgeLikeRow[] {
       content: words.map((word) => `${word.en} = ${word.ar} (مثال: ${word.example})`).join('\n'),
     });
   }
+  const phraseThemes = [...new Set(PHRASES_LIBRARY.map((phrase) => phrase.theme))];
+  for (const theme of phraseThemes) {
+    const items = PHRASES_LIBRARY.filter((phrase) => phrase.theme === theme);
+    if (!items.length) continue;
+    rows.push({
+      id: `lib-phrases-${theme}`,
+      title: `عبارات جاهزة للمواقف — ${theme}`,
+      kind: 'vocabulary',
+      content: items.map((phrase) => `${phrase.en} = ${phrase.ar} (مثال: ${phrase.example.en} — ${phrase.example.ar})`).join('\n'),
+    });
+  }
   return rows;
 }
 
