@@ -139,12 +139,17 @@ function paint(ctx: CanvasRenderingContext2D, summary: LessonSummary, paintMode:
     ctx.fillText(summary.subtitle, PAD, 190);
     ctx.fillStyle = '#b9ded9';
     font(ctx, 21, 600);
-    ctx.fillText('المنهج محفوظ للذكاء الاصطناعي · قواعد + أمثلة + أخطاء شائعة', PAD, 228);
+    ctx.fillText('قوانين + صيغ + كلمات دالة + أمثلة + أخطاء شائعة', PAD, 228);
   }
   y = headerHeight + 42;
 
   heading('القاعدة في سطرين', '📌');
   card(() => paragraph(summary.rule, { size: 27, weight: 600 }));
+
+  heading('قوانين الجرامر', '⚖️');
+  card(() => {
+    summary.laws.forEach((law) => paragraph(`✓ ${law}`, { size: 24, weight: 600, gap: 7 }));
+  });
 
   heading('الصيغة', '🧩');
   summary.forms.forEach((line) => {
@@ -161,6 +166,46 @@ function paint(ctx: CanvasRenderingContext2D, summary: LessonSummary, paintMode:
     y += lines.length * lineHeight + 6;
   });
   y += 22;
+
+  heading('الكلمات الدالّة', '🧭');
+  // شرائح الكلمات الدالة — دهبي مميز عشان عين الطالب تروحلها على طول في الامتحان
+  if (paintMode) {
+    ctx.textAlign = 'right';
+    let chipX = W - PAD;
+    let chipY = y;
+    summary.signalWords.forEach((word) => {
+      font(ctx, 21, 800);
+      const width = ctx.measureText(word).width + 36;
+      if (chipX - width < PAD) {
+        chipX = W - PAD;
+        chipY += 48;
+      }
+      ctx.fillStyle = '#fff8e6';
+      ctx.strokeStyle = COLORS.gold;
+      ctx.lineWidth = 2;
+      roundRect(ctx, chipX - width, chipY, width, 40, 20);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7a5800';
+      ctx.fillText(word, chipX - 18, chipY + 27);
+      chipX -= width + 10;
+    });
+    y = chipY + 40;
+  } else {
+    font(ctx, 21, 800);
+    let chipWidth = 0;
+    let rows = 1;
+    summary.signalWords.forEach((word) => {
+      const width = ctx.measureText(word).width + 46;
+      if (chipWidth + width > INNER) {
+        rows += 1;
+        chipWidth = 0;
+      }
+      chipWidth += width;
+    });
+    y += rows * 48;
+  }
+  y += 24;
 
   heading('أمثلة', '💡');
   summary.examples.forEach((example) => {
@@ -281,16 +326,6 @@ function paint(ctx: CanvasRenderingContext2D, summary: LessonSummary, paintMode:
     });
   }
 
-  if (summary.check?.length) {
-    heading('اختبر نفسك بسرعة', '✅');
-    card(() => {
-      summary.check!.forEach((item) => {
-        paragraph(`س: ${item.q}`, { size: 24, weight: 600, gap: 4 });
-        paragraph(`الإجابة: ${item.a}`, { size: 23, color: COLORS.teal, gap: 10 });
-      });
-    });
-  }
-
   // ─── الفوتر ───
   if (paintMode) {
     ctx.fillStyle = COLORS.navy;
@@ -319,18 +354,20 @@ export function summariseToImage(summary: LessonSummary): SummaryCardResult | nu
   if (!measureCtx) return null;
   const height = Math.ceil(paint(measureCtx, summary, false));
 
+  const SCALE = 2; // جودة عالية: بنرسم على مقاس مضاعف ونرجع صورة حادة للتحميل والطباعة
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = height;
+  canvas.width = W * SCALE;
+  canvas.height = height * SCALE;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  ctx.scale(SCALE, SCALE);
   ctx.fillStyle = COLORS.bg;
   ctx.fillRect(0, 0, W, height);
   ctx.direction = 'rtl';
   ctx.textBaseline = 'alphabetic';
   paint(ctx, summary, true);
 
-  return { dataUrl: canvas.toDataURL('image/png'), width: W, height };
+  return { dataUrl: canvas.toDataURL('image/png'), width: W * SCALE, height: height * SCALE };
 }
 
 /** تحميل الصورة على الجهاز. */

@@ -15,6 +15,8 @@ type Props = {
   supabase?: SupabaseClient | null;
   onMessage?: (message: string) => void;
   onError?: (message: string) => void;
+  /** فتح بنك الامتحانات — الأسئلة والاختبارات مكانها هناك مش في الملخص. */
+  onOpenExamBank?: () => void;
 };
 
 const TERMS = [
@@ -23,7 +25,7 @@ const TERMS = [
   { id: 2, label: 'الترم الثاني' },
 ];
 
-export default function AcademyLessonSummaries({ grade = '', supabase = null, onMessage, onError }: Props) {
+export default function AcademyLessonSummaries({ grade = '', supabase = null, onMessage, onError, onOpenExamBank }: Props) {
   const [gradeKey, setGradeKey] = useState(() => gradeOf(grade)?.key || CURRICULUM[0].key);
   const [term, setTerm] = useState(0);
   const [lessonId, setLessonId] = useState('');
@@ -68,6 +70,9 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
       '',
       summary.rule,
       '',
+      'قوانين الجرامر:',
+      ...summary.laws.map((line) => `⚖️ ${line}`),
+      '',
       'الصيغة:',
       ...summary.forms.map((line) => `• ${line}`),
       '',
@@ -80,7 +85,9 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
       `كلمات مفتاحية: ${summary.keywords.join(', ')}`,
       ...(summary.vocab?.length ? ['', 'كلمات الدرس:', ...summary.vocab.map((word) => `• ${word.en} — ${word.ar}`)] : []),
       ...(summary.phrases?.length ? ['', 'عبارات تنفع في المواقف:', ...summary.phrases.map((phrase) => `• ${phrase.en} — ${phrase.ar}`)] : []),
-      ...(summary.check?.length ? ['', 'اختبر نفسك:', ...summary.check.map((item) => `• ${item.q} ← ${item.a}`)] : []),
+      '',
+      'الكلمات الدالّة:',
+      summary.signalWords.map((word) => `🧭 ${word}`),
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -98,7 +105,7 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
     setBusy(true);
     setAiNote('بنطلب شرح أعمق من العبادي بوت…');
     try {
-      const prompt = lessonAiPrompt(lesson, currentGrade.short, 'اشرح الدرس أعمق للطالب في نقاط قصيرة + مثالين زيادة + سؤال امتحان متوقع');
+      const prompt = lessonAiPrompt(lesson, currentGrade.short, 'اشرح الدرس أعمق وأوضح للطالب المصري بالترتيب ده: ١) الفكرة الرئيسية في سطرين ٢) قوانين الجرامر نقطة-نقطة (المفرد بياخد إيه والجمع بياخد إيه والنفي بـ إيه) ٣) الكلمات الدالّة ومعنى كل كلمة وإمتى بتستخدمها ٤) أمثلة: جملة مثبتة + منفية + سؤال ٥) الأخطاء الشائعة اللي بيقع فيها الطالب ٦) خدعة الامتحان. من غير أسئلة اختبر نفسك — الامتحانات مكانها بنك الأسئلة في المنصة.');
       const response = await supabase.functions.invoke('academy-ai-chat', {
         body: { agentId: 'student', grade: currentGrade.short, message: prompt },
       });
@@ -127,7 +134,7 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
         <div>
           <span className="eyebrow">LESSON SUMMARIES · READY TO SAVE</span>
           <h2>ملخصات الدروس 📄</h2>
-          <p>اختار صفك والترم والدرس — يطلع لك ملخص منسّق فيه القاعدة والصيغ والأمثلة والأخطاء الشائعة والكلمات والعبارات واختبر نفسك، وتقدر تحمّله صورة فيها كل حاجة أو تطبعه. 🖼️</p>
+          <p>اختار صفك والترم والدرس — يطلع لك ملخص أعمق فيه القاعدة وقوانينها والكلمات الدالّة والصيغ والأمثلة والأخطاء الشائعة، وصورة الدرس جاهزة للتحميل بجودة عالية. والعبارات واختبر نفسك، وتقدر تحمّله صورة فيها كل حاجة أو تطبعه. 🖼️</p>
         </div>
         <div className="ls-hero-badge">
           <b>{CURRICULUM.reduce((total, row) => total + row.lessons.length, 0)}</b>
@@ -191,6 +198,16 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
 
           <p className="ls-rule">{summary.rule}</p>
 
+          <section className="ls-ask">
+            <b>⚖️ قوانين الجرامر</b>
+            <ul>{summary.laws.map((law) => <li key={law}>{law}</li>)}</ul>
+          </section>
+
+          <section className="ls-keywords">
+            <b>🧭 الكلمات الدالّة</b>
+            <div>{summary.signalWords.map((word) => <span key={word}>{word}</span>)}</div>
+          </section>
+
           <div className="ls-split">
             <section>
               <b>🧩 الصيغة</b>
@@ -252,18 +269,19 @@ export default function AcademyLessonSummaries({ grade = '', supabase = null, on
             </section>
           ) : null}
 
-          {summary.check?.length ? (
-            <section className="ls-ask">
-              <b>✅ اختبر نفسك بسرعة</b>
-              <ol>{summary.check.map((item) => <li key={item.q}>{item.q} ← <b>{item.a}</b></li>)}</ol>
-            </section>
-          ) : null}
+          <section className="ls-exam-bank">
+            <b>🎯 جاهز تمتحن نفسك؟</b>
+            <p>الأسئلة والاختبارات كلها في بنك الامتحانات — أسئلة متدرّجة بتصحيح فوري ونتائج بتتحفظ في تقدّمك.</p>
+            {onOpenExamBank ? (
+              <button type="button" className="primary" onClick={onOpenExamBank}>روح بنك الامتحانات</button>
+            ) : null}
+          </section>
         </article>
 
         <aside className="ls-preview">
           <b>معاينة الصورة</b>
           {image ? <img src={image} alt={`ملخص ${summary.title}`} loading="lazy" /> : <div className="ls-preview-empty">بنجهّز الصورة…</div>}
-          <small>الصورة بتنزل بجودة عالية (1080px) وجاهزة للواتساب أو الطباعة.</small>
+          <small>الصورة بتنزل بجودة عالية (2160px) — صورة الدرس كاملة: قوانين وكلمات دالة وأمثلة، جاهزة للواتساب أو الطباعة.</small>
         </aside>
       </div>
     </section>

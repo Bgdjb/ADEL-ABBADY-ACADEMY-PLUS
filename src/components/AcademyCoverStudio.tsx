@@ -24,6 +24,7 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState('');
+  const [direction, setDirection] = useState('');
   const [auto, setAuto] = useState<{ running: boolean; note: string }>({ running: false, note: '' });
   const autoRan = useRef(false);
 
@@ -159,7 +160,13 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
     setNote('');
     try {
       const response = await supabase.functions.invoke('academy-cover', {
-        body: { title: course.title, subject: course.subject || 'English', grade: course.grade_level || '', description: String(course.description || '') },
+        body: {
+          title: course.title,
+          subject: course.subject || 'English',
+          grade: course.grade_level || '',
+          description: String(course.description || ''),
+          ...(direction.trim() ? { direction: direction.trim() } : {}),
+        },
       });
       let payload: any = response.data || null;
       const context: any = (response.error as any)?.context;
@@ -200,7 +207,7 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
   async function copyPrompt() {
     if (!course || !spec) return;
     try {
-      await navigator.clipboard.writeText(coverPromptFor(course, spec));
+      await navigator.clipboard.writeText(coverPromptFor(course, spec, direction.trim()));
       onMessage?.('نسخت برومبت الصورة — تقدر تستخدمه في أي مولّد صور.');
     } catch {
       onError?.('المتصفح رفض النسخ.');
@@ -233,6 +240,9 @@ export default function AcademyCoverStudio({ supabase, onMessage, onError }: Pro
             {!courses.length && <option value="">مفيش كورسات</option>}
             {courses.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}
           </select>
+        </label>
+        <label>شكل من عندك (اختياري)
+          <input type="text" value={direction} dir="auto" onChange={(event) => setDirection(event.target.value)} placeholder="مثال: بطل بيضحك وهو بيضرب كتاب قواعد عملاق…" />
         </label>
         <button type="button" className="primary" disabled={!course || busy} onClick={() => void generateWithAi()}>
           {busy ? <Loader2 size={16} className="img2text-spin" /> : <Sparkles size={16} />} غلاف بالذكاء الاصطناعي

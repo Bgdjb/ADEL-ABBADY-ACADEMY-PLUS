@@ -16,6 +16,9 @@ import {
   type CurriculumLesson,
 } from '../data/englishCurriculum';
 import { rateDifficulty } from './examQuality';
+import { grammarLawsFor, signalWordsFor } from './grammarLaws';
+
+export { grammarLawsFor, signalWordsFor };
 import { CONTENT_GRADES, gradeFromLabel, phrasesForGrade, wordsForGrade, type ContentGradeKey } from '../data/academyContentLibrary';
 
 export { CURRICULUM, TERMS, curriculumStats, findLesson, gradeOf, lessonsByTerm, lessonsOf, searchCurriculum };
@@ -40,6 +43,10 @@ export function lessonText(lesson: CurriculumLesson): string {
   lines.push(lesson.rule);
   lines.push('Form:');
   lesson.form.forEach((line) => lines.push(`- ${line}`));
+  lines.push('Grammar laws:');
+  grammarLawsFor(lesson).forEach((line) => lines.push(`- ${line}`));
+  lines.push('Signal words:');
+  signalWordsFor(lesson).forEach((line) => lines.push(`- ${line}`));
   lines.push('Examples:');
   lesson.examples.forEach((example) => lines.push(`- ${example.en} (${example.ar})`));
   if (lesson.mistakes.length) {
@@ -82,12 +89,14 @@ export type LessonSummary = {
   keywords: string[];
   askYourself: string[];
   gradeLabel: string;
+  /** قوانين الجرامر الصريحة (المفرد/الجمع/النفي) — قلب صورة الملخص. */
+  laws: string[];
+  /** الكلمات الدالّة اللي بتدل على الزمن أو الفكرة وتفتح حل السؤال. */
+  signalWords: string[];
   /** كلمات مهمة من مكتبة الصف — بتظهر في صورة الدرس لو الصف معروف. */
   vocab?: { en: string; ar: string }[];
   /** عبارات شائعة من بنك العبارات للصف. */
   phrases?: { en: string; ar: string }[];
-  /** أسئلة اختبر نفسك من تدريبات الدرس نفسه (مع الإجابة). */
-  check?: { q: string; a: string }[];
 };
 
 /** ملخص منسّق للدرس — هو اللي بيتحوّل لكارت صورة في المنصة. */
@@ -95,9 +104,13 @@ export function summariseLesson(lesson: CurriculumLesson, gradeLabel = '', grade
   const key: ContentGradeKey | null = gradeKey
     ? (CONTENT_GRADES.some((grade) => grade.key === gradeKey) ? (gradeKey as ContentGradeKey) : gradeFromLabel(gradeKey))
     : null;
+  const laws = grammarLawsFor(lesson);
+  const signalWords = signalWordsFor(lesson);
   const points = [
     lesson.rule,
+    ...laws.map((line) => `قانون: ${line}`),
     ...lesson.form.map((line) => `الصيغة: ${line}`),
+    ...signalWords.map((line) => `كلمة دالة: ${line}`),
     ...lesson.examples.map((example) => `مثال: ${example.en} — ${example.ar}`),
   ];
   return {
@@ -108,6 +121,8 @@ export function summariseLesson(lesson: CurriculumLesson, gradeLabel = '', grade
     forms: lesson.form,
     examples: lesson.examples,
     mistakes: lesson.mistakes,
+    laws,
+    signalWords,
     keywords: lesson.keys,
     gradeLabel,
     askYourself: [
@@ -118,7 +133,6 @@ export function summariseLesson(lesson: CurriculumLesson, gradeLabel = '', grade
     ],
     vocab: key ? wordsForGrade(key).slice(0, 8).map((word) => ({ en: word.en, ar: word.ar })) : undefined,
     phrases: key ? phrasesForGrade(key).slice(0, 4).map((phrase) => ({ en: phrase.en, ar: phrase.ar })) : undefined,
-    check: lesson.drill.slice(0, 3).map((drill) => ({ q: drill.q, a: drill.options[drill.a] || '' })),
   };
 }
 
@@ -146,6 +160,8 @@ export function lessonAiPrompt(lesson: CurriculumLesson, gradeLabel: string, tas
     `الدرس: ${lesson.en} — ${lesson.ar}`,
     `القاعدة: ${lesson.rule}`,
     `الصيغ: ${lesson.form.join(' | ')}`,
+    `قوانين الجرامر: ${grammarLawsFor(lesson).join(' | ')}`,
+    `كلمات دالة: ${signalWordsFor(lesson).join(', ')}`,
     `أمثلة: ${lesson.examples.map((example) => example.en).join(' | ')}`,
     `أخطاء شائعة: ${lesson.mistakes.join(' | ')}`,
     `مصطلحات محفوظة: ${lesson.keys.join(', ')}`,
