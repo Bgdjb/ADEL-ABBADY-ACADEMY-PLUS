@@ -61,7 +61,7 @@ test('student signup keeps student-only academic fields and submits an explicit 
 
 test('teacher self-registration is hidden while parent signup remains available for administrator approval', () => {
   assert.doesNotMatch(app, /value:'teacher',label:'مدرس'/);
-  assert.match(app, /المدرّس ينشئ حسابًا كطالب/);
+  assert.match(app, /المدير ينشئ حسابًا كطالب/);
   assert.match(app, /value:'parent',label:'ولي أمر'/);
   assert.match(signupFunction, /requestedRole !== "student"/);
   assert.match(signupFunction, /pending: true/);
@@ -141,7 +141,7 @@ test('login role selector maps phone numbers to the matching internal account al
   assert.match(app, /teachers\.adelabbady\.invalid/);
   assert.match(app, /parents\.adelabbady\.invalid/);
   assert.match(app, /students\.adelabbady\.invalid/);
-  assert.match(app, /requestedRole==='teacher'\?\['teacher\.','student\.','parent\.'\]/);
+  assert.match(app, /requestedRole==='parent'\?\['parent\.','student\.'\]:\['student\.','parent\.'\]/);
 });
 
 test('profile loading failures show the error and offer retry and sign-out actions', () => {
@@ -156,7 +156,7 @@ test('admins can promote active student accounts through the guarded role-review
   const migration = await readFile(new URL('../supabase/migrations/20261216212222_allow_admin_role_assignment_for_active_accounts.sql', import.meta.url), 'utf8');
   assert.ok(manager.includes('async function changeRole'));
   assert.ok(manager.includes("supabase.rpc('admin_review_academy_account'"));
-  assert.ok(manager.includes('option value="admin">أدمن'));
+  assert.ok(manager.includes('option value="admin">مدير (صلاحيات كاملة)'));
   assert.ok(migration.includes("admin_assignment_requires_active_account"));
   assert.ok(migration.includes('private.academy_platform_owners'));
   assert.ok(migration.includes('platform_owner_only'));

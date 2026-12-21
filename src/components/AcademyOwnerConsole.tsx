@@ -1,6 +1,6 @@
 /**
  * مركز المدير العام 👑 — تحكم كامل في الحسابات + تقرير حماية حقيقي من قاعدة البيانات.
- * الأدوار والصلاحيات محمية على مستوى السيرفر: ترقية/تنزيل «أدمن» وتجميد أي حساب
+ * الأدوار والصلاحيات محمية على مستوى السيرفر: ترقية إلى «مدير» وتجميد أي حساب
  * بيتنفذوا من دوال مؤمّنة، والمالك (صاحب الأكاديمية) بس اللي يقدر يستخدمها.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -36,7 +36,7 @@ type Report = {
 
 type AuditRow = { id?: string; action: string; entity_id?: string | null; created_at?: string; actor_id?: string | null };
 
-const ROLE_LABEL: Record<Role, string> = { admin: 'مدير 👑', teacher: 'مدرّس 🎓', student: 'طالب 🎒', parent: 'ولي أمر 👨‍👩‍👧' };
+const ROLE_LABEL: Record<Role, string> = { admin: 'مدير 👑', teacher: 'مدير 🎓', student: 'طالب 🎒', parent: 'ولي أمر 👨‍👩‍👧' };
 const STATUS_LABEL: Record<Status, string> = { active: 'مفعّل ✅', pending: 'قيد المراجعة ⏳', rejected: 'مرفوض ⛔' };
 
 const ERROR_TEXT: Record<string, string> = {
@@ -205,7 +205,7 @@ export default function AcademyOwnerConsole({ supabase, myId }: { supabase: Supa
         </div>
         <div className="ow-head-stats">
           <div><b>{report?.admins ?? '—'}</b><small>مدير</small></div>
-          <div><b>{report?.teachers ?? '—'}</b><small>مدرّس</small></div>
+          
           <div><b>{report?.students ?? '—'}</b><small>طالب</small></div>
         </div>
       </header>
@@ -231,7 +231,7 @@ export default function AcademyOwnerConsole({ supabase, myId }: { supabase: Supa
           <b>👥 الحسابات ({visible.length})</b>
           <div className="ow-filters">
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="اسم أو تليفون" />
-            {(['all', 'admin', 'teacher', 'student', 'parent', 'blocked'] as const).map((item) => (
+            {(['all', 'admin', 'student', 'parent', 'blocked'] as const).map((item) => (
               <button key={item} type="button" className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>
                 {item === 'all' ? 'الكل' : item === 'blocked' ? 'مجمّد' : ROLE_LABEL[item as Role].split(' ')[0]}
               </button>
@@ -264,7 +264,7 @@ export default function AcademyOwnerConsole({ supabase, myId }: { supabase: Supa
                     aria-label={`دور ${account.full_name}`}
                   >
                     <option value="student">طالب</option>
-                    <option value="teacher">مدرّس</option>
+                    
                     <option value="parent">ولي أمر</option>
                     <option value="admin">مدير</option>
                   </select>

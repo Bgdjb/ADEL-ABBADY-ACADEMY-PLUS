@@ -21,7 +21,7 @@ const migration = await read('supabase/migrations/20261222120000_pass67_dev_coun
 
 const healthy = {
   suggestionsOpen: 0, ticketsOpen: 0, ticketsHigh: 0, reportsUnreviewed: 0,
-  aiTasks: 120, aiTaskErrors: 2, students: 80, teachers: 3, parents: 25,
+  aiTasks: 120, aiTaskErrors: 2, students: 80, managers: 3, parents: 25,
   coursesTotal: 4, coursesPublished: 4, lessonsTotal: 64, resourcesTotal: 30,
   submissions: 50, submissionsGraded: 45, quizAttempts: 90, certificates: 5,
   knowledgeRows: 12, lessonsPerGradeMin: 16, grammarPerGradeMin: 6,
@@ -29,17 +29,19 @@ const healthy = {
   translationsPerGradeMin: 6, writingModels: 16, phrases: 76,
 };
 
-test('المجلس فيه ٣٠ وكيلاً بالظبط ولكل وكيل منطقة مسئولية', () => {
-  assert.equal(council.COUNCIL_AGENTS.length, 30);
-  assert.equal(new Set(council.COUNCIL_AGENTS.map((a) => a.id)).size, 30);
+test('المجلس فيه ٣٤ وكيلاً بالظبط ولكل وكيل منطقة مسئولية', () => {
+  assert.equal(council.COUNCIL_AGENTS.length, 34);
+  assert.equal(new Set(council.COUNCIL_AGENTS.map((a) => a.id)).size, 34);
   for (const a of council.COUNCIL_AGENTS) assert.ok(a.name && a.area && a.desc, a.id);
 });
 
-test('المنصة الصحية: المجلس بيلاقي صفر مقترحات وكل الوكلاء تمام', () => {
+test('المنصة الصحية: صفر مقترحات بيانات — لكن أفكار التطوير الرائدة بتتعرض دايماً للموافقة', () => {
   const report = council.runCouncil(healthy);
-  assert.equal(report.agents.length, 30);
-  assert.equal(report.proposals.length, 0, JSON.stringify(report.proposals.map((p) => p.title)));
-  assert.ok(report.agents.every((a) => a.status !== 'proposal'));
+  assert.equal(report.agents.length, 34);
+  const innovationAgents = ['innovation-lead', 'ux-expert', 'gamification-expert', 'coding-architect'];
+  assert.ok(report.proposals.length >= 4, JSON.stringify(report.proposals.map((p) => p.agentId)));
+  assert.ok(report.proposals.every((p) => innovationAgents.includes(p.agentId)), 'المنصة الصحية ما ينفعش تطلع مقترحات بيانات');
+  assert.ok(report.agents.filter((a) => a.status === 'proposal').every((a) => [...innovationAgents, 'weekly-planner', 'council-coordinator'].includes(a.agentId)));
 });
 
 test('مشاكل حقيقية بتطلع مقترحات بدليل وأولوية — من غير تنفيذ مباشر', () => {
@@ -77,4 +79,31 @@ test('جدول المقترحات محمي بسياسات طاقم فقط (RLS)'
   assert.match(migration, /academy_dev_proposals/);
   assert.match(migration, /enable row level security/);
   assert.match(migration, /current_academy_role\(\) in \('admin', 'teacher'\)/);
+});
+
+test('كتالوج أفكار التطوير: ٣٦ فكرة في كل مجالات المنصة وكلها من وكلاء معرفين', () => {
+  assert.ok(council.INNOVATION_IDEAS.length >= 30, `ideas=${council.INNOVATION_IDEAS.length}`);
+  const areas = new Set(council.INNOVATION_IDEAS.map((i) => i.area));
+  for (const a of ['كودنج وبنية المنصة', 'مميزات جديدة للطلاب', 'سهولة على الطالب', 'تفاعليات وتحفيز', 'ذكاء اصطناعي وقصص', 'إدارة وتحليلات المدير']) assert.ok(areas.has(a), a);
+  const agentIds = new Set(council.COUNCIL_AGENTS.map((a) => a.id));
+  const ideaIds = new Set();
+  for (const i of council.INNOVATION_IDEAS) {
+    assert.ok(agentIds.has(i.agentId), i.id);
+    assert.ok(i.title && i.detail && i.effort && i.impact, i.id);
+    assert.ok(['عالية', 'متوسطة', 'منخفضة'].includes(i.priority), i.id);
+    assert.ok(!ideaIds.has(i.id), i.id);
+    ideaIds.add(i.id);
+  }
+  for (const id of ['innovation-lead', 'ux-expert', 'gamification-expert', 'coding-architect']) assert.ok(agentIds.has(id), id);
+});
+
+test('أفكار الأسبوع: حتمية لنفس الأسبوع ومتغيرة من أسبوع لأسبوع', () => {
+  const a = council.innovationProposalsForWeek('2026-W51', 8);
+  const b = council.innovationProposalsForWeek('2026-W51', 8);
+  assert.equal(a.length, 8);
+  assert.deepEqual(a.map((p) => p.title), b.map((p) => p.title));
+  const c = council.innovationProposalsForWeek('2026-W52', 8);
+  assert.notDeepEqual(a.map((p) => p.title), c.map((p) => p.title));
+  for (const p of a) assert.ok(p.evidence.includes('كتالوج'), p.title);
+  assert.equal(new Set(a.map((p) => p.title)).size, 8);
 });

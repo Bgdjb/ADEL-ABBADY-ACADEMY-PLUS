@@ -10,7 +10,7 @@ type Props={role?:string;onMessage?:(s:string)=>void;onError?:(s:string)=>void;o
 
 const FIELDS=[{key:'word' as const,label:'الكلمة الإنجليزية',required:true},{key:'meaning' as const,label:'المعنى بالعربي'},{key:'pos' as const,label:'نوع الكلمة'},{key:'phonetic' as const,label:'النطق'},{key:'example' as const,label:'مثال'},{key:'level' as const,label:'المستوى'}];
 
-const roleLabel:Record<string,string>={'admin':'مدير الأكاديمية','teacher':'مدرس','student':'طالب','parent':'ولي أمر'};
+const roleLabel:Record<string,string>={'admin':'مدير الأكاديمية','teacher':'مدير','student':'طالب','parent':'ولي أمر'};
 
 function looksBinary(bytes:Uint8Array):string{
  if(bytes.length>=4&&bytes[0]===0x50&&bytes[1]===0x4b)return 'xlsx';
@@ -95,7 +95,7 @@ export default function AcademyDictionaryImport({role,onMessage,onError,onImport
  async function startImport(){
   if(!parsed||!parsed.rows.length)return;
   if(!importedDictionaryReady()){fail('خدمة القاموس مش متصلة من السيرفر.');return}
-  if(roleChecked&&!allowed){fail('الحساب اللي داخل بيه ('+(dbRole?roleLabel[dbRole]||dbRole:'مش معروف')+') مش مسموح له يرفع القاموس. ادخل بحساب المستر أو رقّي حسابك لمدرس من «إدارة الحسابات».');return}
+  if(roleChecked&&!allowed){fail('الحساب اللي داخل بيه ('+(dbRole?roleLabel[dbRole]||dbRole:'مش معروف')+') مش مسموح له يرفع القاموس. ادخل بحساب مدير، أو رقّي حسابك إلى مدير من «إدارة الحسابات».');return}
   cancelRef.current={cancelled:false};
   setBusy(true);setProgress({done:0,total:parsed.rows.length,percent:0,saved:0,failed:0});setResult(null);setProblem('');
   try{
@@ -154,7 +154,7 @@ export default function AcademyDictionaryImport({role,onMessage,onError,onImport
    <span className="pill">{importedDictionaryReady()?'متصل بالسيرفر':'السيرفر مش متاح'}</span>
    {roleChecked&&!allowed&&<div className="dict-import-block">
     <ShieldAlert size={16}/>
-    <p>الرفع مسموح للمدرس والمدير بس، والحساب اللي داخل بيه دلوقتي <b>{dbRole?(roleLabel[dbRole]||dbRole):'غير معروف'}</b>. ادخل بحساب المستر (Hamo) أو رقّي حسابك من <b>إدارة الحسابات → تغيير صلاحية الحساب → مدرس</b>، وبعدها ارجع هنا.</p>
+    <p>الرفع مسموح للمدير بس، والحساب اللي داخل بيه دلوقتي <b>{dbRole?(roleLabel[dbRole]||dbRole):'غير معروف'}</b>. ادخل بحساب المستر (Hamo) أو رقّي حسابك من <b>إدارة الحسابات → تغيير صلاحية الحساب → مدير (صلاحيات كاملة)</b>، وبعدها ارجع هنا.</p>
    </div>}
   </div>
 

@@ -17,7 +17,7 @@ test('teachers and admins get the account control entry point', () => {
 test('the account tab never renders as a blank page', () => {
   assert.match(app, /\(supabase\?<AcademyAccountManager/);
   assert.match(app, /خدمة الحسابات مش متصلة/);
-  assert.match(app, /الصفحة دي للمدرسين ومدير الأكاديمية/);
+  assert.match(app, /الصفحة دي خاصة بفريق الإدارة/);
   assert.match(manager, /className="account-empty"/);
 });
 

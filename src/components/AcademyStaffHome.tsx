@@ -1,5 +1,5 @@
 /**
- * AcademyStaffHome 🎛️ — واجهة المدير/المدرس: أزرار بس، من غير أي كلام طويل.
+ * AcademyStaffHome 🎛️ — واجهة المدير: أزرار بس، من غير أي كلام طويل.
  * كل زرار بينقلك على طول للمكان اللي بتعمل فيه الشغل.
  */
 import { useEffect, useState } from 'react';
@@ -66,7 +66,7 @@ export default function AcademyStaffHome({ supabase, role, courseCount, onNaviga
         <button type="button" onClick={() => onNavigate('exam-bank')}>
           <b>{questions === null ? '—' : questions}</b><span>سؤال</span>
         </button>
-        <small>{role === 'admin' ? 'مدير' : 'مدرس'}</small>
+        <small>مدير</small>
       </div>
       <nav className="staff-home-actions" aria-label="أدوات سريعة">
         {ACTIONS.map((action) => (
